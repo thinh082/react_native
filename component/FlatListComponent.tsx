@@ -1,4 +1,11 @@
-import { StyleSheet, FlatList, View, Text } from "react-native";
+import {
+  Alert,
+  StyleSheet,
+  FlatList,
+  View,
+  Text,
+  TouchableOpacity,
+} from "react-native";
 import React from "react";
 const DATA = [
   { id: "1", title: "Item 1" },
@@ -102,24 +109,38 @@ const DATA = [
   { id: "99", title: "Item 99" },
   { id: "100", title: "Item 100" },
 ];
-
+interface ItemProps {
+  item: { id: string; title: string };
+  onPress: () => void;
+}
+const Item = (item: ItemProps) => {
+  return (
+    <TouchableOpacity onPress={item.onPress}>
+      {" "}
+      <View
+        style={{
+          padding: 10,
+          borderBottomWidth: 1,
+          borderColor: "#cccc",
+          margin: 10,
+          backgroundColor: "lightblue",
+        }}
+      >
+        <Text>id : {item.item.id}</Text>
+        <Text>title: {item.item.title}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+};
+const handle = (item) => {
+  Alert.alert("Item pressed", `'Bạn đã ấn vào item ${item.id} `);
+};
 const FlatListEx = () => {
   return (
     <FlatList
       data={DATA}
       renderItem={({ item }) => (
-        <View
-          style={{
-            padding: 10,
-            borderBottomWidth: 1,
-            borderBlockColor: "#cccc",
-            margin: 10,
-            backgroundColor: "lightblue",
-          }}
-        >
-          <Text>id : {item.id}</Text>
-          <Text>title: {item.title}</Text>
-        </View>
+        <Item item={item} onPress={() => handle(item)}></Item>
       )}
       keyExtractor={(item) => item.id}
     ></FlatList>
