@@ -26,6 +26,11 @@ const styles = StyleSheet.create({
   },
   successToast: {
     backgroundColor: "#DFF2BF",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   successTitle: {
     color: "#4F8A10",
@@ -38,6 +43,11 @@ const styles = StyleSheet.create({
   },
   ErrorToast: {
     backgroundColor: "#FFD2D2",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   errorTittle: {
     color: "#D8000C",
