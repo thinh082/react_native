@@ -10,6 +10,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { LoginHandle } from "../services/login";
+import { ShowToast } from "../utils/ToastMessage";
+
 const LoginScreen: React.FC = () => {
   const [password, setPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
@@ -40,10 +42,11 @@ const LoginScreen: React.FC = () => {
     if (valid) {
       LoginHandle(email, password)
         .then((result) => {
-          alert(result.message);
+          ShowToast(result.statusCode, result.message);
         })
         .catch((err) => {
           console.error(err);
+          ShowToast(222, err.message);
         });
     }
   };
