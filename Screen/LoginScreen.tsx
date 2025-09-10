@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { LoginHandle } from "../services/login";
 const LoginScreen: React.FC = () => {
   const [password, setPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
@@ -32,12 +33,18 @@ const LoginScreen: React.FC = () => {
       setErrorEmail("Email không đúng định dạng");
       valid = false;
     }
-    if (!validPassword(password)) {
-      setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
-      valid = false;
-    }
+    // if (!validPassword(password)) {
+    //   setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
+    //   valid = false;
+    // }
     if (valid) {
-      alert("Đăng nhập thành công");
+      LoginHandle(email, password)
+        .then((result) => {
+          alert(result.message);
+        })
+        .catch((err) => {
+          console.error(err);
+        });
     }
   };
   const validPassword = (password: string): boolean => {
