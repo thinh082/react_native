@@ -8,7 +8,7 @@ import {
   Button,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { use, useState } from "react";
+import { useState } from "react";
 const LoginScreen: React.FC = () => {
   const [password, setPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
