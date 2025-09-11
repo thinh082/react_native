@@ -1,21 +1,35 @@
 import { StyleSheet, View, Text } from "react-native";
 import { ToastConfig } from "react-native-toast-message";
+import { Ionicons } from "@expo/vector-icons";
 export const toastConfig: ToastConfig = {
   success: ({ text1, text2 }: any) => (
     <View style={[styles.toastContainer, styles.successToast]}>
-      <Text style={styles.successTitle}>{text1}</Text>
+      {/* <Text style={styles.successTitle}>{text1}</Text> */}
+      <Ionicons
+        name="checkmark-circle-outline"
+        size={24}
+        color={"#4F8A10"}
+        style={{ marginRight: 8 }}
+      ></Ionicons>
       {text2 ? <Text style={styles.succesSubtitle}>{text2}</Text> : null}
     </View>
   ),
   error: ({ text1, text2 }: any) => (
     <View style={[styles.toastContainer, styles.ErrorToast]}>
-      <Text style={styles.errorTittle}>{text1}</Text>
+      {/* <Text style={styles.errorTittle}>{text1}</Text> */}
+      <Ionicons
+        name="alert-circle-outline"
+        size={24}
+        color={"#D8000C"}
+        style={{ marginRight: 8 }}
+      ></Ionicons>
       {text2 ? <Text style={styles.errorSubtitle}>{text2}</Text> : null}
     </View>
   ),
 };
 const styles = StyleSheet.create({
   toastContainer: {
+    flexDirection: "row",
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 30,
