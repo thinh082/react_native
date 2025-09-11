@@ -4,10 +4,11 @@ import LoginScreen from "./Screen/LoginScreen";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "./Component/ToastConfig";
 import RegisterScreen from "./Screen/RegisterScreen";
+import Caculator from "./Screen/CaculatorScreen";
 export default function App() {
   return (
     <View style={styles.container}>
-      <RegisterScreen></RegisterScreen>
+      <Caculator></Caculator>
       <Toast config={toastConfig}></Toast>
     </View>
   );
