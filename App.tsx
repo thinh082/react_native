@@ -1,11 +1,19 @@
+import { createStackNavigator } from "@react-navigation/stack";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, Text, View } from "react-native";
+import { RootStackParamList } from "./types/NavigationTypes";
+import { NavigationContainer } from "@react-navigation/native";
+import Screen1 from "./Screen/Screen1";
+import Screen2 from "./Screen/Screen2";
+const Root = createStackNavigator<RootStackParamList>();
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      <Root.Navigator initialRouteName="Screen1">
+        <Root.Screen name="Screen1" component={Screen1}></Root.Screen>
+        <Root.Screen name="Screen2" component={Screen2}></Root.Screen>
+      </Root.Navigator>
+    </NavigationContainer>
   );
 }
 
