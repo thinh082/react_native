@@ -18,23 +18,7 @@ export const ProgressIndicator: React.FC<Props> = ({ currentStep }) => {
     >
       {steps.map((step, index) => {
         const isActive = index + 1 === currentStep;
-        return (
-          <View key={index} style={{ alignItems: "center" }}>
-            <View
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: isActive ? "blue" : "gray",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ color: "white" }}>{index + 1}</Text>
-            </View>
-            <Text>{step}</Text>
-          </View>
-        );
+        return <View key={index} style={{ alignItems: "center" }}></View>;
       })}
     </View>
   );
