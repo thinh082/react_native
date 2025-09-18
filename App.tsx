@@ -1,22 +1,30 @@
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import RegisterScreen from "./Screen/RegisterScreen";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "./Component/ToastConfig";
+import LabIScreen from "./Screen/LabIScreen";
+import ContactsScreen from "./Screen/ContactScreen";
+import StudentList from "./Screen/XemThongTinScreen";
+import AddStudentScreen from "./Screen/AddStudentScreen";
+import EditStudent from "./Screen/EditStudentScreen";
+import DeleteStudent from "./Screen/DeleteStudentScreen";
+
 export default function App() {
   return (
-    <View style={styles.container}>
-      <RegisterScreen></RegisterScreen>
-      <Toast config={toastConfig}></Toast>
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+        <DeleteStudent />
+        <StatusBar style="auto" />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: "#F2F5F9", // có thể đổi màu nền cho đồng nhất
   },
 });
