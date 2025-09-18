@@ -10,12 +10,27 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { FontAwesome } from "@expo/vector-icons";
 import { useState } from "react";
+import { useRoute } from "@react-navigation/native";
 import { LoginHandle } from "../../services/login";
 import { ShowToast } from "../../utils/ToastMessage";
-
-const LoginScreen: React.FC = () => {
+import { RouteProp } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../../Types/NavigationTypes";
+type QuenMatKhau2NavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  "QuenMatKhau2"
+>;
+export type QuenMatKhau2RouteProp = RouteProp<
+  RootStackParamList,
+  "QuenMatKhau2"
+>;
+const QuenMatKhau2: React.FC = () => {
   const [otp, setOtp] = useState("");
   const [errorotp, setErrorOtp] = useState("");
+  const navigation = useNavigation<QuenMatKhau2NavProp>();
+  const route = useRoute<QuenMatKhau2RouteProp>();
+  const { email } = route.params;
 
   const handleSubmit = () => {
     // let valid = true;
@@ -190,4 +205,4 @@ const style = StyleSheet.create({
     marginBottom: 10,
   },
 });
-export default LoginScreen;
+export default QuenMatKhau2;

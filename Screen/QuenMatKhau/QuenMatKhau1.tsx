@@ -21,7 +21,7 @@ type QuenMatKhau1NavProp = NativeStackNavigationProp<
   "QuenMatKhau1"
 >;
 
-const LoginScreen: React.FC = () => {
+const QuenMatKhau1: React.FC = () => {
   const [socccd, setSoCCCD] = useState("");
   const [email, setEmail] = useState("");
   const [erroremail, setErrorEmail] = useState("");
@@ -56,6 +56,7 @@ const LoginScreen: React.FC = () => {
     //       ShowToast(222, err.message);
     //     });
     // }
+    navigation.navigate("QuenMatKhau2", { email });
   };
   const validEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -205,4 +206,4 @@ const style = StyleSheet.create({
     marginBottom: 10,
   },
 });
-export default LoginScreen;
+export default QuenMatKhau1;
