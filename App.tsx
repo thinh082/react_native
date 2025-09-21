@@ -1,35 +1,16 @@
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, View } from "react-native";
-import RegisterScreen from "./Screen/RegisterScreen";
-import QuenMatKhauScreen from "./Screen/QuenMatKhau/QuenMatKhauScreen";
-import Toast from "react-native-toast-message";
-import { toastConfig } from "./Component/ToastConfig";
-
+import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createStackNavigator } from "@react-navigation/stack";
+import { AuthStack } from "./navigation/XacThucStack";
+import { RootStackParamList } from "./Types/NavigationTypes";
 
-const Stack = createNativeStackNavigator();
-
+const Stack = createStackNavigator<RootStackParamList>();
 export default function App() {
   return (
     <NavigationContainer>
-      <Stack.Navigator>
-        <Stack.Screen
-          name="QuenMatKhau"
-          component={QuenMatKhauScreen}
-          options={{ headerShown: false }}
-        />
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Auth" component={AuthStack}></Stack.Screen>
       </Stack.Navigator>
-      <Toast config={toastConfig} />
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

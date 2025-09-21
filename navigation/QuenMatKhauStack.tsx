@@ -3,9 +3,12 @@ import { NavigationContainer } from "@react-navigation/native";
 import QuenMatKhau1 from "../Screen/QuenMatKhau/QuenMatKhau1";
 import QuenMatKhau2 from "../Screen/QuenMatKhau/QuenMatKhau2";
 import QuenMatKhau3 from "../Screen/QuenMatKhau/QuenMatKhau3";
-import { RootStackParamList } from "../Types/NavigationTypes";
+import {
+  QuenMatKhauStackParamList,
+  RootStackParamList,
+} from "../Types/NavigationTypes";
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+const Stack = createNativeStackNavigator<QuenMatKhauStackParamList>();
 
 export default function Navigator() {
   return (

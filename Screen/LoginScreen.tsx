@@ -11,8 +11,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { LoginHandle } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
-
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { AuthStackParamList } from "../Types/NavigationTypes";
+import { useNavigation } from "@react-navigation/native";
+type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 const LoginScreen: React.FC = () => {
+  const navigation = useNavigation<LoginNavprop>();
   const [password, setPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
@@ -126,13 +130,19 @@ const LoginScreen: React.FC = () => {
         >
           <Text style={style.button_text}>Đăng Nhập</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[style.button, style.button_ForgetPassword]}>
+        <TouchableOpacity
+          style={[style.button, style.button_ForgetPassword]}
+          onPress={() => navigation.navigate("QuenMatKhau")}
+        >
           <Text style={style.button_text}>Quên mật khẩu</Text>
         </TouchableOpacity>
       </View>
       <View style={style.link}>
         <Text>Bạn chưa có tài khoản?</Text>
-        <TouchableOpacity style={{ marginLeft: 8 }}>
+        <TouchableOpacity
+          style={{ marginLeft: 8 }}
+          onPress={() => navigation.navigate("DangKy")}
+        >
           <Text style={{ color: "blue" }}>Đăng ký</Text>
         </TouchableOpacity>
       </View>

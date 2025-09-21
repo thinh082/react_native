@@ -3,8 +3,8 @@ import QuenMatKhau1 from "./QuenMatKhau1";
 import QuenMatKhau2 from "./QuenMatKhau2";
 import QuenMatKhau3 from "./QuenMatKhau3";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../Types/NavigationTypes";
-const Stack = createNativeStackNavigator<RootStackParamList>();
+import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
+const Stack = createNativeStackNavigator<QuenMatKhauStackParamList>();
 const QuenMatKhauScreen = () => {
   return (
     <Stack.Navigator initialRouteName="QuenMatKhau1">

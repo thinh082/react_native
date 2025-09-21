@@ -11,10 +11,12 @@ import { FontAwesome } from "@expo/vector-icons";
 import { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../Types/NavigationTypes";
+import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
+import { ForgotPasswordHandle } from "../../services/quenmatkhau";
+import { ShowToast } from "../../utils/ToastMessage";
 
 type QuenMatKhau1NavProp = NativeStackNavigationProp<
-  RootStackParamList,
+  QuenMatKhauStackParamList,
   "QuenMatKhau1"
 >;
 
@@ -28,7 +30,18 @@ const QuenMatKhau1: React.FC = () => {
   const navigation = useNavigation<QuenMatKhau1NavProp>();
 
   const handleSubmit = () => {
-    navigation.navigate("QuenMatKhau2", { email, socccd });
+    ForgotPasswordHandle(email, socccd)
+      .then((result) => {
+        ShowToast(result.statusCode, result.message);
+        if (result.statusCode === 200) {
+          setTimeout(() => {
+            navigation.navigate("QuenMatKhau2", { email, socccd });
+          }, 4000);
+        }
+      })
+      .catch((error) => {
+        ShowToast(222, error.message);
+      });
   };
 
   return (

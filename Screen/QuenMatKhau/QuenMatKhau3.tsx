@@ -8,17 +8,17 @@ import {
   Button,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { RouteProp, useRoute } from "@react-navigation/native";
-import { RootStackParamList } from "../../Types/NavigationTypes";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
-
+import { CommonActions } from "@react-navigation/native";
 type QuenMatKhau3NavProp = NativeStackNavigationProp<
-  RootStackParamList,
+  QuenMatKhauStackParamList,
   "QuenMatKhau3"
 >;
 export type QuenMatKhau3RouteProp = RouteProp<
-  RootStackParamList,
+  QuenMatKhauStackParamList,
   "QuenMatKhau3"
 >;
 const LoginScreen: React.FC = () => {
@@ -28,9 +28,17 @@ const LoginScreen: React.FC = () => {
   const [confirmpassword, setConfirmPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
   const [showconfirmpassword, setShowConfirmPassword] = useState(false);
+  const navigation = useNavigation<QuenMatKhau3NavProp>();
   const route = useRoute<QuenMatKhau3RouteProp>();
   const email = route.params;
-  const handleSubmit = () => {};
+  const handleSubmit = () => {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: "DangNhap" }],
+      })
+    );
+  };
 
   return (
     <View style={style.container}>

@@ -9,11 +9,14 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { LoginHandle } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
 import { RegisterHandle } from "../services/register";
-
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { AuthStackParamList } from "../Types/NavigationTypes";
+import { useNavigation } from "@react-navigation/native";
+type RegisterNavProp = NativeStackNavigationProp<AuthStackParamList>;
 const RegisterScreen: React.FC = () => {
+  const navigation = useNavigation<RegisterNavProp>();
   const [password, setPassword] = useState("");
   const [confirmpassword, setConfirmPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
@@ -56,6 +59,11 @@ const RegisterScreen: React.FC = () => {
       RegisterHandle(email, phone, password, confirmpassword)
         .then((result) => {
           ShowToast(result.statusCode, result.message);
+          if (result.statusCode === 200) {
+            setTimeout(() => {
+              navigation.navigate("DangNhap");
+            }, 3000);
+          }
         })
         .catch((err) => {
           console.error(err);
@@ -184,7 +192,10 @@ const RegisterScreen: React.FC = () => {
         >
           <Text style={style.button_text}>Đăng Ký</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[style.button, style.button_register]}>
+        <TouchableOpacity
+          style={[style.button, style.button_register]}
+          onPress={() => navigation.navigate("DangNhap")}
+        >
           <Text style={style.button_text}>Hủy</Text>
         </TouchableOpacity>
       </View>

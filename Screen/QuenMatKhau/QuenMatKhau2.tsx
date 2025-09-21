@@ -15,13 +15,13 @@ import { useRoute } from "@react-navigation/native";
 import { RouteProp } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../Types/NavigationTypes";
+import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
 type QuenMatKhau2NavProp = NativeStackNavigationProp<
-  RootStackParamList,
+  QuenMatKhauStackParamList,
   "QuenMatKhau2"
 >;
 export type QuenMatKhau2RouteProp = RouteProp<
-  RootStackParamList,
+  QuenMatKhauStackParamList,
   "QuenMatKhau2"
 >;
 const QuenMatKhau2: React.FC = () => {
