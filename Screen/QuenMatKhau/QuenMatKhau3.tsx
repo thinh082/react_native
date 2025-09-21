@@ -13,6 +13,8 @@ import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
 import { CommonActions } from "@react-navigation/native";
+import { ChangePassword } from "../../services/quenmatkhau";
+import { ShowToast } from "../../utils/ToastMessage";
 type QuenMatKhau3NavProp = NativeStackNavigationProp<
   QuenMatKhauStackParamList,
   "QuenMatKhau3"
@@ -30,14 +32,25 @@ const LoginScreen: React.FC = () => {
   const [showconfirmpassword, setShowConfirmPassword] = useState(false);
   const navigation = useNavigation<QuenMatKhau3NavProp>();
   const route = useRoute<QuenMatKhau3RouteProp>();
-  const email = route.params;
+  const { email } = route.params;
   const handleSubmit = () => {
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: "DangNhap" }],
+    ChangePassword(email, password, confirmpassword)
+      .then((result) => {
+        ShowToast(result.statusCode, result.message);
+        if ((result.statusCode, result.message)) {
+          setTimeout(() => {
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{ name: "DangNhap" }],
+              })
+            );
+          }, 2000);
+        }
       })
-    );
+      .catch((error) => {
+        ShowToast(222, error.message);
+      });
   };
 
   return (

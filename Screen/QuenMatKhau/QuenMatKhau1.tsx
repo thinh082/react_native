@@ -96,8 +96,6 @@ const QuenMatKhau1: React.FC = () => {
           keyboardType="phone-pad"
           placeholderTextColor="#adb5bd"
           onChangeText={setSoCCCD}
-          onFocus={() => setFocusField("cccd")}
-          onBlur={() => setFocusField(null)}
         />
       </View>
       {errorsocccd ? <Text style={style.errortext}>{errorsocccd}</Text> : null}

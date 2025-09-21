@@ -16,6 +16,11 @@ import { RouteProp } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
+import {
+  ConfirmOTPHandle,
+  ForgotPasswordHandle,
+} from "../../services/quenmatkhau";
+import { ShowToast } from "../../utils/ToastMessage";
 type QuenMatKhau2NavProp = NativeStackNavigationProp<
   QuenMatKhauStackParamList,
   "QuenMatKhau2"
@@ -33,10 +38,28 @@ const QuenMatKhau2: React.FC = () => {
   const { email } = route.params;
   const { socccd } = route.params;
   const handleSubmit = () => {
-    navigation.navigate("QuenMatKhau3", { email });
+    ConfirmOTPHandle(email, otp)
+      .then((result) => {
+        ShowToast(result.statusCode, result.message);
+        if (result.statusCode === 200) {
+          setTimeout(() => {
+            navigation.navigate("QuenMatKhau3", { email });
+          }, 4000);
+        }
+      })
+      .catch((error) => {
+        ShowToast(222, error.message);
+      });
   };
   const handleResend = () => {
-    setCountDown(60);
+    ForgotPasswordHandle(email, socccd)
+      .then((result) => {
+        ShowToast(result.statusCode, result.message);
+        setCountDown(60);
+      })
+      .catch((error) => {
+        ShowToast(222, error.message);
+      });
   };
   // xử lý hiệu ứng đếm ngược
   useEffect(() => {
