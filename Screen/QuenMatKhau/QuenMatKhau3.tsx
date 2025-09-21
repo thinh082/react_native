@@ -8,11 +8,19 @@ import {
   Button,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { FontAwesome } from "@expo/vector-icons";
+import { RouteProp, useRoute } from "@react-navigation/native";
+import { RootStackParamList } from "../../Types/NavigationTypes";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
-import { LoginHandle } from "../../services/login";
-import { ShowToast } from "../../utils/ToastMessage";
 
+type QuenMatKhau3NavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  "QuenMatKhau3"
+>;
+export type QuenMatKhau3RouteProp = RouteProp<
+  RootStackParamList,
+  "QuenMatKhau3"
+>;
 const LoginScreen: React.FC = () => {
   const [errorpassword, setErrorPassword] = useState("");
   const [errorconfirmpassword, setErrorConfirmPassword] = useState("");
@@ -20,49 +28,13 @@ const LoginScreen: React.FC = () => {
   const [confirmpassword, setConfirmPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
   const [showconfirmpassword, setShowConfirmPassword] = useState(false);
-  const handleSubmit = () => {
-    // let valid = true;
-    // setErrorEmail("");
-    // setErrorPassword("");
-    // if (email === "") {
-    //   setErrorEmail("Email không được rỗng");
-    //   valid = false;
-    // }
-    // if (password === "") {
-    //   setErrorPassword("Mật khẩu không được rỗng");
-    // }
-    // if (!validEmail(email)) {
-    //   setErrorEmail("Email không đúng định dạng");
-    //   valid = false;
-    // }
-    // // if (!validPassword(password)) {
-    // //   setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
-    // //   valid = false;
-    // // }
-    // if (valid) {
-    //   LoginHandle(email, password)
-    //     .then((result) => {
-    //       ShowToast(result.statusCode, result.message);
-    //     })
-    //     .catch((err) => {
-    //       console.error(err);
-    //       ShowToast(222, err.message);
-    //     });
-    // }
-  };
-  const validEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
+  const route = useRoute<QuenMatKhau3RouteProp>();
+  const email = route.params;
+  const handleSubmit = () => {};
 
   return (
     <View style={style.container}>
       <Text style={style.tittle}>Quên Mật khẩu</Text>
-      <Image
-        style={style.logo}
-        resizeMode="contain"
-        source={require("../assets/logo-khong-background2.png")}
-      ></Image>
       <View style={style.inputContainer}>
         <Ionicons
           name="lock-closed-outline"
@@ -139,6 +111,7 @@ const style = StyleSheet.create({
   tittle: {
     fontSize: 24,
     fontWeight: "bold",
+    marginBottom: 30,
   },
   logo: {
     width: 150,
@@ -183,6 +156,7 @@ const style = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     width: "100%",
+    marginTop: 30,
     marginBottom: 16,
   },
   button: {

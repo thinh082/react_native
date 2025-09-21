@@ -8,11 +8,10 @@ import {
   Button,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { FontAwesome } from "@expo/vector-icons";
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { useRoute } from "@react-navigation/native";
-import { LoginHandle } from "../../services/login";
-import { ShowToast } from "../../utils/ToastMessage";
+
 import { RouteProp } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -28,89 +27,77 @@ export type QuenMatKhau2RouteProp = RouteProp<
 const QuenMatKhau2: React.FC = () => {
   const [otp, setOtp] = useState("");
   const [errorotp, setErrorOtp] = useState("");
+  const [countdown, setCountDown] = useState(0);
   const navigation = useNavigation<QuenMatKhau2NavProp>();
   const route = useRoute<QuenMatKhau2RouteProp>();
   const { email } = route.params;
-
+  const { socccd } = route.params;
   const handleSubmit = () => {
-    // let valid = true;
-    // setErrorEmail("");
-    // setErrorPassword("");
-    // if (email === "") {
-    //   setErrorEmail("Email không được rỗng");
-    //   valid = false;
-    // }
-    // if (password === "") {
-    //   setErrorPassword("Mật khẩu không được rỗng");
-    // }
-    // if (!validEmail(email)) {
-    //   setErrorEmail("Email không đúng định dạng");
-    //   valid = false;
-    // }
-    // // if (!validPassword(password)) {
-    // //   setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
-    // //   valid = false;
-    // // }
-    // if (valid) {
-    //   LoginHandle(email, password)
-    //     .then((result) => {
-    //       ShowToast(result.statusCode, result.message);
-    //     })
-    //     .catch((err) => {
-    //       console.error(err);
-    //       ShowToast(222, err.message);
-    //     });
-    // }
+    navigation.navigate("QuenMatKhau3", { email });
   };
-  const validEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+  const handleResend = () => {
+    setCountDown(60);
   };
-
+  // xử lý hiệu ứng đếm ngược
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (countdown > 0) {
+      timer = setInterval(() => {
+        setCountDown((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [countdown]);
   return (
-    <View style={style.container}>
-      <Text style={style.tittle}>Quên Mật khẩu</Text>
-      <Image
-        style={style.logo}
-        resizeMode="contain"
-        source={require("../assets/logo-khong-background2.png")}
-      ></Image>
-      <View style={style.inputContainer}>
+    <View style={styles.container}>
+      <Text style={styles.title}>Quên Mật Khẩu</Text>
+      <Text style={styles.subtitle}>Vui lòng nhập mã OTP để xác thực</Text>
+      <View style={styles.inputContainer}>
         <Ionicons
-          name="call-outline"
-          size={24}
-          color={"#6c757d"}
-          style={style.icon}
-        ></Ionicons>
+          name="key-outline"
+          size={22}
+          color="#6c757d"
+          style={styles.icon}
+        />
         <TextInput
-          placeholder="Mã OTP"
-          keyboardType="phone-pad"
+          placeholder="Nhập mã OTP"
+          keyboardType="number-pad"
+          maxLength={6}
           placeholderTextColor="#6c757d"
-          style={style.input}
+          style={styles.input}
           value={otp}
           onChangeText={setOtp}
-        ></TextInput>
+        />
       </View>
-      {errorotp ? <Text style={style.errortext}>{errorotp}</Text> : null}
-      <View style={style.buttonContainer}>
+
+      {errorotp ? <Text style={styles.errorText}>{errorotp}</Text> : null}
+
+      <View style={styles.buttonContainer}>
         <TouchableOpacity
-          style={[style.button, style.button_login]}
-          onPress={() => handleSubmit()}
+          style={[styles.button, styles.confirmButton]}
+          onPress={handleSubmit}
         >
-          <Text style={style.button_text}>Xác Nhận</Text>
+          <Text style={styles.buttonText}>Xác Nhận</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[style.button, style.button_login]}
-          onPress={() => handleSubmit()}
+          style={[
+            styles.button,
+            styles.resendButton,
+            countdown > 0 && { opacity: 0.6 },
+          ]}
+          onPress={handleResend}
+          disabled={countdown > 0}
         >
-          <Text style={style.button_text}>Gửi lại mã OTP</Text>
+          <Text style={styles.buttonText}>
+            {countdown > 0 ? `Gửi lại sau ${countdown}s` : "Gửi lại OTP"}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const style = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FDFDFD",
@@ -118,13 +105,15 @@ const style = StyleSheet.create({
     justifyContent: "center",
     padding: 20,
   },
-  tittle: {
-    fontSize: 24,
+  title: {
+    fontSize: 22,
     fontWeight: "bold",
+    marginBottom: 20,
   },
   logo: {
-    width: 150,
-    height: 150,
+    width: 140,
+    height: 140,
+    marginBottom: 25,
   },
   inputContainer: {
     flexDirection: "row",
@@ -132,77 +121,66 @@ const style = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#ccc",
-    padding: 8,
-    marginBottom: 8,
+    padding: 10,
+    marginBottom: 10,
     width: "100%",
     backgroundColor: "#fff",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    shadowOpacity: 0.15,
+    shadowRadius: 3,
+    elevation: 3,
   },
   input: {
-    flex: 1, // phải flex = 1 thì width 100% trên mới hoạt động
+    flex: 1,
     height: 40,
+    fontSize: 16,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#6c757d",
+    marginBottom: 20,
+    textAlign: "center",
   },
   icon: {
     marginRight: 8,
-  },
-  rememberContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    marginBottom: 16,
-    paddingHorizontal: 8,
-  },
-  rememberText: {
-    marginLeft: 8,
-    color: "##6c757d",
-    flex: 1,
   },
   buttonContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     width: "100%",
-    marginBottom: 16,
+    marginTop: 12,
   },
   button: {
     flex: 1,
     alignItems: "center",
-    padding: 12,
+    padding: 14,
     borderRadius: 8,
-    marginHorizontal: 8,
+    marginHorizontal: 6,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 4,
   },
-  button_login: {
+  confirmButton: {
     backgroundColor: "#007bff",
-    padding: 16,
-    borderRadius: 8,
   },
-  button_ForgetPassword: {
-    backgroundColor: "#007bff",
-    padding: 16,
-    borderRadius: 8,
+  resendButton: {
+    backgroundColor: "#28a745",
   },
-  button_text: {
+  buttonText: {
     color: "#fff",
     fontWeight: "bold",
+    fontSize: 15,
   },
-  link: {
-    flexDirection: "row",
-    paddingTop: 8,
-  },
-  errortext: {
+  errorText: {
     color: "red",
-    fontSize: 12,
+    fontSize: 13,
     alignSelf: "flex-start",
     marginLeft: 10,
-    marginBottom: 10,
+    marginBottom: 6,
   },
 });
+
 export default QuenMatKhau2;
