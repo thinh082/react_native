@@ -11,7 +11,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { LoginHandle } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
-
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useNavigation } from "@react-navigation/native";
 const LoginScreen: React.FC = () => {
   const [password, setPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
