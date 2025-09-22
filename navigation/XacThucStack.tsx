@@ -20,7 +20,7 @@ export function AuthStack() {
       <Stack.Screen
         name="QuenMatKhau"
         component={QuenMatKhauScreen}
-        options={{ headerShown: false, title: "" }}
+        options={{ title: "" }}
       ></Stack.Screen>
     </Stack.Navigator>
   );

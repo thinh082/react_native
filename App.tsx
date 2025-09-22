@@ -1,21 +1,17 @@
 import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
-import { createStackNavigator } from "@react-navigation/stack";
-import { AuthStack } from "./navigation/XacThucStack";
-import { RootStackParamList } from "./Types/NavigationTypes";
+import { SafeAreaView, StatusBar } from "react-native";
+import RootNavigator from "./navigation/RootNavigator";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "./Component/ToastConfig";
+import HomeScreen from "./Screen/HomeScreen";
 
-const Stack = createStackNavigator<RootStackParamList>();
 export default function App() {
   return (
-    <>
-      <NavigationContainer>
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="Auth" component={AuthStack}></Stack.Screen>
-        </Stack.Navigator>
-      </NavigationContainer>
+    <SafeAreaView style={{ flex: 1 }}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FDFDFD" />
+      {/* <RootNavigator /> */}
+      <HomeScreen></HomeScreen>
       <Toast config={toastConfig} />
-    </>
+    </SafeAreaView>
   );
 }

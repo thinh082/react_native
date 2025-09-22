@@ -13,10 +13,17 @@ import { LoginHandle } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../Types/NavigationTypes";
+
 import { useNavigation } from "@react-navigation/native";
+import { CommonActions } from "@react-navigation/native";
+import { RootStackParamList } from "../Types/NavigationTypes";
+
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
+type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
+
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginNavprop>();
+  const rootNavigation = useNavigation<RootNavprop>();
   const [password, setPassword] = useState("");
   const [showpassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
@@ -47,16 +54,18 @@ const LoginScreen: React.FC = () => {
       LoginHandle(email, password)
         .then((result) => {
           ShowToast(result.statusCode, result.message);
+          // Nếu đăng nhập thành công (statusCode 200), chuyển đến MainStack
+          if (result.statusCode === 200) {
+            setTimeout(() => {
+              rootNavigation.navigate("Main");
+            }, 2000);
+          }
         })
         .catch((err) => {
           console.error(err);
           ShowToast(222, err.message);
         });
     }
-  };
-  const validPassword = (password: string): boolean => {
-    const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
-    return passwordRegex.test(password);
   };
   const validEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
