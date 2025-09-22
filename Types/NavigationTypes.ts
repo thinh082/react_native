@@ -8,10 +8,14 @@ export type AuthStackParamList = {
   QuenMatKhau : undefined;
 }
 export type MainStackParamList = {
-  Home:undefined;
-  Setting:undefined;
-  Profile:undefined;
-}
+  MainTab: undefined;
+};
+export type MainTabParamList = {
+  Home: undefined;
+  ThongBao: undefined;
+  PhieuGiamGia: undefined;
+  Profile: undefined;
+};
 export type QuenMatKhauStackParamList = {
   QuenMatKhau1: undefined;
   QuenMatKhau2: { email: string; socccd: string };

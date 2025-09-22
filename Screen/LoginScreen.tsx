@@ -32,40 +32,41 @@ const LoginScreen: React.FC = () => {
   const [errorpassword, setErrorPassword] = useState("");
 
   const handleLogin = () => {
-    let valid = true;
-    setErrorEmail("");
-    setErrorPassword("");
-    if (email === "") {
-      setErrorEmail("Email không được rỗng");
-      valid = false;
-    }
-    if (password === "") {
-      setErrorPassword("Mật khẩu không được rỗng");
-    }
-    if (!validEmail(email)) {
-      setErrorEmail("Email không đúng định dạng");
-      valid = false;
-    }
-    // if (!validPassword(password)) {
-    //   setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
+    // let valid = true;
+    // setErrorEmail("");
+    // setErrorPassword("");
+    // if (email === "") {
+    //   setErrorEmail("Email không được rỗng");
     //   valid = false;
     // }
-    if (valid) {
-      LoginHandle(email, password)
-        .then((result) => {
-          ShowToast(result.statusCode, result.message);
-          // Nếu đăng nhập thành công (statusCode 200), chuyển đến MainStack
-          if (result.statusCode === 200) {
-            setTimeout(() => {
-              rootNavigation.navigate("Main");
-            }, 2000);
-          }
-        })
-        .catch((err) => {
-          console.error(err);
-          ShowToast(222, err.message);
-        });
-    }
+    // if (password === "") {
+    //   setErrorPassword("Mật khẩu không được rỗng");
+    // }
+    // if (!validEmail(email)) {
+    //   setErrorEmail("Email không đúng định dạng");
+    //   valid = false;
+    // }
+    // // if (!validPassword(password)) {
+    // //   setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
+    // //   valid = false;
+    // // }
+    // if (valid) {
+    //   LoginHandle(email, password)
+    //     .then((result) => {
+    //       ShowToast(result.statusCode, result.message);
+    //       // Nếu đăng nhập thành công (statusCode 200), chuyển đến MainStack
+    //       if (result.statusCode === 200) {
+    //         setTimeout(() => {
+    //           rootNavigation.navigate("Main");
+    //         }, 2000);
+    //       }
+    //     })
+    //     .catch((err) => {
+    //       console.error(err);
+    //       ShowToast(222, err.message);
+    //     });
+    // }
+    rootNavigation.navigate("Main");
   };
   const validEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
