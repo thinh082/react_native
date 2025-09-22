@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import HomeScreen from "../Screen/HomeScreen";
 import ThongBaoScreen from "../Screen/ThongBaoScreen";
-import ProfileScreen from "../Screen/ProfileScreen";
+import ProfileScreen from "../Screen/ThongTin/Profile";
 import PhieuGiamGiaScreen from "../Screen/PhieuGiamGiaScreen";
 import { MainTabParamList } from "../Types/NavigationTypes";
 

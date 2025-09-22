@@ -4,14 +4,15 @@ import RootNavigator from "./navigation/RootNavigator";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "./Component/ToastConfig";
 import HomeScreen from "./Screen/HomeScreen";
-import ProfileScreen from "./Screen/ProfileScreen";
+import ProfileScreen from "./Screen/ThongTin/Profile";
+import CapNhatThongTinScreen from "./Screen/ThongTin/CapNhatThongTin";
 
 export default function App() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <StatusBar barStyle="dark-content" backgroundColor="#FDFDFD" />
       <RootNavigator />
-      {/* <ProfileScreen></ProfileScreen> */}
+      {/* <CapNhatThongTinScreen></CapNhatThongTinScreen> */}
       <Toast config={toastConfig} />
     </SafeAreaView>
   );

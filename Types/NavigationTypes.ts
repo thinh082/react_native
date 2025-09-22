@@ -21,3 +21,8 @@ export type QuenMatKhauStackParamList = {
   QuenMatKhau2: { email: string; socccd: string };
   QuenMatKhau3: { email: string };
 };
+export type ProfileStackParamList = {
+  Profile: undefined;
+  CapNhatThongTin : undefined;
+  XacNhanEmail : undefined
+}
