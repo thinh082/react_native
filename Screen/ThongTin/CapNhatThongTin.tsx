@@ -11,7 +11,7 @@ import { Ionicons, FontAwesome5, MaterialIcons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Picker } from "@react-native-picker/picker";
 
-const CapNhatThongTinScreen: React.FC = () => {
+const CapNhatThongTin: React.FC = () => {
   const [email, setEmail] = useState("");
   const [erroremail, setErrorEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -64,11 +64,7 @@ const CapNhatThongTinScreen: React.FC = () => {
   return (
     <View style={style.container}>
       <Text style={style.tittle}>Cập nhật thông tin</Text>
-      <Image
-        style={style.logo}
-        resizeMode="contain"
-        source={require("../../assets/logo-khong-background2.png")}
-      ></Image>
+
       {/* EMAIL */}
       <View style={style.inputContainer}>
         <Ionicons
@@ -203,7 +199,7 @@ const CapNhatThongTinScreen: React.FC = () => {
           style={[style.button, style.button_login]}
           onPress={() => handleLogin()}
         >
-          <Text style={style.button_text}>Đăng Ký</Text>
+          <Text style={style.button_text}>Cập Nhật</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[style.button, style.button_register]}>
           <Text style={style.button_text}>Hủy</Text>
@@ -224,6 +220,7 @@ const style = StyleSheet.create({
   tittle: {
     fontSize: 24,
     fontWeight: "bold",
+    marginBottom: 20,
   },
   logo: {
     width: 150,
@@ -311,4 +308,4 @@ const style = StyleSheet.create({
     flex: 1,
   },
 });
-export default CapNhatThongTinScreen;
+export default CapNhatThongTin;

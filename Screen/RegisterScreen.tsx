@@ -1,209 +1,238 @@
+import React, { useState } from "react";
 import {
   StyleSheet,
   Text,
   View,
   Image,
   TextInput,
-  TouchableOpacity,
-  Button,
+  Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { ShowToast } from "../utils/ToastMessage";
-import { RegisterHandle } from "../services/register";
+import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AuthStackParamList } from "../Types/NavigationTypes";
-import { useNavigation } from "@react-navigation/native";
-type RegisterNavProp = NativeStackNavigationProp<AuthStackParamList>;
+import { ShowToast } from "../utils/ToastMessage";
+import { RegisterHandle } from "../services/register";
+
+type RegisterNavProp = NativeStackNavigationProp<AuthStackParamList, "DangKy">;
+
 const RegisterScreen: React.FC = () => {
   const navigation = useNavigation<RegisterNavProp>();
-  const [password, setPassword] = useState("");
-  const [confirmpassword, setConfirmPassword] = useState("");
-  const [showpassword, setShowPassword] = useState(false);
-  const [showconfirmpassword, setShowConfirmPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
+
   const [email, setEmail] = useState("");
-  const [erroremail, setErrorEmail] = useState("");
-  const [errorpassword, setErrorPassword] = useState("");
-  const [errorconfirmpassword, setErrorConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const [errorphone, setErrorPhone] = useState("");
-  const handleLogin = () => {
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
+
+  const [errors, setErrors] = useState({
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const validate = (): boolean => {
     let valid = true;
-    setErrorEmail("");
-    setErrorPassword("");
-    if (email === "") {
-      setErrorEmail("Email không được rỗng");
+    const newErrors = {
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    };
+
+    if (!email) {
+      newErrors.email = "Email không được rỗng";
+      valid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = "Email không đúng định dạng";
       valid = false;
     }
-    if (password === "") {
-      setErrorPassword("Mật khẩu không được rỗng");
-    }
-    if (!validEmail(email)) {
-      setErrorEmail("Email không đúng định dạng");
+
+    if (!phone || phone.length !== 10) {
+      newErrors.phone = "Số điện thoại không đúng định dạng!";
       valid = false;
     }
-    if (phone.length !== 10) {
-      setErrorPhone("Số điện thoại không đúng định dạng!");
+
+    if (!password) {
+      newErrors.password = "Mật khẩu không được rỗng";
       valid = false;
     }
-    if (password != confirmpassword) {
-      setErrorConfirmPassword("Mật khẩu xác thực không trùng khớp");
-      valid = false;
-    }
-    // if (!validPassword(password)) {
-    //   setErrorPassword("Mật khẩu yêu cầu ít nhất 1 chữ in và 1 số");
+    // if (!/^(?=.*[A-Z])(?=.*\d).{8,}$/.test(password)) {
+    //   newErrors.password = "Mật khẩu phải có ít nhất 1 chữ in hoa và 1 số";
     //   valid = false;
     // }
-    if (valid) {
-      RegisterHandle(email, phone, password, confirmpassword)
-        .then((result) => {
-          ShowToast(result.statusCode, result.message);
-          if (result.statusCode === 200) {
-            setTimeout(() => {
-              navigation.navigate("DangNhap");
-            }, 3000);
-          }
-        })
-        .catch((err) => {
-          console.error(err);
-          ShowToast(222, err.message);
-        });
+
+    if (password !== confirmPassword) {
+      newErrors.confirmPassword = "Mật khẩu xác nhận không trùng khớp";
+      valid = false;
     }
+
+    setErrors(newErrors);
+    return valid;
   };
-  const validPassword = (password: string): boolean => {
-    const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
-    return passwordRegex.test(password);
-  };
-  const validEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+
+  const handleRegister = async () => {
+    if (!validate()) return;
+
+    try {
+      const result = await RegisterHandle(
+        email,
+        phone,
+        password,
+        confirmPassword
+      );
+      ShowToast(result.statusCode, result.message);
+
+      if (result.statusCode === 200) {
+        setTimeout(() => navigation.navigate("DangNhap"), 2000);
+      }
+    } catch (err: any) {
+      console.error(err);
+      ShowToast(500, err.message || "Đã có lỗi xảy ra");
+    }
   };
 
   return (
-    <View style={style.container}>
-      <Text style={style.tittle}>Đăng Ký Tài Khoản</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>Đăng Ký Tài Khoản</Text>
       <Image
-        style={style.logo}
+        style={styles.logo}
         resizeMode="contain"
         source={require("../assets/logo-khong-background2.png")}
-      ></Image>
-      <View style={style.inputContainer}>
+      />
+
+      {/* Email */}
+      <View style={styles.inputContainer}>
         <Ionicons
           name="mail-outline"
-          size={24}
-          color={"#6c757d"}
-          style={style.icon}
-        ></Ionicons>
+          size={22}
+          color="#6c757d"
+          style={styles.icon}
+        />
         <TextInput
           placeholder="Email"
           keyboardType="email-address"
-          placeholderTextColor="#6c757d"
-          style={style.input}
+          style={styles.input}
           value={email}
           onChangeText={setEmail}
-        ></TextInput>
+        />
       </View>
-      {erroremail ? <Text style={style.errortext}>{erroremail}</Text> : null}
-      <View style={style.inputContainer}>
+      {errors.email ? (
+        <Text style={styles.errorText}>{errors.email}</Text>
+      ) : null}
+
+      {/* Phone */}
+      <View style={styles.inputContainer}>
         <Ionicons
           name="call-outline"
-          size={24}
-          color={"#6c757d"}
-          style={style.icon}
-        ></Ionicons>
+          size={22}
+          color="#6c757d"
+          style={styles.icon}
+        />
         <TextInput
           placeholder="Số Điện Thoại"
           keyboardType="phone-pad"
-          placeholderTextColor="#6c757d"
-          style={style.input}
+          style={styles.input}
           value={phone}
           onChangeText={setPhone}
-        ></TextInput>
+        />
       </View>
-      {errorphone ? <Text style={style.errortext}>{errorphone}</Text> : null}
-      <View style={style.inputContainer}>
-        <Ionicons
-          name="lock-closed-outline"
-          size={24}
-          color={"#6c757d"}
-        ></Ionicons>
-        <TextInput
-          style={style.input}
-          placeholder="Mật khẩu"
-          secureTextEntry={!showpassword}
-          value={password}
-          placeholderTextColor={"#6c757d"}
-          onChangeText={setPassword}
-        ></TextInput>
-        <TouchableOpacity onPress={() => setShowPassword(!showpassword)}>
-          <Ionicons
-            name={showpassword ? "eye-off-outline" : "eye-outline"}
-            size={24}
-            color={"#6c757d"}
-          ></Ionicons>
-        </TouchableOpacity>
-      </View>
-      {errorpassword ? (
-        <Text style={style.errortext}>{errorpassword}</Text>
+      {errors.phone ? (
+        <Text style={styles.errorText}>{errors.phone}</Text>
       ) : null}
 
-      <View style={style.inputContainer}>
+      {/* Password */}
+      <View style={styles.inputContainer}>
         <Ionicons
           name="lock-closed-outline"
-          size={24}
-          color={"#6c757d"}
-        ></Ionicons>
+          size={22}
+          color="#6c757d"
+          style={styles.icon}
+        />
         <TextInput
-          style={style.input}
-          placeholder="Xác Nhận Mật khẩu"
-          secureTextEntry={!showconfirmpassword}
-          value={confirmpassword}
-          placeholderTextColor={"#6c757d"}
-          onChangeText={setConfirmPassword}
-        ></TextInput>
-        <TouchableOpacity
-          onPress={() => setShowConfirmPassword(!showconfirmpassword)}
-        >
+          placeholder="Mật khẩu"
+          secureTextEntry={!showPassword}
+          style={styles.input}
+          value={password}
+          onChangeText={setPassword}
+        />
+        <Pressable onPress={() => setShowPassword((prev) => !prev)}>
           <Ionicons
-            name={showconfirmpassword ? "eye-off-outline" : "eye-outline"}
-            size={24}
-            color={"#6c757d"}
-          ></Ionicons>
-        </TouchableOpacity>
+            name={showPassword ? "eye-off-outline" : "eye-outline"}
+            size={22}
+            color="#6c757d"
+          />
+        </Pressable>
       </View>
-      {errorconfirmpassword ? (
-        <Text style={style.errortext}>{errorconfirmpassword}</Text>
+      {errors.password ? (
+        <Text style={styles.errorText}>{errors.password}</Text>
       ) : null}
-      <View style={style.rememberContainer}>
-        <TouchableOpacity onPress={() => setRemember(!remember)}>
+
+      {/* Confirm Password */}
+      <View style={styles.inputContainer}>
+        <Ionicons
+          name="lock-closed-outline"
+          size={22}
+          color="#6c757d"
+          style={styles.icon}
+        />
+        <TextInput
+          placeholder="Xác Nhận Mật khẩu"
+          secureTextEntry={!showConfirmPassword}
+          style={styles.input}
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+        />
+        <Pressable onPress={() => setShowConfirmPassword((prev) => !prev)}>
+          <Ionicons
+            name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
+            size={22}
+            color="#6c757d"
+          />
+        </Pressable>
+      </View>
+      {errors.confirmPassword ? (
+        <Text style={styles.errorText}>{errors.confirmPassword}</Text>
+      ) : null}
+
+      {/* Remember */}
+      <View style={styles.rememberContainer}>
+        <Pressable onPress={() => setRemember((prev) => !prev)}>
           <Ionicons
             name={remember ? "checkbox" : "checkbox-outline"}
-            size={24}
-            color={"#6c757d"}
-          ></Ionicons>
-        </TouchableOpacity>
-        <Text style={style.rememberText}>Ghi nhớ tài khoản?</Text>
+            size={22}
+            color="#6c757d"
+          />
+        </Pressable>
+        <Text style={styles.rememberText}>Ghi nhớ tài khoản?</Text>
       </View>
-      <View style={style.buttonContainer}>
-        <TouchableOpacity
-          style={[style.button, style.button_login]}
-          onPress={() => handleLogin()}
+
+      {/* Buttons */}
+      <View style={styles.buttonContainer}>
+        <Pressable
+          style={[styles.button, styles.buttonRegister]}
+          onPress={handleRegister}
         >
-          <Text style={style.button_text}>Đăng Ký</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[style.button, style.button_register]}
+          <Text style={styles.buttonText}>Đăng Ký</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.button, styles.buttonCancel]}
           onPress={() => navigation.navigate("DangNhap")}
         >
-          <Text style={style.button_text}>Hủy</Text>
-        </TouchableOpacity>
+          <Text style={styles.buttonText}>Hủy</Text>
+        </Pressable>
       </View>
     </View>
   );
 };
 
-const style = StyleSheet.create({
+export default RegisterScreen;
+
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FDFDFD",
@@ -211,91 +240,50 @@ const style = StyleSheet.create({
     justifyContent: "center",
     padding: 20,
   },
-  tittle: {
-    fontSize: 24,
-    fontWeight: "bold",
-  },
-  logo: {
-    width: 150,
-    height: 150,
-  },
+  title: { fontSize: 22, fontWeight: "bold", marginBottom: 10 },
+  logo: { width: 140, height: 140 },
   inputContainer: {
     flexDirection: "row",
-    borderRadius: 8,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#ccc",
+    borderRadius: 8,
     padding: 8,
-    marginBottom: 8,
+    marginBottom: 6,
     width: "100%",
     backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    elevation: 2,
   },
-  input: {
-    flex: 1, // phải flex = 1 thì width 100% trên mới hoạt động
-    height: 40,
-  },
-  icon: {
-    marginRight: 8,
+  input: { flex: 1, height: 40, paddingHorizontal: 4 },
+  icon: { marginRight: 6 },
+  errorText: {
+    color: "red",
+    fontSize: 12,
+    alignSelf: "flex-start",
+    marginLeft: 10,
   },
   rememberContainer: {
     flexDirection: "row",
     alignItems: "center",
     width: "100%",
-    marginBottom: 16,
-    paddingHorizontal: 8,
+    marginVertical: 10,
   },
-  rememberText: {
-    marginLeft: 8,
-    color: "##6c757d",
-    flex: 1,
-  },
+  rememberText: { marginLeft: 8, color: "#6c757d" },
   buttonContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     width: "100%",
-    marginBottom: 16,
+    marginTop: 10,
   },
   button: {
     flex: 1,
     alignItems: "center",
     padding: 12,
     borderRadius: 8,
-    marginHorizontal: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    marginHorizontal: 6,
+    elevation: 3,
   },
-  button_login: {
-    backgroundColor: "#007bff",
-    padding: 16,
-    borderRadius: 8,
-  },
-  button_register: {
-    backgroundColor: "red",
-    padding: 16,
-    borderRadius: 8,
-  },
-  button_text: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  link: {
-    flexDirection: "row",
-    paddingTop: 8,
-  },
-  errortext: {
-    color: "red",
-    fontSize: 12,
-    alignSelf: "flex-start",
-    marginLeft: 10,
-    marginBottom: 10,
-  },
+  buttonRegister: { backgroundColor: "#007bff" },
+  buttonCancel: { backgroundColor: "red" },
+  buttonText: { color: "#fff", fontWeight: "600" },
 });
-export default RegisterScreen;

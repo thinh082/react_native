@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  Image,
   TextInput,
   TouchableOpacity,
 } from "react-native";
@@ -48,13 +47,18 @@ const QuenMatKhau1: React.FC = () => {
     <View style={style.container}>
       <Text style={style.title}>Quên Mật khẩu</Text>
       <Text style={style.subtitle}>
-        Vui lòng nhập Email và số CCCD để nhận mã OTP đặt lại mật khẩu
+        Đặt lại mật khẩu tài khoản của bạn. Vui lòng nhập Email và số CCCD để
+        nhận mã OTP.
       </Text>
+
       {/* Email */}
       <View
         style={[
           style.inputContainer,
-          focusField === "email" && { borderColor: "#007bff" },
+          focusField === "email" && {
+            borderColor: "#007bff",
+            borderWidth: 1.5,
+          },
         ]}
       >
         <Ionicons
@@ -80,7 +84,7 @@ const QuenMatKhau1: React.FC = () => {
       <View
         style={[
           style.inputContainer,
-          focusField === "cccd" && { borderColor: "#007bff" },
+          focusField === "cccd" && { borderColor: "#007bff", borderWidth: 1.5 },
         ]}
       >
         <FontAwesome
@@ -96,6 +100,8 @@ const QuenMatKhau1: React.FC = () => {
           keyboardType="phone-pad"
           placeholderTextColor="#adb5bd"
           onChangeText={setSoCCCD}
+          onFocus={() => setFocusField("cccd")}
+          onBlur={() => setFocusField(null)}
         />
       </View>
       {errorsocccd ? <Text style={style.errortext}>{errorsocccd}</Text> : null}
@@ -104,9 +110,23 @@ const QuenMatKhau1: React.FC = () => {
       <TouchableOpacity
         style={[style.button, style.buttonPrimary]}
         onPress={handleSubmit}
+        activeOpacity={0.85}
       >
+        <Ionicons name="paper-plane-outline" size={18} color="#fff" />
         <Text style={style.buttonText}>Gửi mã OTP</Text>
       </TouchableOpacity>
+
+      {/* Extra links */}
+      <View style={style.footerLinks}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={style.linkText}>Quay lại đăng nhập</Text>
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <Text style={[style.linkText, { color: "#6c757d" }]}>
+            Cần hỗ trợ?
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -122,28 +142,26 @@ const style = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    marginBottom: 20,
+    marginBottom: 12,
     color: "#212529",
   },
   subtitle: {
-    fontSize: 14,
-    color: "#6c757d",
-    marginBottom: 20,
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#495057",
+    marginBottom: 28,
     textAlign: "center",
-  },
-  logo: {
-    width: 140,
-    height: 140,
+    paddingHorizontal: 6,
   },
   inputContainer: {
     flexDirection: "row",
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#dee2e6",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    marginBottom: 12,
+    marginBottom: 14,
     width: "100%",
     backgroundColor: "#fff",
   },
@@ -157,11 +175,14 @@ const style = StyleSheet.create({
     marginRight: 8,
   },
   button: {
+    flexDirection: "row",
+    gap: 8,
     width: "100%",
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: "center",
-    marginTop: 30,
+    justifyContent: "center",
+    marginTop: 28,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -175,6 +196,7 @@ const style = StyleSheet.create({
     color: "#fff",
     fontWeight: "600",
     fontSize: 16,
+    marginLeft: 6,
   },
   errortext: {
     color: "red",
@@ -182,6 +204,16 @@ const style = StyleSheet.create({
     alignSelf: "flex-start",
     marginLeft: 5,
     marginBottom: 6,
+  },
+  footerLinks: {
+    marginTop: 20,
+    flexDirection: "row",
+    gap: 20,
+  },
+  linkText: {
+    fontSize: 14,
+    color: "#007bff",
+    fontWeight: "500",
   },
 });
 

@@ -1,27 +1,23 @@
-// import React from "react";
-// import ProfileScreen from "./Profile";
-// import { createNativeStackNavigator } from "@react-navigation/native-stack";
-// import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
-// const Stack = createNativeStackNavigator<QuenMatKhauStackParamList>();
-// const QuenMatKhauScreen = () => {
-//   return (
-//     <Stack.Navigator initialRouteName="QuenMatKhau1">
-//       <Stack.Screen
-//         name="QuenMatKhau1"
-//         component={QuenMatKhau1}
-//         options={{ headerShown: false }}
-//       />
-//       <Stack.Screen
-//         name="QuenMatKhau2"
-//         component={QuenMatKhau2}
-//         options={{ title: "" }}
-//       />
-//       <Stack.Screen
-//         name="QuenMatKhau3"
-//         component={QuenMatKhau3}
-//         options={{ title: "" }}
-//       />
-//     </Stack.Navigator>
-//   );
-// };
-// export default QuenMatKhauScreen;
+import React from "react";
+import ThongTinCaNhan from "./ThongTinCaNhan";
+import CapNhatThongTin from "./CapNhatThongTin";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { ProfileStackParamList } from "../../Types/NavigationTypes";
+const Stack = createNativeStackNavigator<ProfileStackParamList>();
+const ThongTinScreen = () => {
+  return (
+    <Stack.Navigator initialRouteName="ThongTinCaNhan">
+      <Stack.Screen
+        name="ThongTinCaNhan"
+        component={ThongTinCaNhan}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="CapNhatThongTin"
+        component={CapNhatThongTin}
+        options={{ title: "" }}
+      />
+    </Stack.Navigator>
+  );
+};
+export default ThongTinScreen;

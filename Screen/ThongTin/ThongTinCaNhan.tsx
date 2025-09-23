@@ -9,8 +9,12 @@ import {
   Switch,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-
-const ProfileScreen: React.FC = () => {
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ProfileStackParamList } from "../../Types/NavigationTypes";
+import { useNavigation } from "@react-navigation/native";
+type ThongTinCaNhanNavProp = NativeStackNavigationProp<ProfileStackParamList>;
+const ThongTinCaNhan: React.FC = () => {
+  const navigation = useNavigation<ThongTinCaNhanNavProp>();
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
@@ -36,6 +40,7 @@ const ProfileScreen: React.FC = () => {
           icon="person-outline"
           title="Cập nhật thông tin cá nhân"
           subtitle="Thay đổi email, số điện thoại,..."
+          onPress={() => navigation.navigate("CapNhatThongTin")}
         />
         <MenuItem
           icon="lock-closed-outline"
@@ -46,6 +51,11 @@ const ProfileScreen: React.FC = () => {
           icon="mail-outline"
           title="Xác thực Email"
           subtitle="Tăng cường bảo mật tài khoản của bạn!"
+        />
+        <MenuItem
+          icon="id-card-outline"
+          title="Thêm hồ sơ giấy tờ"
+          subtitle="Thêm CCCD,Passport ,..."
         />
       </View>
 
@@ -74,12 +84,14 @@ const MenuItem = ({
   icon,
   title,
   subtitle,
+  onPress,
 }: {
   icon: any;
   title: string;
   subtitle?: string;
+  onPress?: () => void;
 }) => (
-  <TouchableOpacity style={styles.itemRow}>
+  <TouchableOpacity style={styles.itemRow} onPress={onPress}>
     <View style={styles.itemLeft}>
       <Ionicons name={icon} size={22} color="#444" />
       <View style={{ marginLeft: 10 }}>
@@ -136,4 +148,4 @@ const styles = StyleSheet.create({
   itemSub: { fontSize: 13, color: "#666", marginLeft: 10 },
 });
 
-export default ProfileScreen;
+export default ThongTinCaNhan;

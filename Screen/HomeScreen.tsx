@@ -15,6 +15,7 @@ import {
   Ionicons,
   MaterialCommunityIcons,
   FontAwesome5,
+  MaterialIcons,
 } from "@expo/vector-icons";
 const hotels = [
   {
@@ -178,6 +179,11 @@ const HomeScreen: React.FC = () => {
               <FontAwesome5 name="hotel" size={28} color="#fff" />
             </View>
           </TouchableOpacity>
+          <TouchableOpacity style={styles.categoryBox_tour}>
+            <View>
+              <MaterialIcons name="toys" size={28} color="#fff" />
+            </View>
+          </TouchableOpacity>
         </View>
 
         {/* Flight Recommendations removed as requested */}
@@ -252,7 +258,8 @@ const styles = StyleSheet.create({
   },
   greeting: {
     color: "#8FA0B6",
-    fontSize: 14,
+    fontSize: 16,
+    fontWeight: "bold",
   },
   title: {
     color: "#111827",
@@ -320,7 +327,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 12,
   },
-
+  categoryBox_tour: {
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    backgroundColor: "#FA8072",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
   hotelCard: {
     backgroundColor: "#FFF",
     borderRadius: 16,

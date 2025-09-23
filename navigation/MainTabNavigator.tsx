@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import HomeScreen from "../Screen/HomeScreen";
 import ThongBaoScreen from "../Screen/ThongBaoScreen";
-import ProfileScreen from "../Screen/ThongTin/Profile";
+import ThongTinScreen from "../Screen/ThongTin/ThongTinScreen";
 import PhieuGiamGiaScreen from "../Screen/PhieuGiamGiaScreen";
 import { MainTabParamList } from "../Types/NavigationTypes";
 
@@ -36,7 +36,7 @@ export function MainTabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="ThongBao" component={ThongBaoScreen} />
       <Tab.Screen name="PhieuGiamGia" component={PhieuGiamGiaScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Profile" component={ThongTinScreen} />
     </Tab.Navigator>
   );
 }
