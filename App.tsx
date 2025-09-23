@@ -1,22 +1,22 @@
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
-import RegisterScreen from "./Screen/RegisterScreen";
+import { StyleSheet, SafeAreaView } from "react-native";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "./Component/ToastConfig";
+import BookScreen from "./Screen/BookScreen";
+
 export default function App() {
   return (
-    <View style={styles.container}>
-      <RegisterScreen></RegisterScreen>
-      <Toast config={toastConfig}></Toast>
-    </View>
+    <SafeAreaView style={styles.container}>
+      <StatusBar style="dark" />
+      <BookScreen />
+      <Toast config={toastConfig} />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: "#f9f9f9", // nền sáng hơn
   },
 });
