@@ -1,16 +1,94 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   TextInput,
   TouchableOpacity,
+  FlatList,
+  ActivityIndicator,
 } from "react-native";
+import {
+  ApplyVoucherHandle,
+  formatGiaTriGiam,
+  LayToanBoPhieuGiamGiaHandle,
+  PhieuGiamGiaModel,
+  TimPhieuGiamGiahandle,
+} from "../services/phieugiamgia";
+import { ShowToast } from "../utils/ToastMessage";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback } from "react";
 
 const PhieuGiamGiaScreen: React.FC = () => {
+  const [vouchers, setVouchers] = useState<PhieuGiamGiaModel[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [key, setKey] = useState("");
+  const seacrhTimeout = useRef<NodeJS.Timeout | null>(null);
+  let idTaiKhoan = 11;
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchData = async () => {
+        try {
+          setLoading(true);
+          const res = await LayToanBoPhieuGiamGiaHandle(idTaiKhoan);
+          if (isActive) {
+            setVouchers(res.data);
+          }
+        } catch (error) {
+          console.log(error);
+        } finally {
+          if (isActive) setLoading(false);
+        }
+      };
+
+      fetchData();
+
+      return () => {
+        isActive = false;
+      };
+    }, [idTaiKhoan])
+  );
+
+  const handleSeacrh = (text: string) => {
+    setKey(text);
+    if (seacrhTimeout.current) {
+      clearTimeout(seacrhTimeout.current);
+    }
+    seacrhTimeout.current = setTimeout(async () => {
+      if (text.trim() === "") {
+        const res = await LayToanBoPhieuGiamGiaHandle(idTaiKhoan);
+        setVouchers(res.data);
+        return;
+      }
+      try {
+        setLoading(true);
+        const res = await TimPhieuGiamGiahandle(text);
+        setVouchers(res.data);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    }, 500);
+  };
+  const ApplyVoucher = async (id: number) => {
+    try {
+      const data = await ApplyVoucherHandle(idTaiKhoan, id);
+
+      if (data.statusCode === 200) {
+        ShowToast(data.statusCode, data.message);
+
+        const res = await LayToanBoPhieuGiamGiaHandle(idTaiKhoan);
+        setVouchers(res.data); // cập nhật lại UI
+      }
+    } catch (error: any) {
+      ShowToast(222, error.message);
+    }
+  };
+
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       {/* Header */}
       <Text style={styles.header}>Voucher</Text>
 
@@ -18,69 +96,73 @@ const PhieuGiamGiaScreen: React.FC = () => {
       <View style={styles.promoRow}>
         <TextInput
           style={styles.promoInput}
-          placeholder="Have a promo code? Enter here"
+          placeholder="Bạn có mã giảm giá? hãy nhập vào đây"
           placeholderTextColor="#999"
+          value={key}
+          onChangeText={handleSeacrh}
         />
         <TouchableOpacity style={styles.promoBtn}>
           <Text style={styles.promoBtnText}>Apply</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Tabs 
-      <View style={styles.tabRow}>
-        <TouchableOpacity style={[styles.tabBtn, styles.tabActive]}>
-          <Text style={[styles.tabText, { color: "#fff" }]}>
-            Shopping Voucher
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.tabBtn, { backgroundColor: "#eee" }]}>
-          <Text style={styles.tabText}>Delivery Voucher</Text>
-        </TouchableOpacity>
-      </View>
-*/}
       {/* My Voucher Section */}
       <Text style={styles.sectionTitle}>Các voucher đang có</Text>
 
-      <VoucherItem
-        title="Khuyến mãi giảm giá cho tài khoản mới"
-        date="20/09/2025"
-        min="10%"
-        active
-      />
-      <VoucherItem
-        title="Khách sạn giá rẻ cặp đôi"
-        date="20/09/2025"
-        min="80.000 VNĐ"
-      />
-      <VoucherItem
-        title="Khuyến mãi chào xuân giảm 10%"
-        date="01/01/2026"
-        min="20%"
-      />
-    </ScrollView>
+      {loading ? (
+        <ActivityIndicator size="large" color="#5DB4FF" />
+      ) : (
+        <FlatList
+          data={vouchers}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <VoucherItem
+              id={item.id}
+              code={item.maGiamGia}
+              title={item.noiDung ?? item.maGiamGia}
+              date={item.ngayKetThuc}
+              min={formatGiaTriGiam(item.giaTriGiam)}
+              active={item.active}
+              onApply={ApplyVoucher}
+            />
+          )}
+          ListEmptyComponent={<Text>Không có voucher nào</Text>}
+          contentContainerStyle={{ paddingBottom: 20 }}
+        />
+      )}
+    </View>
   );
 };
 
 const VoucherItem = ({
+  id,
   title,
   date,
   min,
+  code,
   active,
+  onApply,
 }: {
+  id: number;
   title: string;
   date: string;
   min: string;
+  code: string;
   active?: boolean;
+  onApply: (id: number) => void;
 }) => (
   <View style={styles.card}>
+    {/* Mã giảm giá */}
+    <Text style={styles.codeText}>Mã: {code}</Text>
     <Text style={styles.cardTitle}>{title}</Text>
+
     <View style={styles.cardInfo}>
       <View>
-        <Text style={styles.infoLabel}>Valid Until</Text>
+        <Text style={styles.infoLabel}>Hạn sử dụng</Text>
         <Text style={styles.infoValue}>{date}</Text>
       </View>
       <View>
-        <Text style={styles.infoLabel}>Min Transaction</Text>
+        <Text style={styles.infoLabel}>Giảm giá</Text>
         <Text style={styles.infoValue}>{min}</Text>
       </View>
     </View>
@@ -89,6 +171,8 @@ const VoucherItem = ({
         styles.applyBtn,
         active ? styles.applyActive : styles.applyDisabled,
       ]}
+      onPress={() => onApply(id)}
+      disabled={!active}
     >
       <Text
         style={[
@@ -129,17 +213,6 @@ const styles = StyleSheet.create({
   },
   promoBtnText: { color: "#fff", fontWeight: "600" },
 
-  tabRow: { flexDirection: "row", marginBottom: 20 },
-  tabBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 20,
-    alignItems: "center",
-    marginHorizontal: 4,
-  },
-  tabActive: { backgroundColor: "#5DB4FF" },
-  tabText: { fontWeight: "600", color: "#333" },
-
   sectionTitle: { fontSize: 18, fontWeight: "700", marginBottom: 12 },
 
   card: {
@@ -155,11 +228,17 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  cardTitle: { fontSize: 15, fontWeight: "600", marginBottom: 12 },
+  cardTitle: { fontSize: 13, fontWeight: "600", marginBottom: 12 },
   cardInfo: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 12,
+  },
+  codeText: {
+    fontSize: 15,
+    fontWeight: "500",
+    color: "#5DB4FF",
+    marginBottom: 8,
   },
   infoLabel: { color: "#999", fontSize: 13 },
   infoValue: { fontWeight: "500", marginTop: 2 },
@@ -173,5 +252,4 @@ const styles = StyleSheet.create({
   applyDisabled: { borderColor: "#ccc" },
   applyText: { fontWeight: "600" },
 });
-
 export default PhieuGiamGiaScreen;
