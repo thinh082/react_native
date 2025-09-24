@@ -1,11 +1,13 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { FontAwesome5 } from "@expo/vector-icons";
 import HomeScreen from "../Screen/HomeScreen";
-import ThongBaoScreen from "../Screen/ThongBaoScreen";
+import ThongBaoScreen from "../Screen/ThongBao/ThongBaoScreen";
 import ThongTinScreen from "../Screen/ThongTin/ThongTinScreen";
 import PhieuGiamGiaScreen from "../Screen/PhieuGiamGiaScreen";
 import { MainTabParamList } from "../Types/NavigationTypes";
+import DetailHotelScreen from "../Screen/DetailHotelScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 export function MainTabNavigator() {
@@ -24,6 +26,8 @@ export function MainTabNavigator() {
             iconName = focused ? "ticket" : "ticket-outline";
           } else if (route.name === "Profile") {
             iconName = focused ? "person" : "person-outline";
+          } else if (route.name === "Detail_Hotel") {
+            return <FontAwesome5 name="hotel" size={size} color={color} />;
           }
 
           return <Ionicons name={iconName} size={size} color={color} />;
@@ -36,6 +40,7 @@ export function MainTabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="ThongBao" component={ThongBaoScreen} />
       <Tab.Screen name="PhieuGiamGia" component={PhieuGiamGiaScreen} />
+      <Tab.Screen name="Detail_Hotel" component={DetailHotelScreen} />
       <Tab.Screen name="Profile" component={ThongTinScreen} />
     </Tab.Navigator>
   );

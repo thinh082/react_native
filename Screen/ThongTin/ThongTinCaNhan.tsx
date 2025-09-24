@@ -28,6 +28,7 @@ const ThongTinCaNhan: React.FC = () => {
     if (data.statusCode === 200) {
       setTenKh(data.data.tenKh);
       setEmail(data.data.email);
+      setAvatarUri(data.data.hinhAnh);
     }
   });
   const navigation = useNavigation<ThongTinCaNhanNavProp>();
@@ -45,7 +46,7 @@ const ThongTinCaNhan: React.FC = () => {
       setAvatarUri(image.uri);
 
       try {
-        const res = await UpAvatarBanHandle(image);
+        const res = await UpAvatarBanHandle(image, idTaiKhoan);
         if (res.statusCode === 200) {
           setAvatarUri(res.url);
         } else {

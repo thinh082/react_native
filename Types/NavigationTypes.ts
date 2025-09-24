@@ -11,6 +11,7 @@ export type MainStackParamList = {
   MainTab: undefined;
 };
 export type MainTabParamList = {
+  Detail_Hotel:undefined;
   Home: undefined;
   ThongBao: undefined;
   PhieuGiamGia: undefined;
@@ -25,4 +26,8 @@ export type ProfileStackParamList = {
   ThongTinCaNhan: undefined;
   CapNhatThongTin : undefined;
   XacNhanEmail : undefined
+}
+export type ThongBaoStackParamList = {
+  thongBao:undefined;
+  chiTietThongBao:{id:number}
 }

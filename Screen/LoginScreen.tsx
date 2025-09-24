@@ -31,7 +31,20 @@ const LoginScreen: React.FC = () => {
   const [errorpassword, setErrorPassword] = useState("");
 
   const handleLogin = () => {
+    // LoginHandle(email, password)
+    //   .then((data) => {
+    //     if (data.statusCode === 200) {
+    //       ShowToast(data.statusCode, data.message);
+    //       setTimeout(() => {
     rootNavigation.navigate("Main");
+    //       }, 1000);
+    //     } else {
+    //       ShowToast(data.statusCode, data.message);
+    //     }
+    //   })
+    //   .catch((error) => {
+    //     ShowToast(222, error.message);
+    //   });
   };
 
   return (

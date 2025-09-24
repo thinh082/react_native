@@ -4,6 +4,7 @@ export interface ThongTinRespone {
   id: number;
   tenKh: string;
   email: string
+  hinhAnh:string
 }
 export interface ApiRespone {
   statusCode: number,
@@ -20,19 +21,45 @@ export async function ThongTinCoBanHandle(IdTaiKhoan: number): Promise<ApiRespon
   const respone = api.post<ApiRespone>(`/api/KhachHang/ThongTinCoBan?IdTaiKhoan=${IdTaiKhoan}`);
   return (await respone).data;
 }
-export async function UpAvatarBanHandle(file: any): Promise<UploadAvtRs> {
-  const formData = new FormData();
-  formData.append("file", {
-    uri: file.uri,
-    type: file.type || "image/jpeg",
-    name: file.fileName || "avatar.jpg",
-  } as any);
-  const response = await api_img.post<UploadAvtRs>("/api/KhachHang/UpAvatar?idTaiKhoan", formData,{
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
-
-  return response.data;
+function getMimeTypeFromUri(uri: string): string {
+  if (uri.endsWith(".png")) return "image/png";
+  if (uri.endsWith(".jpg") || uri.endsWith(".jpeg")) return "image/jpeg";
+  if (uri.endsWith(".gif")) return "image/gif";
+  return "image/jpeg"; // fallback mặc định
 }
+
+export async function UpAvatarBanHandle(file: any,IdTaiKhoan:number): Promise<UploadAvtRs> {
+  try {
+    // 📌 Expo image-picker trả type = "image"
+    // nên ta map lại MIME type cho chuẩn
+    let mimeType = file.type;
+    if (mimeType === "image") {
+      mimeType = getMimeTypeFromUri(file.uri);
+    }
+
+    const formData = new FormData();
+    formData.append("file", {
+      uri: file.uri,
+      type: mimeType,
+      name: file.fileName || "avatar.jpg",
+    } as any);
+
+    const response = await api_img.post<UploadAvtRs>(
+      `/api/KhachHang/UpAvatar?idTaiKhoan=${IdTaiKhoan}`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.error("Upload Avatar lỗi:", error.message || error);
+    throw error;
+  }
+}
+
+
 
