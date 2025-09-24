@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,10 +11,62 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ProfileStackParamList } from "../../Types/NavigationTypes";
+import * as ImagePicker from "expo-image-picker";
 import { useNavigation } from "@react-navigation/native";
+import {
+  ThongTinCoBanHandle,
+  UpAvatarBanHandle,
+} from "../../services/thongtin";
+import { ShowToast } from "../../utils/ToastMessage";
 type ThongTinCaNhanNavProp = NativeStackNavigationProp<ProfileStackParamList>;
 const ThongTinCaNhan: React.FC = () => {
+  let idTaiKhoan = 13;
+  const [tenkh, setTenKh] = useState("");
+  const [email, setEmail] = useState("");
+  const [avatarUri, setAvatarUri] = useState("https://i.pravatar.cc/150");
+  ThongTinCoBanHandle(idTaiKhoan).then((data) => {
+    if (data.statusCode === 200) {
+      setTenKh(data.data.tenKh);
+      setEmail(data.data.email);
+    }
+  });
   const navigation = useNavigation<ThongTinCaNhanNavProp>();
+  // Hàm chọn ảnh
+  const PickImage = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      const image = result.assets[0]; // object đầy đủ {uri, type, fileName...}
+      setAvatarUri(image.uri);
+
+      try {
+        const res = await UpAvatarBanHandle(image);
+        if (res.statusCode === 200) {
+          setAvatarUri(res.url);
+        } else {
+          ShowToast(res.statusCode, res.message);
+        }
+      } catch (err: any) {
+        if (err?.response) {
+          console.log(
+            "Upload error response:",
+            err.response.status,
+            err.response.data
+          );
+        } else if (err?.request) {
+          console.log("Upload error request (no response):", err.message);
+        } else {
+          console.log("Upload error message:", err?.message || err);
+        }
+      }
+    }
+  };
+
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
@@ -24,11 +76,15 @@ const ThongTinCaNhan: React.FC = () => {
       <View style={styles.userBox}>
         <Image
           style={styles.avatar}
-          source={{ uri: "https://i.pravatar.cc/150" }}
+          source={{ uri: avatarUri || "https://i.pravatar.cc/150" }}
         />
+        {/* Nút chọn ảnh avatar */}
+        <TouchableOpacity style={styles.cameraBtn} onPress={() => PickImage()}>
+          <Ionicons name="camera" size={18} color="#fff" />
+        </TouchableOpacity>
         <View>
-          <Text style={styles.userName}>Tên khách hàng</Text>
-          <Text style={styles.userEmail}>email@gmail.com</Text>
+          <Text style={styles.userName}>{tenkh}</Text>
+          <Text style={styles.userEmail}>{email}</Text>
         </View>
       </View>
 
@@ -146,6 +202,14 @@ const styles = StyleSheet.create({
   itemLeft: { flexDirection: "row", alignItems: "center" },
   itemTitle: { fontSize: 15, fontWeight: "500", marginLeft: 10 },
   itemSub: { fontSize: 13, color: "#666", marginLeft: 10 },
+  cameraBtn: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#007AFF",
+    borderRadius: 20,
+    padding: 6,
+  },
 });
 
 export default ThongTinCaNhan;
