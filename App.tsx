@@ -1,26 +1,38 @@
-import { StatusBar } from "expo-status-bar";
+import * as Battery from "expo-battery";
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Alert, StatusBar, StyleSheet, Text, View } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import StackScreen from "./Screen/StackScreen";
 
 export default function App() {
   const [isConnected, setIsConnected] = useState<boolean | null>(null);
+  const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
 
   useEffect(() => {
-    // Lắng nghe thay đổi mạng
-    const unsubscribe = NetInfo.addEventListener((state) => {
+    // Lắng nghe mạng
+    const unsubscribeNet = NetInfo.addEventListener((state) => {
       setIsConnected(state.isConnected);
     });
 
+    // Lấy % pin
+    const checkBattery = async () => {
+      const level = await Battery.getBatteryLevelAsync(); // 0 -> 1
+      setBatteryLevel(level);
+      if (level <= 0.15) {
+        Alert.alert("⚡ Pin yếu", `Pin chỉ còn ${(level * 100).toFixed(0)}%`);
+      }
+    };
+    checkBattery();
+    const interval = setInterval(checkBattery, 60000);
+
     return () => {
-      unsubscribe(); // Hủy đăng ký khi unmount
+      unsubscribeNet();
+      clearInterval(interval);
     };
   }, []);
 
   return (
     <View style={styles.container}>
-      {/* Hiển thị trạng thái mạng */}
       <Text style={styles.status}>
         {isConnected === null
           ? "Đang kiểm tra kết nối..."
@@ -29,12 +41,15 @@ export default function App() {
           : "🔴 Offline"}
       </Text>
 
-      {/* Gọi StackScreen */}
+      <Text style={styles.status}>
+        {batteryLevel === null
+          ? "Đang kiểm tra pin..."
+          : `🔋 Pin: ${(batteryLevel * 100).toFixed(0)}%`}
+      </Text>
+
       <View style={{ flex: 1, width: "100%" }}>
         <StackScreen />
       </View>
-
-      <StatusBar style="auto" />
     </View>
   );
 }
