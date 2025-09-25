@@ -20,7 +20,7 @@ const ThongBaoScreen: React.FC = () => {
   const navigation = useNavigation<ThongBaoNavProp>();
   const [notifications, setNotifications] = useState<ThongBao[]>([]);
   const [loading, setLoading] = useState(true);
-  const idTaiKhoan = 11;
+  const idTaiKhoan = 13;
 
   useFocusEffect(
     useCallback(() => {
@@ -69,6 +69,7 @@ const ThongBaoScreen: React.FC = () => {
                 item.ngayTao ? new Date(item.ngayTao).toLocaleDateString() : ""
               }
               message={item.noiDung}
+              isread={item.isRead}
               onPress={() => ChiTietThongBao(item.id)}
             />
           )}
@@ -89,12 +90,14 @@ const NotificationItem = ({
   title,
   date,
   message,
+  isread,
   onPress,
 }: {
   id: number;
   title: string;
   date: string;
   message: string;
+  isread: boolean;
   onPress: (id: number) => void;
 }) => (
   <TouchableOpacity onPress={() => onPress(id)}>
@@ -113,7 +116,7 @@ const NotificationItem = ({
           <Text style={styles.message}>{message}</Text>
         </View>
       </View>
-      <View style={styles.dot} />
+      {isread ? null : <View style={styles.dot}></View>}
     </View>
   </TouchableOpacity>
 );
