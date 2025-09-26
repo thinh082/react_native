@@ -12,6 +12,8 @@ import { useState } from "react";
 import { Picker } from "@react-native-picker/picker";
 
 const CapNhatThongTin: React.FC = () => {
+  const [ten, setTen] = useState("");
+  const [errorten, setErrorTen] = useState("");
   const [email, setEmail] = useState("");
   const [erroremail, setErrorEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -65,6 +67,24 @@ const CapNhatThongTin: React.FC = () => {
     <View style={style.container}>
       <Text style={style.tittle}>Cập nhật thông tin</Text>
 
+      {/* TÊN KHÁCH HÀNG */}
+      <View style={style.inputContainer}>
+        <Ionicons
+          name="person-outline"
+          size={24}
+          color={"#6c757d"}
+          style={style.icon}
+        ></Ionicons>
+        <TextInput
+          placeholder="Họ và Tên"
+          keyboardType="default"
+          placeholderTextColor="#6c757d"
+          style={style.input}
+          value={ten}
+          onChangeText={setTen}
+        ></TextInput>
+      </View>
+      {errorten ? <Text style={style.errortext}>{errorten}</Text> : null}
       {/* EMAIL */}
       <View style={style.inputContainer}>
         <Ionicons

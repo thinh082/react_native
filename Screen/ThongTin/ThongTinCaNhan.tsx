@@ -114,6 +114,16 @@ const ThongTinCaNhan: React.FC = () => {
           title="Thêm hồ sơ giấy tờ"
           subtitle="Thêm CCCD,Passport ,..."
         />
+        <MenuItem
+          icon="bus"
+          title="Chuyến đi của bạn"
+          subtitle="Lưu trữ các dịch vụ của bạn!"
+        />
+        <MenuItem
+          icon="cash-outline"
+          title="Lịch sử thanh toán"
+          subtitle="Lưu trữ các dịch vụ mà bạn đã thanh toan!"
+        />
       </View>
 
       {/* Preferences */}
