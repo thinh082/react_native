@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -10,27 +10,64 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ProfileStackParamList } from "../../Types/NavigationTypes";
+import {
+  ProfileStackParamList,
+  RootStackParamList,
+} from "../../Types/NavigationTypes";
 import * as ImagePicker from "expo-image-picker";
-import { useNavigation } from "@react-navigation/native";
+import {
+  CommonActions,
+  useFocusEffect,
+  useNavigation,
+} from "@react-navigation/native";
 import {
   ThongTinCoBanHandle,
   UpAvatarBanHandle,
 } from "../../services/thongtin";
 import { ShowToast } from "../../utils/ToastMessage";
+import { removeToken } from "../../utils/secureStorage";
 type ThongTinCaNhanNavProp = NativeStackNavigationProp<ProfileStackParamList>;
+type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
 const ThongTinCaNhan: React.FC = () => {
-  let idTaiKhoan = 13;
+  const rootNavigation = useNavigation<RootNavprop>();
   const [tenkh, setTenKh] = useState("");
   const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(true);
   const [avatarUri, setAvatarUri] = useState("https://i.pravatar.cc/150");
-  ThongTinCoBanHandle(idTaiKhoan).then((data) => {
-    if (data.statusCode === 200) {
-      setTenKh(data.data.tenKh);
-      setEmail(data.data.email);
-      setAvatarUri(data.data.hinhAnh);
-    }
-  });
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+
+      const fetchData = async () => {
+        try {
+          setLoading(true);
+
+          const res = await ThongTinCoBanHandle();
+
+          if (isActive && res.statusCode === 200) {
+            setTenKh(res.data.tenKh);
+            setEmail(res.data.email);
+            setAvatarUri(res.data.hinhAnh || "https://i.pravatar.cc/150");
+          } else if (isActive) {
+            // Có lỗi từ API
+            console.log("API Error:", res.message);
+          }
+        } catch (error) {
+          console.log("Fetch error:", error);
+        } finally {
+          if (isActive) setLoading(false);
+        }
+      };
+
+      fetchData();
+
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
+
   const navigation = useNavigation<ThongTinCaNhanNavProp>();
   // Hàm chọn ảnh
   const PickImage = async () => {
@@ -46,7 +83,7 @@ const ThongTinCaNhan: React.FC = () => {
       setAvatarUri(image.uri);
 
       try {
-        const res = await UpAvatarBanHandle(image, idTaiKhoan);
+        const res = await UpAvatarBanHandle(image);
         if (res.statusCode === 200) {
           setAvatarUri(res.url);
         } else {
@@ -67,7 +104,24 @@ const ThongTinCaNhan: React.FC = () => {
       }
     }
   };
+  const Logout = async () => {
+    await removeToken();
 
+    rootNavigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [
+          {
+            name: "Auth",
+            state: {
+              index: 0,
+              routes: [{ name: "DangNhap" }],
+            },
+          },
+        ],
+      })
+    );
+  };
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
@@ -77,14 +131,18 @@ const ThongTinCaNhan: React.FC = () => {
       <View style={styles.userBox}>
         <Image
           style={styles.avatar}
-          source={{ uri: avatarUri || "https://i.pravatar.cc/150" }}
+          source={{
+            uri:
+              avatarUri ||
+              "https://www.freepik.com/free-vector/hand-drawn-asian-face-cartoon-illustration_45200005.htm#fromView=keyword&page=1&position=3&uuid=541f2776-3bc2-4a65-b8ab-d8652ff19eef&query=Avatar+cartoon",
+          }}
         />
         {/* Nút chọn ảnh avatar */}
         <TouchableOpacity style={styles.cameraBtn} onPress={() => PickImage()}>
           <Ionicons name="camera" size={18} color="#fff" />
         </TouchableOpacity>
         <View>
-          <Text style={styles.userName}>{tenkh}</Text>
+          <Text style={styles.userName}>{tenkh ? "UserABC" : tenkh}</Text>
           <Text style={styles.userEmail}>{email}</Text>
         </View>
       </View>
@@ -136,7 +194,10 @@ const ThongTinCaNhan: React.FC = () => {
           </View>
           <Switch value={true} onValueChange={() => {}} />
         </View>
-        <TouchableOpacity style={[styles.itemRow, { marginTop: 10 }]}>
+        <TouchableOpacity
+          style={[styles.itemRow, { marginTop: 10 }]}
+          onPress={() => Logout()}
+        >
           <View style={styles.itemLeft}>
             <Ionicons name="log-out-outline" size={22} color="red" />
             <Text style={[styles.itemTitle, { color: "red" }]}>Đăng xuất</Text>

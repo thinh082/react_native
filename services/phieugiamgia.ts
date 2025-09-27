@@ -1,3 +1,4 @@
+import { getToken } from "../utils/secureStorage";
 import api from "./api"
 
 export interface ApiRespone{
@@ -13,16 +14,19 @@ export interface PhieuGiamGiaModel{
     noiDung?:string;
     active?:boolean;
 }
-export async function LayToanBoPhieuGiamGiaHandle(idTaiKhoan:number) : Promise<ApiRespone>{
-    const respone = api.get<ApiRespone>(`/api/PhieuGiamGia/LayToanBoPhieuGiamGia?IdTaiKhoan=${idTaiKhoan}`);
+export async function LayToanBoPhieuGiamGiaHandle() : Promise<ApiRespone>{
+    const token = await getToken();
+    const respone = api.get<ApiRespone>(`/api/PhieuGiamGia/LayToanBoPhieuGiamGia`,{headers:{Authorization:`Bearer ${token}`}});
     return (await respone).data;
 }
 export async function TimPhieuGiamGiahandle(maGiamGia:string) : Promise<ApiRespone>{
-    const respone = api.post<ApiRespone>(`/api/PhieuGiamGia/TimKiemMaGiamGia?maGiamGia=${maGiamGia}`);
+
+    const respone = api.post<ApiRespone>(`/api/PhieuGiamGia/TimKiemMaGiamGia?maGiamGia=${maGiamGia}`,);
     return (await respone).data;
 }
-export async function ApplyVoucherHandle(idTaiKhoan:number,idMaGiamGia:number) : Promise<ApiRespone>{
-    const respone = api.post<ApiRespone>(`/api/PhieuGiamGia/ApplyVoucher?idTaiKhoan=${idTaiKhoan}&idMaGiamGia=${idMaGiamGia}`);
+export async function ApplyVoucherHandle(idMaGiamGia:number) : Promise<ApiRespone>{
+    const token = await getToken();
+    const respone = api.post<ApiRespone>(`/api/PhieuGiamGia/ApplyVoucher?idMaGiamGia=${idMaGiamGia}`,{},{headers:{Authorization:`Bearer ${token}`}});
     return (await respone).data;
 }
 export function formatGiaTriGiam(value: string): string {

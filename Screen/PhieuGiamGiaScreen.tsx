@@ -24,14 +24,13 @@ const PhieuGiamGiaScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [key, setKey] = useState("");
   const seacrhTimeout = useRef<NodeJS.Timeout | null>(null);
-  let idTaiKhoan = 11;
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
       const fetchData = async () => {
         try {
           setLoading(true);
-          const res = await LayToanBoPhieuGiamGiaHandle(idTaiKhoan);
+          const res = await LayToanBoPhieuGiamGiaHandle();
           if (isActive) {
             setVouchers(res.data);
           }
@@ -47,17 +46,17 @@ const PhieuGiamGiaScreen: React.FC = () => {
       return () => {
         isActive = false;
       };
-    }, [idTaiKhoan])
+    }, [])
   );
 
-  const handleSeacrh = (text: string) => {
+  const handleSearch = (text: string) => {
     setKey(text);
     if (seacrhTimeout.current) {
       clearTimeout(seacrhTimeout.current);
     }
     seacrhTimeout.current = setTimeout(async () => {
       if (text.trim() === "") {
-        const res = await LayToanBoPhieuGiamGiaHandle(idTaiKhoan);
+        const res = await LayToanBoPhieuGiamGiaHandle();
         setVouchers(res.data);
         return;
       }
@@ -74,13 +73,15 @@ const PhieuGiamGiaScreen: React.FC = () => {
   };
   const ApplyVoucher = async (id: number) => {
     try {
-      const data = await ApplyVoucherHandle(idTaiKhoan, id);
+      const data = await ApplyVoucherHandle(id);
 
       if (data.statusCode === 200) {
         ShowToast(data.statusCode, data.message);
 
-        const res = await LayToanBoPhieuGiamGiaHandle(idTaiKhoan);
+        const res = await LayToanBoPhieuGiamGiaHandle();
         setVouchers(res.data); // cập nhật lại UI
+      } else {
+        ShowToast(data.statusCode, data.message);
       }
     } catch (error: any) {
       ShowToast(222, error.message);
@@ -99,7 +100,7 @@ const PhieuGiamGiaScreen: React.FC = () => {
           placeholder="Bạn có mã giảm giá? hãy nhập vào đây"
           placeholderTextColor="#999"
           value={key}
-          onChangeText={handleSeacrh}
+          onChangeText={handleSearch}
         />
         <TouchableOpacity style={styles.promoBtn}>
           <Text style={styles.promoBtnText}>Apply</Text>

@@ -6,6 +6,8 @@ import { toastConfig } from "./Component/ToastConfig";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import DetailHotelScreen from "./Screen/DetailHotelScreen";
 import ThongBaoChiTietScreen from "./Screen/ThongBao/ChiTietThongBaoScreen";
+import QuenMatKhau2 from "./Screen/QuenMatKhau/QuenMatKhau2";
+import QuenMatKhau1 from "./Screen/QuenMatKhau/QuenMatKhau1";
 
 export default function App() {
   return (
@@ -13,7 +15,6 @@ export default function App() {
       <SafeAreaView style={{ flex: 1 }}>
         <StatusBar barStyle="dark-content" backgroundColor="#FDFDFD" />
         <RootNavigator />
-        {/* <ThongBaoChiTietScreen></ThongBaoChiTietScreen> */}
         <Toast config={toastConfig} />
       </SafeAreaView>
     </SafeAreaProvider>

@@ -1,3 +1,4 @@
+import { getToken } from "../utils/secureStorage";
 import api from "./api"
 import api_img from "./api_img";
 export interface ThongTinRespone {
@@ -17,8 +18,12 @@ export interface UploadAvtRs {
   message: string,
   url: string
 }
-export async function ThongTinCoBanHandle(IdTaiKhoan: number): Promise<ApiRespone> {
-  const respone = api.post<ApiRespone>(`/api/KhachHang/ThongTinCoBan?IdTaiKhoan=${IdTaiKhoan}`);
+
+export async function ThongTinCoBanHandle(): Promise<ApiRespone> {
+  const token = await getToken();
+  const respone = api.post<ApiRespone>(`/api/KhachHang/ThongTinCoBan`,{},{headers:{
+    Authorization:`Bearer ${token}`
+  }});
   return (await respone).data;
 }
 function getMimeTypeFromUri(uri: string): string {
@@ -28,10 +33,9 @@ function getMimeTypeFromUri(uri: string): string {
   return "image/jpeg"; // fallback mặc định
 }
 
-export async function UpAvatarBanHandle(file: any,IdTaiKhoan:number): Promise<UploadAvtRs> {
+export async function UpAvatarBanHandle(file: any): Promise<UploadAvtRs> {
+    const token = await getToken();
   try {
-    // 📌 Expo image-picker trả type = "image"
-    // nên ta map lại MIME type cho chuẩn
     let mimeType = file.type;
     if (mimeType === "image") {
       mimeType = getMimeTypeFromUri(file.uri);
@@ -45,11 +49,12 @@ export async function UpAvatarBanHandle(file: any,IdTaiKhoan:number): Promise<Up
     } as any);
 
     const response = await api_img.post<UploadAvtRs>(
-      `/api/KhachHang/UpAvatar?idTaiKhoan=${IdTaiKhoan}`,
+      `/api/KhachHang/UpAvatar`,
       formData,
       {
         headers: {
           "Content-Type": "multipart/form-data",
+          Authorization:`Bearer ${token}`
         },
       }
     );

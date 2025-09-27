@@ -16,6 +16,7 @@ import {
   RootStackParamList,
 } from "../Types/NavigationTypes";
 import { useNavigation } from "@react-navigation/native";
+import { saveToken } from "../utils/secureStorage";
 
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
@@ -30,23 +31,23 @@ const LoginScreen: React.FC = () => {
   const [erroremail, setErrorEmail] = useState("");
   const [errorpassword, setErrorPassword] = useState("");
 
-  const handleLogin = () => {
-    // LoginHandle(email, password)
-    //   .then((data) => {
-    //     if (data.statusCode === 200) {
-    //       ShowToast(data.statusCode, data.message);
-    //       setTimeout(() => {
-    rootNavigation.navigate("Main");
-    //       }, 1000);
-    //     } else {
-    //       ShowToast(data.statusCode, data.message);
-    //     }
-    //   })
-    //   .catch((error) => {
-    //     ShowToast(222, error.message);
-    //   });
-  };
+  const handleLogin = async () => {
+    try {
+      const data = await LoginHandle(email, password);
 
+      if (data.statusCode === 200 && data.token) {
+        ShowToast(data.statusCode, data.message);
+        console.log(data.token);
+        await saveToken(data.token);
+
+        rootNavigation.navigate("Main");
+      } else {
+        ShowToast(data.statusCode, data.message);
+      }
+    } catch (error: any) {
+      ShowToast(222, error.message || "Có lỗi xảy ra");
+    }
+  };
   return (
     <View style={style.container}>
       <Text style={style.title}>Chào mừng bạn đã trở lại</Text>

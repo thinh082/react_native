@@ -20,7 +20,6 @@ const ThongBaoScreen: React.FC = () => {
   const navigation = useNavigation<ThongBaoNavProp>();
   const [notifications, setNotifications] = useState<ThongBao[]>([]);
   const [loading, setLoading] = useState(true);
-  const idTaiKhoan = 13;
 
   useFocusEffect(
     useCallback(() => {
@@ -28,7 +27,7 @@ const ThongBaoScreen: React.FC = () => {
       const fetchData = async () => {
         try {
           setLoading(true);
-          const res = await LayThongBaoHandle(idTaiKhoan);
+          const res = await LayThongBaoHandle();
           if (isActive) {
             // đảm bảo res.data thực sự là array
             setNotifications(res);
@@ -43,7 +42,7 @@ const ThongBaoScreen: React.FC = () => {
       return () => {
         isActive = false;
       };
-    }, [idTaiKhoan])
+    }, [])
   );
 
   const ChiTietThongBao = (id: number) => {

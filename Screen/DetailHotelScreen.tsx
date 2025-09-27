@@ -14,9 +14,8 @@ import { DatHotelHandle } from "../services/detail_hotel";
 
 export default function DetailHotelScreen() {
   const room = sampleRoom;
-  let idTaiKhoan = 13;
   const submitHandle = () => {
-    DatHotelHandle(idTaiKhoan)
+    DatHotelHandle()
       .then((data) => {
         if (data.statusCode === 200) {
           ShowToast(data.statusCode, data.message);

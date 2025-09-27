@@ -1,19 +1,6 @@
-import {
-  StyleSheet,
-  Text,
-  View,
-  Image,
-  TextInput,
-  TouchableOpacity,
-  Button,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-
-import { useEffect, useState } from "react";
-import { useRoute } from "@react-navigation/native";
-
-import { RouteProp } from "@react-navigation/native";
-import { useNavigation } from "@react-navigation/native";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
 import {
@@ -21,6 +8,8 @@ import {
   ForgotPasswordHandle,
 } from "../../services/quenmatkhau";
 import { ShowToast } from "../../utils/ToastMessage";
+import { OtpInput } from "react-native-otp-entry";
+
 type QuenMatKhau2NavProp = NativeStackNavigationProp<
   QuenMatKhauStackParamList,
   "QuenMatKhau2"
@@ -29,14 +18,15 @@ export type QuenMatKhau2RouteProp = RouteProp<
   QuenMatKhauStackParamList,
   "QuenMatKhau2"
 >;
+
 const QuenMatKhau2: React.FC = () => {
   const [otp, setOtp] = useState("");
   const [errorotp, setErrorOtp] = useState("");
   const [countdown, setCountDown] = useState(0);
   const navigation = useNavigation<QuenMatKhau2NavProp>();
   const route = useRoute<QuenMatKhau2RouteProp>();
-  const { email } = route.params;
-  const { socccd } = route.params;
+  const { email, socccd } = route.params;
+
   const handleSubmit = () => {
     ConfirmOTPHandle(email, otp)
       .then((result) => {
@@ -47,51 +37,42 @@ const QuenMatKhau2: React.FC = () => {
           }, 4000);
         }
       })
-      .catch((error) => {
-        ShowToast(222, error.message);
-      });
+      .catch((error) => ShowToast(222, error.message));
   };
+
   const handleResend = () => {
     ForgotPasswordHandle(email, socccd)
       .then((result) => {
         ShowToast(result.statusCode, result.message);
         setCountDown(60);
       })
-      .catch((error) => {
-        ShowToast(222, error.message);
-      });
+      .catch((error) => ShowToast(222, error.message));
   };
-  // xử lý hiệu ứng đếm ngược
+
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (countdown > 0) {
-      timer = setInterval(() => {
-        setCountDown((prev) => prev - 1);
-      }, 1000);
+      timer = setInterval(() => setCountDown((prev) => prev - 1), 1000);
     }
     return () => clearInterval(timer);
   }, [countdown]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Quên Mật Khẩu</Text>
       <Text style={styles.subtitle}>Vui lòng nhập mã OTP để xác thực</Text>
-      <View style={styles.inputContainer}>
-        <Ionicons
-          name="key-outline"
-          size={22}
-          color="#6c757d"
-          style={styles.icon}
-        />
-        <TextInput
-          placeholder="Nhập mã OTP"
-          keyboardType="number-pad"
-          maxLength={6}
-          placeholderTextColor="#6c757d"
-          style={styles.input}
-          value={otp}
-          onChangeText={setOtp}
-        />
-      </View>
+
+      <OtpInput
+        numberOfDigits={6}
+        onTextChange={(text) => setOtp(text)}
+        focusColor="#007bff"
+        autoFocus
+        theme={{
+          containerStyle: styles.otpWrapper,
+          pinCodeContainerStyle: styles.otpBox,
+          pinCodeTextStyle: styles.otpText,
+        }}
+      />
 
       {errorotp ? <Text style={styles.errorText}>{errorotp}</Text> : null}
 
@@ -126,59 +107,46 @@ const styles = StyleSheet.create({
     backgroundColor: "#FDFDFD",
     alignItems: "center",
     justifyContent: "center",
-    padding: 20,
+    paddingHorizontal: 20,
   },
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "bold",
-    marginBottom: 20,
-  },
-  logo: {
-    width: 140,
-    height: 140,
-    marginBottom: 25,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    borderRadius: 8,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    padding: 10,
-    marginBottom: 10,
-    width: "100%",
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  input: {
-    flex: 1,
-    height: 40,
-    fontSize: 16,
+    marginBottom: 12,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: "#6c757d",
-    marginBottom: 20,
     textAlign: "center",
+    marginBottom: 28,
   },
-  icon: {
-    marginRight: 8,
+  otpWrapper: {
+    width: "80%",
+    justifyContent: "space-between",
+    marginBottom: 30,
+  },
+  otpBox: {
+    borderRadius: 10,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    elevation: 2,
+  },
+  otpText: {
+    fontSize: 20,
+    fontWeight: "600",
   },
   buttonContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     width: "100%",
-    marginTop: 12,
+    marginTop: 10,
   },
   button: {
     flex: 1,
     alignItems: "center",
-    padding: 14,
-    borderRadius: 8,
+    paddingVertical: 16,
+    borderRadius: 10,
     marginHorizontal: 6,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -195,14 +163,14 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "#fff",
     fontWeight: "bold",
-    fontSize: 15,
+    fontSize: 16,
   },
   errorText: {
     color: "red",
     fontSize: 13,
+    marginBottom: 8,
     alignSelf: "flex-start",
     marginLeft: 10,
-    marginBottom: 6,
   },
 });
 

@@ -39,10 +39,15 @@ const LoginScreen: React.FC = () => {
         ShowToast(result.statusCode, result.message);
         if ((result.statusCode, result.message)) {
           setTimeout(() => {
-            navigation.dispatch(
+            navigation.getParent()?.dispatch(
               CommonActions.reset({
                 index: 0,
-                routes: [{ name: "DangNhap" }],
+                routes: [
+                  {
+                    name: "Auth",
+                    state: { index: 0, routes: [{ name: "DangNhap" }] },
+                  },
+                ],
               })
             );
           }, 2000);

@@ -82,7 +82,7 @@ const ThongBaoChiTietScreen: React.FC = () => {
         <Image
           source={{ uri: hinhanh }}
           style={styles.image}
-          resizeMode="cover"
+          resizeMode="contain"
         />
       ) : null}
 
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: "95%",
-    height: 220,
+    aspectRatio: 3 / 4,
     borderRadius: 12,
     marginBottom: 20, // tăng khoảng cách
   },

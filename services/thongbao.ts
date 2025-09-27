@@ -1,3 +1,4 @@
+import { getToken } from "../utils/secureStorage"
 import api from "./api"
 
 export interface ApiRespone{
@@ -21,9 +22,10 @@ export interface ThongBao {
 }
 
 
-export async function LayThongBaoHandle(idTaiKhoan:number): Promise<ThongBao[]> {
+export async function LayThongBaoHandle(): Promise<ThongBao[]> {
+  const token = await getToken();
   const respone = await api.post<ThongBao[]>(
-    `/api/ThongBao/ThongBao?idTaiKhoan=${idTaiKhoan}`
+    `/api/ThongBao/ThongBao`,{},{headers:{Authorization:`Bearer ${token}`}}
   );
   return respone.data;  
 }
