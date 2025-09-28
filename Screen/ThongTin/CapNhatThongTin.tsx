@@ -2,14 +2,29 @@ import {
   StyleSheet,
   Text,
   View,
-  Image,
   TextInput,
   TouchableOpacity,
-  Button,
+  Pressable,
 } from "react-native";
-import { Ionicons, FontAwesome5, MaterialIcons } from "@expo/vector-icons";
-import { useState } from "react";
+import {
+  Ionicons,
+  FontAwesome5,
+  MaterialIcons,
+  FontAwesome6,
+} from "@expo/vector-icons";
+import { useCallback, useState } from "react";
 import { Picker } from "@react-native-picker/picker";
+
+// import dữ liệu JSON
+import tinhData from "../../data/Tinh.json";
+import quanData from "../../data/Quan.json";
+import phuongData from "../../data/Phuong.json";
+import {
+  CapNhatThongTinHandle,
+  ThongTinCapNhat,
+} from "../../services/thongtin";
+import { ShowToast } from "../../utils/ToastMessage";
+import { useFocusEffect } from "@react-navigation/native";
 
 const CapNhatThongTin: React.FC = () => {
   const [ten, setTen] = useState("");
@@ -23,23 +38,12 @@ const CapNhatThongTin: React.FC = () => {
   const [thanhpho, setThanhPho] = useState("");
   const [quan, setQuan] = useState("");
   const [phuong, setPhuong] = useState("");
+  const [loading, setLoading] = useState(true);
+  // Lọc danh sách quận theo tỉnh đã chọn
+  const filteredQuan = quanData.filter((q) => q.idTinh === thanhpho);
+  // Lọc danh sách phường theo quận đã chọn
+  const filteredPhuong = phuongData.filter((p) => p.idQuan === quan);
 
-  // Mock data JSON
-  const cities = [
-    { id: "HN", name: "Hà Nội" },
-    { id: "HCM", name: "Hồ Chí Minh" },
-    { id: "DN", name: "Đà Nẵng" },
-  ];
-  const districts = [
-    { id: "Q1", name: "Quận 1" },
-    { id: "Q2", name: "Quận 2" },
-    { id: "Q3", name: "Quận 3" },
-  ];
-  const wards = [
-    { id: "P1", name: "Phường 1" },
-    { id: "P2", name: "Phường 2" },
-    { id: "P3", name: "Phường 3" },
-  ];
   const handleLogin = () => {
     let valid = true;
     setErrorEmail("");
@@ -56,276 +60,251 @@ const CapNhatThongTin: React.FC = () => {
       valid = false;
     }
     if (valid) {
+      // gọi API cập nhật thông tin
     }
   };
+
   const validEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchData = async () => {
+        try {
+          setLoading(true);
+          const res = await ThongTinCapNhat();
+          console.log(res);
+          if (isActive) {
+            setTen(res.tenKh);
+            setPhone(res.soDienThoai);
+            setAddress(res.soNha);
+            setEmail(res.email);
+            setPhuong(res.idPhuong.toString());
+            setQuan(res.idQuan.toString());
+            setThanhPho(res.idTinh.toString());
+          }
+        } catch (error) {
+          console.log(error);
+        } finally {
+          if (isActive) setLoading(false);
+        }
+      };
+
+      fetchData();
+
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
+
+  const FuncCapNhatThongTin = async () => {
+    const res = await CapNhatThongTinHandle({
+      tenKh: ten,
+      email: email,
+      soDienThoai: phone,
+      soNha: address,
+      idPhuong: phuong,
+      idQuan: quan,
+      idTinh: thanhpho,
+    });
+    if (res.statusCode === 200) {
+      ShowToast(res.statusCode, res.message);
+    } else {
+      ShowToast(res.statusCode, res.message);
+    }
+  };
   return (
     <View style={style.container}>
       <Text style={style.tittle}>Cập nhật thông tin</Text>
-
-      {/* TÊN KHÁCH HÀNG */}
+      {/* Tên */}
       <View style={style.inputContainer}>
         <Ionicons
           name="person-outline"
-          size={24}
-          color={"#6c757d"}
+          size={22}
+          color="#6c757d"
           style={style.icon}
-        ></Ionicons>
+        />
         <TextInput
           placeholder="Họ và Tên"
           keyboardType="default"
-          placeholderTextColor="#6c757d"
           style={style.input}
           value={ten}
           onChangeText={setTen}
-        ></TextInput>
+        />
       </View>
-      {errorten ? <Text style={style.errortext}>{errorten}</Text> : null}
-      {/* EMAIL */}
+
+      {/* Email */}
       <View style={style.inputContainer}>
         <Ionicons
           name="mail-outline"
-          size={24}
-          color={"#6c757d"}
+          size={22}
+          color="#6c757d"
           style={style.icon}
-        ></Ionicons>
+        />
         <TextInput
           placeholder="Email"
           keyboardType="email-address"
-          placeholderTextColor="#6c757d"
           style={style.input}
           value={email}
           onChangeText={setEmail}
-        ></TextInput>
+        />
       </View>
-      {erroremail ? <Text style={style.errortext}>{erroremail}</Text> : null}
-      {/* SỐ ĐIỆN THOẠI */}
+
+      {/* Phone */}
       <View style={style.inputContainer}>
         <Ionicons
           name="call-outline"
-          size={24}
-          color={"#6c757d"}
+          size={22}
+          color="#6c757d"
           style={style.icon}
-        ></Ionicons>
+        />
         <TextInput
           placeholder="Số Điện Thoại"
           keyboardType="phone-pad"
-          placeholderTextColor="#6c757d"
           style={style.input}
           value={phone}
           onChangeText={setPhone}
-        ></TextInput>
+        />
       </View>
-      {errorphone ? <Text style={style.errortext}>{errorphone}</Text> : null}
-      {/* ĐỊA CHỈ */}
+
+      {/* Số Nhà */}
       <View style={style.inputContainer}>
-        <FontAwesome5
-          name="address-book"
+        <FontAwesome6
+          name="house-chimney-window"
+          size={22}
+          color="#6c757d"
+          style={style.icon}
+        />
+        <TextInput
+          placeholder="Số nhà"
+          keyboardType="default"
+          style={style.input}
+          value={address}
+          onChangeText={setAddress}
+        />
+      </View>
+      {/* Picker Thành Phố */}
+      <View style={style.inputContainer}>
+        <MaterialIcons
+          name="map"
           size={24}
           color={"#6c757d"}
           style={style.icon}
-        ></FontAwesome5>
-        <TextInput
-          placeholder="Số Nhà"
-          keyboardType="default"
-          placeholderTextColor="#6c757d"
-          style={style.input}
-          value={phone}
-          onChangeText={setAddress}
-        ></TextInput>
+        />
+        <Picker
+          selectedValue={thanhpho}
+          onValueChange={(value) => {
+            setThanhPho(value);
+            setQuan("");
+            setPhuong("");
+          }}
+          style={style.picker}
+        >
+          <Picker.Item label="--Chọn Thành Phố--" value="" color="gray" />
+          {tinhData.map((c) => (
+            <Picker.Item key={c.id} label={c.ten} value={c.id} />
+          ))}
+        </Picker>
       </View>
-      {erroradress ? <Text style={style.errortext}>{erroradress}</Text> : null}
-      {/* Phường */}
+
+      {/* Picker Quận */}
+      <View style={style.inputContainer}>
+        <MaterialIcons
+          name="map"
+          size={24}
+          color={"#6c757d"}
+          style={style.icon}
+        />
+        <Picker
+          selectedValue={quan}
+          onValueChange={(value) => {
+            setQuan(value);
+            setPhuong("");
+          }}
+          style={style.picker}
+          enabled={filteredQuan.length > 0}
+        >
+          <Picker.Item label="--Chọn Quận--" value="" color="gray" />
+          {filteredQuan.map((d) => (
+            <Picker.Item key={d.id} label={d.ten} value={d.id} />
+          ))}
+        </Picker>
+      </View>
+
+      {/* Picker Phường */}
       <View style={style.inputContainer}>
         <MaterialIcons
           name="location-on"
           size={24}
           color={"#6c757d"}
           style={style.icon}
-        ></MaterialIcons>
+        />
         <Picker
           selectedValue={phuong}
           onValueChange={(value) => setPhuong(value)}
-          dropdownIconColor={"#007bff"}
-          mode="dropdown"
           style={style.picker}
+          enabled={filteredPhuong.length > 0}
         >
-          <Picker.Item
-            label="--Chọn Phường--"
-            value={""}
-            color="gray"
-          ></Picker.Item>
-          {wards.map((w) => (
-            <Picker.Item key={w.id} label={w.name} value={w.id}></Picker.Item>
+          <Picker.Item label="--Chọn Phường--" value="" color="gray" />
+          {filteredPhuong.map((w) => (
+            <Picker.Item key={w.id} label={w.ten} value={w.id} />
           ))}
         </Picker>
       </View>
-      {/* Quận */}
-      <View style={style.inputContainer}>
-        <MaterialIcons
-          name="map"
-          size={24}
-          color={"#6c757d"}
-          style={style.icon}
-        ></MaterialIcons>
-        <Picker
-          selectedValue={phuong}
-          onValueChange={(value) => setQuan(value)}
-          dropdownIconColor={"#007bff"}
-          mode="dropdown"
-          style={style.picker}
-        >
-          <Picker.Item
-            label="--Chọn Quận--"
-            value={""}
-            color="gray"
-          ></Picker.Item>
-          {districts.map((d) => (
-            <Picker.Item key={d.id} label={d.name} value={d.id}></Picker.Item>
-          ))}
-        </Picker>
-      </View>
-      {/* Thành Phố */}
-      <View style={style.inputContainer}>
-        <MaterialIcons
-          name="map"
-          size={24}
-          color={"#6c757d"}
-          style={style.icon}
-        ></MaterialIcons>
-        <Picker
-          selectedValue={phuong}
-          onValueChange={(value) => setThanhPho(value)}
-          dropdownIconColor={"#007bff"}
-          mode="dropdown"
-          style={style.picker}
-        >
-          <Picker.Item
-            label="--Chọn Thành Phố--"
-            value={""}
-            color="gray"
-          ></Picker.Item>
-          {cities.map((c) => (
-            <Picker.Item key={c.id} label={c.name} value={c.id}></Picker.Item>
-          ))}
-        </Picker>
-      </View>
+      {/* Buttons */}
       <View style={style.buttonContainer}>
-        <TouchableOpacity
-          style={[style.button, style.button_login]}
-          onPress={() => handleLogin()}
+        <Pressable
+          style={[style.button, style.buttonRegister]}
+          onPress={() => FuncCapNhatThongTin()}
         >
-          <Text style={style.button_text}>Cập Nhật</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[style.button, style.button_register]}>
-          <Text style={style.button_text}>Hủy</Text>
-        </TouchableOpacity>
+          <Text style={style.buttonText}>Cập Nhật Thông Tin</Text>
+        </Pressable>
       </View>
     </View>
   );
 };
 
 const style = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FDFDFD",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
+  container: { flex: 1, padding: 20, backgroundColor: "#fff" },
   tittle: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 20,
-  },
-  logo: {
-    width: 150,
-    height: 150,
+    justifyContent: "center",
   },
   inputContainer: {
     flexDirection: "row",
-    borderRadius: 8,
-    alignItems: "center",
     borderWidth: 1,
     borderColor: "#ccc",
-    padding: 8,
-    marginBottom: 8,
-    width: "100%",
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  input: {
-    flex: 1,
-    height: 40,
-  },
-  icon: {
-    marginRight: 8,
-  },
-  rememberContainer: {
-    flexDirection: "row",
+    borderRadius: 8,
     alignItems: "center",
-    width: "100%",
-    marginBottom: 16,
-    paddingHorizontal: 8,
+    padding: 8,
+    marginBottom: 10,
   },
-  rememberText: {
-    marginLeft: 8,
-    color: "##6c757d",
-    flex: 1,
-  },
+  input: { flex: 1, height: 40, paddingHorizontal: 4 },
+  icon: { marginRight: 8 },
+  picker: { flex: 1 },
   buttonContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     width: "100%",
-    marginBottom: 16,
+    marginTop: 10,
   },
   button: {
     flex: 1,
     alignItems: "center",
     padding: 12,
     borderRadius: 8,
-    marginHorizontal: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    marginHorizontal: 6,
+    elevation: 3,
   },
-  button_login: {
-    backgroundColor: "#007bff",
-    padding: 16,
-    borderRadius: 8,
-  },
-  button_register: {
-    backgroundColor: "red",
-    padding: 16,
-    borderRadius: 8,
-  },
-  button_text: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  link: {
-    flexDirection: "row",
-    paddingTop: 8,
-  },
-  errortext: {
-    color: "red",
-    fontSize: 12,
-    alignSelf: "flex-start",
-    marginLeft: 10,
-    marginBottom: 10,
-  },
-  picker: {
-    flex: 1,
-  },
+  buttonRegister: { backgroundColor: "#007bff" },
+  buttonCancel: { backgroundColor: "red" },
+  buttonText: { color: "#fff", fontWeight: "600" },
 });
+
 export default CapNhatThongTin;

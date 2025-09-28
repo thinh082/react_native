@@ -18,10 +18,39 @@ export interface UploadAvtRs {
   message: string,
   url: string
 }
-
+export type CapNhatThongTinParams = {
+  tenKh: string;
+  email: string;
+  soDienThoai: string;
+  soNha: string;
+  idPhuong: string;
+  idQuan: string;
+  idTinh: string;
+};
+export type ThongTinCaNhanRespone = {
+  tenKh: string;
+  email: string;
+  soDienThoai: string;
+  soNha: string;
+  idPhuong: number;
+  idQuan: number;
+  idTinh: number;
+};
 export async function ThongTinCoBanHandle(): Promise<ApiRespone> {
   const token = await getToken();
   const respone = api.post<ApiRespone>(`/api/KhachHang/ThongTinCoBan`,{},{headers:{
+    Authorization:`Bearer ${token}`
+  }});
+  return (await respone).data;
+}
+export async function CapNhatThongTinHandle(params: CapNhatThongTinParams) : Promise<ApiRespone> {
+  const token = await getToken();
+    const respone =  api.post<ApiRespone>("/api/KhachHang/CapNhatThongTin", params,{headers:{Authorization:`Bearer ${token}`}});
+    return (await respone).data; 
+  } 
+export async function ThongTinCapNhat():Promise<ThongTinCaNhanRespone> {
+  const token = await getToken();
+  const respone = api.post<ThongTinCaNhanRespone>("/api/KhachHang/ThongTinCapNhat",null,{headers:{
     Authorization:`Bearer ${token}`
   }});
   return (await respone).data;
