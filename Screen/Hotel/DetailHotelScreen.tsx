@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -7,26 +7,61 @@ import {
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { ShowToast } from "../utils/ToastMessage";
-import { DatHotelHandle } from "../services/detail_hotel";
+import { ShowToast } from "../../utils/ToastMessage";
+import { DatHotelHandle, GetDetailHotel } from "../../services/detail_hotel";
+import { RouteProp, useRoute } from "@react-navigation/native";
+import { HotelStackParamList } from "../../Types/NavigationTypes";
+
+type DetailHotelRoute = RouteProp<HotelStackParamList, "detail_hotel">;
 
 export default function DetailHotelScreen() {
-  const room = sampleRoom;
-  const submitHandle = () => {
-    DatHotelHandle()
+  const route = useRoute<DetailHotelRoute>();
+  const { id } = route.params;
+
+  const [room, setRoom] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    GetDetailHotel(id)
+      .then((res) => {
+        setRoom(res.data);
+      })
+      .catch((err) => {
+        console.log(err);
+        ShowToast(500, "Lỗi tải dữ liệu phòng");
+      })
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const submitHandle = (id: number) => {
+    DatHotelHandle(id)
       .then((data) => {
-        if (data.statusCode === 200) {
-          ShowToast(data.statusCode, data.message);
-        } else {
-          ShowToast(data.statusCode, data.message);
-        }
+        ShowToast(data.statusCode, data.message);
       })
       .catch((error) => {
         ShowToast(222, error.message);
       });
   };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="blue" />
+      </View>
+    );
+  }
+
+  if (!room) {
+    return (
+      <View style={styles.center}>
+        <Text>Không tìm thấy thông tin phòng</Text>
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
@@ -34,17 +69,17 @@ export default function DetailHotelScreen() {
         contentContainerStyle={{ paddingBottom: 20 }}
       >
         <Image
-          source={require("../assets/khs1.jpg")}
+          source={{ uri: room.hinh }}
           style={styles.image}
           resizeMode="cover"
         />
 
         <View style={styles.content}>
-          <Text style={styles.title}>{room.title}</Text>
-          <Text style={styles.price}>{formatPrice(room.price)} / đêm</Text>
+          <Text style={styles.title}>{room.tenPhong}</Text>
+          <Text style={styles.price}>{formatPrice(room.gia)} / đêm</Text>
 
           <Text style={styles.subtitle}>Mô tả</Text>
-          <Text style={styles.description}>{room.description}</Text>
+          <Text style={styles.description}>{room.moTa}</Text>
         </View>
       </ScrollView>
 
@@ -53,7 +88,7 @@ export default function DetailHotelScreen() {
         <TouchableOpacity
           activeOpacity={0.8}
           style={styles.button}
-          onPress={() => submitHandle()}
+          onPress={() => submitHandle(id)}
         >
           <Ionicons name="bed-outline" size={20} color="#fff" />
           <Text style={styles.buttonText}>Đặt phòng</Text>
@@ -65,15 +100,6 @@ export default function DetailHotelScreen() {
 
 const formatPrice = (p: number): string => {
   return p.toLocaleString("vi-VN") + " đ";
-};
-
-const sampleRoom = {
-  title: "Phòng Superior - 1 Giường King",
-  price: 450000,
-  description:
-    "Phòng rộng 28m², có máy lạnh, wifi miễn phí, TV, tủ lạnh nhỏ.\n" +
-    "Tiện nghi đầy đủ cho 2 khách. Giường êm, view thành phố.\n" +
-    "Bao gồm dịch vụ dọn phòng hàng ngày.",
 };
 
 const styles = StyleSheet.create({
@@ -141,5 +167,10 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "700",
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

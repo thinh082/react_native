@@ -27,7 +27,7 @@ export type CapNhatThongTinParams = {
   idQuan: string;
   idTinh: string;
 };
-export type ThongTinCaNhanRespone = {
+export type Model = {
   tenKh: string;
   email: string;
   soDienThoai: string;
@@ -36,6 +36,13 @@ export type ThongTinCaNhanRespone = {
   idQuan: number;
   idTinh: number;
 };
+export type ThongTinCaNhanRespone = {
+  statusCode: number;
+  message: string;
+  data : Model
+
+}
+
 export async function ThongTinCoBanHandle(): Promise<ApiRespone> {
   const token = await getToken();
   const respone = api.post<ApiRespone>(`/api/KhachHang/ThongTinCoBan`,{},{headers:{
@@ -55,6 +62,7 @@ export async function ThongTinCapNhat():Promise<ThongTinCaNhanRespone> {
   }});
   return (await respone).data;
 }
+
 function getMimeTypeFromUri(uri: string): string {
   if (uri.endsWith(".png")) return "image/png";
   if (uri.endsWith(".jpg") || uri.endsWith(".jpeg")) return "image/jpeg";

@@ -20,7 +20,10 @@ export interface ThongBao {
   hinhAnh:string;
   ngayTao: string;        
 }
-
+export async function xoaThongBao(idThongBao:number):Promise<ApiRespone> {
+  const respone = await api.post<ApiRespone>(`/api/ThongBao/XoaThongBao?idThongBao=${idThongBao }`,);
+  return (await respone).data;
+}
 
 export async function LayThongBaoHandle(): Promise<ThongBao[]> {
   const token = await getToken();

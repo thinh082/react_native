@@ -3,11 +3,33 @@ import api from "./api"
 
 export interface ApiRespone{
     statusCode :number,
-    message:string
-    qr:string
+    message:string,
+    data : Model[]
 }
-export async function DatHotelHandle() : Promise<ApiRespone>{
+export interface Model{
+    id:number;
+    tenPhong:string;
+    moTa:string;
+    gia:number;
+    hinh:string;
+} 
+export interface DetailHotelModel{
+    id:number,
+tenPhong:string,
+moTa:string,
+gia:number,
+hinh:string,
+}
+export async function DatHotelHandle(id:number) : Promise<ApiRespone>{
     const token = await getToken();
-    const respone = api.post<ApiRespone>(`/api/Hotel/DatHotel`,{},{headers:{Authorization:`Bearer ${token}`}});
+    const respone = api.post<ApiRespone>(`/api/Hotel/DatHotel?idPhong=${id}`,{},{headers:{Authorization:`Bearer ${token}`}});
+    return (await respone).data;
+}
+export async function GetDetailHotel(id:number):Promise<ApiRespone> {
+    const respone = api.post(`/api/Hotel/GetHotelById?id=${id}`);
+    return (await respone).data;
+}
+export async function GetHotel() :Promise<ApiRespone>{
+    const respone = await api.get<ApiRespone>("/api/Hotel/GetAllHotel");
     return (await respone).data;
 }

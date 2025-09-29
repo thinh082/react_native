@@ -31,3 +31,7 @@ export type ThongBaoStackParamList = {
   thongBao:undefined;
   chiTietThongBao:{id:number}
 }
+export type HotelStackParamList ={
+  hotel:undefined;
+  detail_hotel:{id:number}
+}

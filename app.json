@@ -17,6 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
+        "package": "com.parador.myapp",
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },

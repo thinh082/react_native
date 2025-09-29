@@ -8,18 +8,26 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { LayThongBaoHandle, ThongBao } from "../../services/thongbao";
-import { ThongTinRespone } from "../../services/thongtin";
+import {
+  LayThongBaoHandle,
+  ThongBao,
+  xoaThongBao,
+} from "../../services/thongbao";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ThongBaoStackParamList } from "../../Types/NavigationTypes";
+import { Ionicons } from "@expo/vector-icons";
+import { ShowToast } from "../../utils/ToastMessage";
+
 type ThongBaoNavProp = NativeStackNavigationProp<
   ThongBaoStackParamList,
   "thongBao"
 >;
+
 const ThongBaoScreen: React.FC = () => {
   const navigation = useNavigation<ThongBaoNavProp>();
   const [notifications, setNotifications] = useState<ThongBao[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showTrashMode, setShowTrashMode] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -29,7 +37,6 @@ const ThongBaoScreen: React.FC = () => {
           setLoading(true);
           const res = await LayThongBaoHandle();
           if (isActive) {
-            // đảm bảo res.data thực sự là array
             setNotifications(res);
           }
         } catch (error) {
@@ -46,13 +53,37 @@ const ThongBaoScreen: React.FC = () => {
   );
 
   const ChiTietThongBao = (id: number) => {
-    navigation.navigate("chiTietThongBao", { id });
+    if (!showTrashMode) {
+      navigation.navigate("chiTietThongBao", { id });
+    }
+  };
+
+  // Hàm xử lý khi bấm thùng rác của item
+  const handleDeleteItem = async (id: number) => {
+    try {
+      const res = await xoaThongBao(id);
+      if (res.statusCode === 200) {
+        setNotifications((prev) => prev.filter((item) => item.id !== id));
+        ShowToast(res.statusCode, res.message);
+      } else {
+        ShowToast(res.statusCode, res.message);
+      }
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Thông Báo</Text>
-      <Text style={styles.subHeader}>Previously</Text>
+
+      {/* HEADER */}
+      <View style={styles.subHeaderRow}>
+        <Text style={styles.subHeader}>Previously</Text>
+        <TouchableOpacity onPress={() => setShowTrashMode(!showTrashMode)}>
+          <Ionicons name="trash-outline" size={24} color={"red"} />
+        </TouchableOpacity>
+      </View>
 
       {loading ? (
         <ActivityIndicator size="large" color="#5DB4FF" />
@@ -70,6 +101,8 @@ const ThongBaoScreen: React.FC = () => {
               message={item.noiDung}
               isread={item.isRead}
               onPress={() => ChiTietThongBao(item.id)}
+              showTrash={showTrashMode}
+              onDelete={handleDeleteItem}
             />
           )}
           ListEmptyComponent={
@@ -91,6 +124,8 @@ const NotificationItem = ({
   message,
   isread,
   onPress,
+  showTrash,
+  onDelete,
 }: {
   id: number;
   title: string;
@@ -98,8 +133,10 @@ const NotificationItem = ({
   message: string;
   isread: boolean;
   onPress: (id: number) => void;
+  showTrash: boolean;
+  onDelete: (id: number) => void;
 }) => (
-  <TouchableOpacity onPress={() => onPress(id)}>
+  <TouchableOpacity onPress={() => onPress(id)} disabled={showTrash}>
     <View style={styles.card}>
       <View style={styles.cardLeft}>
         <View style={styles.avatar}>
@@ -115,7 +152,14 @@ const NotificationItem = ({
           <Text style={styles.message}>{message}</Text>
         </View>
       </View>
-      {isread ? null : <View style={styles.dot}></View>}
+
+      {showTrash ? (
+        <TouchableOpacity onPress={() => onDelete(id)}>
+          <Ionicons name="trash" size={20} color="red" />
+        </TouchableOpacity>
+      ) : (
+        !isread && <View style={styles.dot}></View>
+      )}
     </View>
   </TouchableOpacity>
 );
@@ -129,7 +173,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 12,
   },
-  subHeader: { fontSize: 16, fontWeight: "600", marginBottom: 12 },
+  subHeader: { fontSize: 16, fontWeight: "600" },
   card: {
     backgroundColor: "#f9f9f9",
     borderRadius: 12,
@@ -137,6 +181,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     flexDirection: "row",
     alignItems: "flex-start",
+    justifyContent: "space-between",
   },
   cardLeft: { flex: 1, flexDirection: "row" },
   avatar: {
@@ -164,6 +209,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#4DA3FF",
     marginLeft: 6,
     marginTop: 4,
+  },
+  subHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
   },
 });
 

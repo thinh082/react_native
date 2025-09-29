@@ -44,31 +44,11 @@ const CapNhatThongTin: React.FC = () => {
   // Lọc danh sách phường theo quận đã chọn
   const filteredPhuong = phuongData.filter((p) => p.idQuan === quan);
 
-  const handleLogin = () => {
-    let valid = true;
-    setErrorEmail("");
-    if (email === "") {
-      setErrorEmail("Email không được rỗng");
-      valid = false;
-    }
-    if (!validEmail(email)) {
-      setErrorEmail("Email không đúng định dạng");
-      valid = false;
-    }
-    if (phone.length !== 10) {
-      setErrorPhone("Số điện thoại không đúng định dạng!");
-      valid = false;
-    }
-    if (valid) {
-      // gọi API cập nhật thông tin
-    }
-  };
-
   const validEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
-
+  //..s
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
@@ -78,13 +58,13 @@ const CapNhatThongTin: React.FC = () => {
           const res = await ThongTinCapNhat();
           console.log(res);
           if (isActive) {
-            setTen(res.tenKh);
-            setPhone(res.soDienThoai);
-            setAddress(res.soNha);
-            setEmail(res.email);
-            setPhuong(res.idPhuong.toString());
-            setQuan(res.idQuan.toString());
-            setThanhPho(res.idTinh.toString());
+            setTen(res.data.tenKh);
+            setPhone(res.data.soDienThoai);
+            setAddress(res.data.soNha);
+            setEmail(res.data.email);
+            setPhuong(res.data.idPhuong.toString());
+            setQuan(res.data.idQuan.toString());
+            setThanhPho(res.data.idTinh.toString());
           }
         } catch (error) {
           console.log(error);

@@ -7,7 +7,8 @@ import ThongBaoScreen from "../Screen/ThongBao/ThongBaoScreen";
 import ThongTinScreen from "../Screen/ThongTin/ThongTinScreen";
 import PhieuGiamGiaScreen from "../Screen/PhieuGiamGiaScreen";
 import { MainTabParamList } from "../Types/NavigationTypes";
-import DetailHotelScreen from "../Screen/DetailHotelScreen";
+import DetailHotelScreen from "../Screen/Hotel/DetailHotelScreen";
+import HotelScreen from "../Screen/Hotel/HotelScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 export function MainTabNavigator() {
@@ -40,7 +41,7 @@ export function MainTabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="ThongBao" component={ThongBaoScreen} />
       <Tab.Screen name="PhieuGiamGia" component={PhieuGiamGiaScreen} />
-      <Tab.Screen name="Detail_Hotel" component={DetailHotelScreen} />
+      <Tab.Screen name="Detail_Hotel" component={HotelScreen} />
       <Tab.Screen name="Profile" component={ThongTinScreen} />
     </Tab.Navigator>
   );
