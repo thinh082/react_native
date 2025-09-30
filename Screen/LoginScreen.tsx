@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LoginHandle } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -18,142 +18,219 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { saveToken } from "../utils/secureStorage";
 
-type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
-type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
+import * as WebBrowser from "expo-web-browser";
+import * as AuthSession from "expo-auth-session";
+import * as Google from "expo-auth-session/providers/google";
+
+WebBrowser.maybeCompleteAuthSession();
+
+type LoginNavProp = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
+type RootNavProp = NativeStackNavigationProp<RootStackParamList>;
 
 const LoginScreen: React.FC = () => {
-  const navigation = useNavigation<LoginNavprop>();
-  const rootNavigation = useNavigation<RootNavprop>();
+  const navigation = useNavigation<LoginNavProp>();
+  const rootNavigation = useNavigation<RootNavProp>();
+
   const [password, setPassword] = useState("");
-  const [showpassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [email, setEmail] = useState("");
-  const [erroremail, setErrorEmail] = useState("");
-  const [errorpassword, setErrorPassword] = useState("");
+  const [errorEmail, setErrorEmail] = useState("");
+  const [errorPassword, setErrorPassword] = useState("");
+
+  // Redirect URI
+  const redirectUri = AuthSession.makeRedirectUri();
+
+  // --- Google Login ---
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId:
+      "596598398379-in2t43evk7clm9pffdjrvm8jg5mit72d.apps.googleusercontent.com",
+    androidClientId:
+      "596598398379-in2t43evk7clm9pffdjrvm8jg5mit72d.apps.googleusercontent.com",
+    redirectUri,
+  });
+
+  useEffect(() => {
+    if (response?.type === "success") {
+      const { authentication } = response;
+      if (authentication?.accessToken) {
+        fetch("https://www.googleapis.com/userinfo/v2/me", {
+          headers: { Authorization: `Bearer ${authentication.accessToken}` },
+        })
+          .then((res) => res.json())
+          .then(async (user) => {
+            ShowToast(200, "Đăng nhập Google thành công!");
+            await saveToken(authentication.accessToken);
+            rootNavigation.navigate("Main");
+          })
+          .catch(() => {
+            ShowToast(500, "Lỗi lấy thông tin Google");
+          });
+      }
+    }
+  }, [response]);
+
+  const validateForm = (): boolean => {
+    let valid = true;
+    setErrorEmail("");
+    setErrorPassword("");
+
+    if (!email) {
+      setErrorEmail("Vui lòng nhập email");
+      valid = false;
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      setErrorEmail("Email không hợp lệ");
+      valid = false;
+    }
+
+    if (!password) {
+      setErrorPassword("Vui lòng nhập mật khẩu");
+      valid = false;
+    } else if (password.length < 6) {
+      setErrorPassword("Mật khẩu ít nhất 6 ký tự");
+      valid = false;
+    }
+
+    return valid;
+  };
 
   const handleLogin = async () => {
+    if (!validateForm()) return;
+
     try {
       const data = await LoginHandle(email, password);
 
       if (data.statusCode === 200 && data.token) {
         ShowToast(data.statusCode, data.message);
-        console.log(data.token);
         await saveToken(data.token);
-
         rootNavigation.navigate("Main");
       } else {
-        ShowToast(data.statusCode, data.message);
+        ShowToast(data.statusCode, data.message || "Đăng nhập thất bại");
       }
     } catch (error: any) {
-      ShowToast(222, error.message || "Có lỗi xảy ra");
+      ShowToast(500, error.message || "Có lỗi xảy ra");
     }
   };
+
   return (
-    <View style={style.container}>
-      <Text style={style.title}>Chào mừng bạn đã trở lại</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>Chào mừng bạn đã trở lại</Text>
 
       <Image
-        style={style.logo}
+        style={styles.logo}
         resizeMode="contain"
         source={require("../assets/logo-khong-background2.png")}
       />
 
       {/* Email */}
-      <View style={style.inputContainer}>
+      <View style={styles.inputContainer}>
         <Ionicons
           name="mail-outline"
           size={22}
-          color={"#6c757d"}
-          style={style.icon}
+          color="#6c757d"
+          style={styles.icon}
         />
         <TextInput
           placeholder="Email"
           keyboardType="email-address"
           placeholderTextColor="#9CA3AF"
-          style={style.input}
+          style={styles.input}
           value={email}
           onChangeText={setEmail}
         />
       </View>
-      {erroremail ? <Text style={style.errortext}>{erroremail}</Text> : null}
+      {errorEmail ? <Text style={styles.errortext}>{errorEmail}</Text> : null}
 
       {/* Password */}
-      <View style={style.inputContainer}>
-        <Ionicons name="lock-closed-outline" size={22} color={"#6c757d"} />
+      <View style={styles.inputContainer}>
+        <Ionicons name="lock-closed-outline" size={22} color="#6c757d" />
         <TextInput
-          style={style.input}
+          style={styles.input}
           placeholder="Mật khẩu"
-          secureTextEntry={!showpassword}
+          secureTextEntry={!showPassword}
           value={password}
           placeholderTextColor="#9CA3AF"
           onChangeText={setPassword}
         />
-        <TouchableOpacity onPress={() => setShowPassword(!showpassword)}>
+        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
           <Ionicons
-            name={showpassword ? "eye-off-outline" : "eye-outline"}
+            name={showPassword ? "eye-off-outline" : "eye-outline"}
             size={22}
-            color={"#6c757d"}
+            color="#6c757d"
           />
         </TouchableOpacity>
       </View>
-      {errorpassword ? (
-        <Text style={style.errortext}>{errorpassword}</Text>
+      {errorPassword ? (
+        <Text style={styles.errortext}>{errorPassword}</Text>
       ) : null}
 
       {/* Remember */}
-      <View style={style.rememberContainer}>
+      <View style={styles.rememberContainer}>
         <TouchableOpacity onPress={() => setRemember(!remember)}>
           <Ionicons
             name={remember ? "checkbox" : "checkbox-outline"}
             size={22}
-            color={"#007bff"}
+            color="#007bff"
           />
         </TouchableOpacity>
-        <Text style={style.rememberText}>Ghi nhớ đăng nhập</Text>
+        <Text style={styles.rememberText}>Ghi nhớ đăng nhập</Text>
       </View>
 
       {/* Buttons */}
-      <View style={style.buttonContainer}>
+      <View style={styles.buttonContainer}>
         <TouchableOpacity
-          style={[style.button, style.button_login]}
+          style={[styles.button, styles.button_login]}
           onPress={handleLogin}
         >
-          <Text style={style.button_text}>Đăng Nhập</Text>
+          <Text style={styles.button_text}>Đăng Nhập</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[style.button, style.button_outline]}
+          style={[styles.button, styles.button_outline]}
           onPress={() => navigation.navigate("QuenMatKhau")}
         >
-          <Text style={style.button_outline_text}>Quên mật khẩu</Text>
+          <Text style={styles.button_outline_text}>Quên mật khẩu</Text>
         </TouchableOpacity>
       </View>
+
       {/* Google Login */}
-      <TouchableOpacity style={style.googleButton}>
+      <TouchableOpacity
+        style={styles.googleButton}
+        disabled={!request}
+        onPress={async () => {
+          console.log("RedirectUri dùng:", redirectUri);
+          console.log("Request config:", request);
+
+          const result = await promptAsync();
+
+          // Log ra URL trả về để debug
+          console.log("Google login result:", result);
+        }}
+      >
         <FontAwesome
           name="google"
           size={20}
           color="#DB4437"
           style={{ marginRight: 8 }}
-        ></FontAwesome>
-        <Text style={style.googleText}>Đăng nhập với Google</Text>
+        />
+        <Text style={styles.googleText}>Đăng nhập với Google</Text>
       </TouchableOpacity>
 
       {/* Đăng ký */}
-      <View style={style.link}>
+      <View style={styles.link}>
         <Text>Bạn chưa có tài khoản?</Text>
         <TouchableOpacity
           style={{ marginLeft: 6 }}
           onPress={() => navigation.navigate("DangKy")}
         >
-          <Text style={style.link_register}>Đăng ký</Text>
+          <Text style={styles.link_register}>Đăng ký</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const style = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FDFDFD",
@@ -262,11 +339,6 @@ const style = StyleSheet.create({
     borderColor: "#e5e7eb",
     backgroundColor: "#fff",
     marginBottom: 16,
-  },
-  googleIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 10,
   },
   googleText: {
     fontSize: 15,

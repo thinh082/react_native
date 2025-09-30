@@ -2,6 +2,7 @@
   "expo": {
     "name": "my-app",
     "slug": "my-app",
+    "scheme":"myapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,8 +17,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.parador.myapp",
       "adaptiveIcon": {
-        "package": "com.parador.myapp",
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
@@ -25,6 +26,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+     "extra": {
+      "eas": {
+        "projectId": "168c3d8d-d94d-4ad9-b85b-9d256aa64989"
+      }
     }
   }
 }
