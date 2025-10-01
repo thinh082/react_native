@@ -20,9 +20,14 @@ moTa:string,
 gia:number,
 hinh:string,
 }
-export async function DatHotelHandle(id:number) : Promise<ApiRespone>{
+export async function DatHotelHandle(id:number,idChiTietPhieuGiamGia:number,force:boolean,gia:number) : Promise<ApiRespone>{
     const token = await getToken();
-    const respone = api.post<ApiRespone>(`/api/Hotel/DatHotel?idPhong=${id}`,{},{headers:{Authorization:`Bearer ${token}`}});
+    const respone = api.post<ApiRespone>(
+  `/api/Hotel/DatHotel?idPhong=${id}&idChiTietPhieuGiamGia=${idChiTietPhieuGiamGia}&gia=${gia}&force=${force}`,
+  {},
+  { headers: { Authorization: `Bearer ${token}` } }
+);
+
     return (await respone).data;
 }
 export async function GetDetailHotel(id:number):Promise<ApiRespone> {

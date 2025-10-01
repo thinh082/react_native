@@ -3,6 +3,7 @@ import HotelListScreen from "./Hotel";
 import DetailHotelScreen from "./DetailHotelScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HotelStackParamList } from "../../Types/NavigationTypes";
+import ThanhToanScreen from "./ThanhToanScreen";
 const Stack = createNativeStackNavigator<HotelStackParamList>();
 const HotelScreen = () => {
   return (
@@ -17,6 +18,7 @@ const HotelScreen = () => {
         component={DetailHotelScreen}
         options={{ title: "" }}
       />
+      <Stack.Screen name="thanhToan" component={ThanhToanScreen} />
     </Stack.Navigator>
   );
 };

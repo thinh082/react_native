@@ -27,6 +27,7 @@ export type ProfileStackParamList = {
   CapNhatThongTin : undefined;
   XacNhanEmail : undefined;
   DichVu: undefined;
+  ThanhToan:undefined;
 }
 export type ThongBaoStackParamList = {
   thongBao:undefined;
@@ -34,5 +35,6 @@ export type ThongBaoStackParamList = {
 }
 export type HotelStackParamList ={
   hotel:undefined;
-  detail_hotel:{id:number}
+  detail_hotel:{id:number};
+  thanhToan: {id:number}
 }

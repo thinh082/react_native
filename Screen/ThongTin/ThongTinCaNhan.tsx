@@ -183,6 +183,7 @@ const ThongTinCaNhan: React.FC = () => {
           icon="cash-outline"
           title="Lịch sử thanh toán"
           subtitle="Lưu trữ các dịch vụ mà bạn đã thanh toan!"
+          onPress={() => navigation.navigate("ThanhToan")}
         />
       </View>
 

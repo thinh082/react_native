@@ -30,7 +30,6 @@ const HotelListScreen = () => {
         try {
           setLoading(true);
           const res = await GetHotel();
-          console.log(res);
           if (isActive) {
             setHotels(res.data);
           }

@@ -14,11 +14,15 @@ import { ShowToast } from "../../utils/ToastMessage";
 import { DatHotelHandle, GetDetailHotel } from "../../services/detail_hotel";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { HotelStackParamList } from "../../Types/NavigationTypes";
+import { useNavigation } from "@react-navigation/native";
+import { StackNavigationProp } from "@react-navigation/stack";
 
+type NavigationProp = StackNavigationProp<HotelStackParamList, "detail_hotel">;
 type DetailHotelRoute = RouteProp<HotelStackParamList, "detail_hotel">;
 
 export default function DetailHotelScreen() {
   const route = useRoute<DetailHotelRoute>();
+  const navigation = useNavigation<NavigationProp>();
   const { id } = route.params;
 
   const [room, setRoom] = useState<any | null>(null);
@@ -37,13 +41,7 @@ export default function DetailHotelScreen() {
   }, [id]);
 
   const submitHandle = (id: number) => {
-    DatHotelHandle(id)
-      .then((data) => {
-        ShowToast(data.statusCode, data.message);
-      })
-      .catch((error) => {
-        ShowToast(222, error.message);
-      });
+    navigation.navigate("thanhToan", { id });
   };
 
   if (loading) {
@@ -91,7 +89,7 @@ export default function DetailHotelScreen() {
           onPress={() => submitHandle(id)}
         >
           <Ionicons name="bed-outline" size={20} color="#fff" />
-          <Text style={styles.buttonText}>Đặt phòng</Text>
+          <Text style={styles.buttonText}>Xác Nhận Đặt phòng</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
