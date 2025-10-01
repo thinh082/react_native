@@ -3,6 +3,7 @@ import ThongTinCaNhan from "./ThongTinCaNhan";
 import CapNhatThongTin from "./CapNhatThongTin";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ProfileStackParamList } from "../../Types/NavigationTypes";
+import DichVuScreen from "./DichVuScreen";
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
 const ThongTinScreen = () => {
   return (
@@ -15,6 +16,11 @@ const ThongTinScreen = () => {
       <Stack.Screen
         name="CapNhatThongTin"
         component={CapNhatThongTin}
+        options={{ title: "" }}
+      />
+      <Stack.Screen
+        name="DichVu"
+        component={DichVuScreen}
         options={{ title: "" }}
       />
     </Stack.Navigator>

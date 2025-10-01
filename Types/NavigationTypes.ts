@@ -25,7 +25,8 @@ export type QuenMatKhauStackParamList = {
 export type ProfileStackParamList = {
   ThongTinCaNhan: undefined;
   CapNhatThongTin : undefined;
-  XacNhanEmail : undefined
+  XacNhanEmail : undefined;
+  DichVu: undefined;
 }
 export type ThongBaoStackParamList = {
   thongBao:undefined;
