@@ -1,33 +1,37 @@
 import { getToken } from "../utils/secureStorage";
 import api from "./api"
 
-export interface VeMayBay{
-    Id:number
-    NgayDat : string,
-    Gia : number,
-    ThoiGianOsanBayDenUtc : string,
-    ThoiGianOsanBayDiUtc : string,
+export interface VeMayBay {
+  id: number;
+  ngayDat: string;
+  gia: number;
+  thoiGianOsanBayDenUtc: string;
+  thoiGianOsanBayDiUtc: string;
 }
-export interface Hotel{
-    Id : number,
-    NgayDat: number,
-    Gia:number,
-    Hinh:string,
-    TenPhong:string,
-    SoGiuong:number,
-    MoTa : string
+
+export interface Hotel {
+  id: number;
+  ngayDat: string; // để string, không phải number
+  gia: number;
+  hinh: string;
+  tenPhong: string;
+  soGiuong: number;
+  moTa: string;
 }
-export interface DichVu{
-    VeMayBay : VeMayBay[];
-    Hotel: Hotel[]
+
+export interface DichVu {
+  veMayBay: VeMayBay[];
+  hotel: Hotel[];
 }
-export interface ApiRespone {
-   statusCode :number;
-    message:string;
-    data : DichVu
+
+export interface ApiResponse {
+  statusCode: number;
+  message: string;
+  data: DichVu;
 }
-export async function LayDanhSachDichVuHandle() : Promise<ApiRespone>{
+
+export async function LayDanhSachDichVuHandle() : Promise<ApiResponse>{
     const token = await getToken();
-    const respone = api.get<ApiRespone>(`/api/DichVu/LayDanhSachDichVu`,{headers:{Authorization:`Bearer ${token}`}});
+    const respone = api.get<ApiResponse>(`/api/DichVu/LayDanhSachDichVu`,{headers:{Authorization:`Bearer ${token}`}});
     return (await respone).data;
 }

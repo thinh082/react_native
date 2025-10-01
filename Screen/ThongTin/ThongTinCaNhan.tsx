@@ -26,6 +26,7 @@ import {
 } from "../../services/thongtin";
 import { ShowToast } from "../../utils/ToastMessage";
 import { removeToken } from "../../utils/secureStorage";
+import DichVuScreen from "./DichVuScreen";
 type ThongTinCaNhanNavProp = NativeStackNavigationProp<ProfileStackParamList>;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
 const ThongTinCaNhan: React.FC = () => {
@@ -176,6 +177,7 @@ const ThongTinCaNhan: React.FC = () => {
           icon="bus"
           title="Chuyến đi của bạn"
           subtitle="Lưu trữ các dịch vụ của bạn!"
+          onPress={() => navigation.navigate("DichVu")}
         />
         <MenuItem
           icon="cash-outline"
