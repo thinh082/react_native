@@ -29,18 +29,26 @@ const QuenMatKhau1: React.FC = () => {
   const navigation = useNavigation<QuenMatKhau1NavProp>();
 
   const handleSubmit = () => {
-    // ForgotPasswordHandle(email, socccd)
-    //   .then((result) => {
-    //     ShowToast(result.statusCode, result.message);
-    //     if (result.statusCode === 200) {
-    //       setTimeout(() => {
-    navigation.navigate("QuenMatKhau2", { email, socccd });
-    //       }, 4000);
-    //     }
-    //   })
-    //   .catch((error) => {
-    //     ShowToast(222, error.message);
-    //   });
+    let valid = true;
+    if (socccd.trim() === "" && email.trim() === "") {
+      setErrorSoCCCD("Số CCCD không được rỗng!");
+      setErrorEmail("Email không được rỗng!");
+      valid = false;
+    }
+    if (valid) {
+      ForgotPasswordHandle(email, socccd)
+        .then((result) => {
+          ShowToast(result.statusCode, result.message);
+          if (result.statusCode === 200) {
+            setTimeout(() => {
+              navigation.navigate("QuenMatKhau2", { email, socccd });
+            }, 4000);
+          }
+        })
+        .catch((error) => {
+          ShowToast(222, error.message);
+        });
+    }
   };
 
   return (

@@ -199,18 +199,6 @@ const RegisterScreen: React.FC = () => {
         <Text style={styles.errorText}>{errors.confirmPassword}</Text>
       ) : null}
 
-      {/* Remember */}
-      <View style={styles.rememberContainer}>
-        <Pressable onPress={() => setRemember((prev) => !prev)}>
-          <Ionicons
-            name={remember ? "checkbox" : "checkbox-outline"}
-            size={22}
-            color="#6c757d"
-          />
-        </Pressable>
-        <Text style={styles.rememberText}>Ghi nhớ tài khoản?</Text>
-      </View>
-
       {/* Buttons */}
       <View style={styles.buttonContainer}>
         <Pressable

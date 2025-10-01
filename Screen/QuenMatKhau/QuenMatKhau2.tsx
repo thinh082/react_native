@@ -28,16 +28,23 @@ const QuenMatKhau2: React.FC = () => {
   const { email, socccd } = route.params;
 
   const handleSubmit = () => {
-    ConfirmOTPHandle(email, otp)
-      .then((result) => {
-        ShowToast(result.statusCode, result.message);
-        if (result.statusCode === 200) {
-          setTimeout(() => {
-            navigation.navigate("QuenMatKhau3", { email });
-          }, 4000);
-        }
-      })
-      .catch((error) => ShowToast(222, error.message));
+    let valid = true;
+    if (otp.length < 6) {
+      ShowToast(222, "Mã otp không hợp lệ!");
+      valid = false;
+    }
+    if (valid) {
+      ConfirmOTPHandle(email, otp)
+        .then((result) => {
+          ShowToast(result.statusCode, result.message);
+          if (result.statusCode === 200) {
+            setTimeout(() => {
+              navigation.navigate("QuenMatKhau3", { email });
+            }, 4000);
+          }
+        })
+        .catch((error) => ShowToast(222, error.message));
+    }
   };
 
   const handleResend = () => {

@@ -34,28 +34,40 @@ const LoginScreen: React.FC = () => {
   const route = useRoute<QuenMatKhau3RouteProp>();
   const { email } = route.params;
   const handleSubmit = () => {
-    ChangePassword(email, password, confirmpassword)
-      .then((result) => {
-        ShowToast(result.statusCode, result.message);
-        if ((result.statusCode, result.message)) {
-          setTimeout(() => {
-            navigation.getParent()?.dispatch(
-              CommonActions.reset({
-                index: 0,
-                routes: [
-                  {
-                    name: "Auth",
-                    state: { index: 0, routes: [{ name: "DangNhap" }] },
-                  },
-                ],
-              })
-            );
-          }, 2000);
-        }
-      })
-      .catch((error) => {
-        ShowToast(222, error.message);
-      });
+    let valid = true;
+    if (password.trim() === "" && confirmpassword.trim() === "") {
+      valid = false;
+      setErrorPassword("Mật khẩu đang rỗng!");
+      setErrorConfirmPassword("Mật khẩu xác nhận đang rỗng!");
+    }
+    if (password != confirmpassword) {
+      valid = false;
+      ShowToast(222, "Mật khẩu xác nhận không trùng!");
+    }
+    if (valid) {
+      ChangePassword(email, password, confirmpassword)
+        .then((result) => {
+          ShowToast(result.statusCode, result.message);
+          if ((result.statusCode, result.message)) {
+            setTimeout(() => {
+              navigation.getParent()?.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [
+                    {
+                      name: "Auth",
+                      state: { index: 0, routes: [{ name: "DangNhap" }] },
+                    },
+                  ],
+                })
+              );
+            }, 2000);
+          }
+        })
+        .catch((error) => {
+          ShowToast(222, error.message);
+        });
+    }
   };
 
   return (
