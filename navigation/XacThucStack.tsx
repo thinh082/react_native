@@ -1,4 +1,7 @@
-import { createStackNavigator } from "@react-navigation/stack";
+import {
+  createStackNavigator,
+  CardStyleInterpolators,
+} from "@react-navigation/stack";
 import { AuthStackParamList } from "../Types/NavigationTypes";
 import LoginScreen from "../Screen/LoginScreen";
 import RegisterScreen from "../Screen/RegisterScreen";
@@ -6,7 +9,12 @@ import QuenMatKhauScreen from "../Screen/QuenMatKhau/QuenMatKhauScreen";
 const Stack = createStackNavigator<AuthStackParamList>();
 export function AuthStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
+      }}
+    >
       <Stack.Screen
         name="DangNhap"
         component={LoginScreen}
