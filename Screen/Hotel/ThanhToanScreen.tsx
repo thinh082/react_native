@@ -48,6 +48,9 @@ export default function ThanhToanScreen() {
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  // modal chọn phương thức thanh toán
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
+
   useEffect(() => {
     GetDetailHotel(id)
       .then((res) => {
@@ -129,6 +132,13 @@ export default function ThanhToanScreen() {
     confirmBooking(true);
   };
 
+  // chọn phương thức thanh toán
+  const handleSelectPayment = (method: string) => {
+    setPaymentModalVisible(false);
+    ShowToast(200, `Bạn chọn: ${method}`);
+    // sau này bạn có thể gọi confirmBooking() tùy theo method
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -186,7 +196,7 @@ export default function ThanhToanScreen() {
         <TouchableOpacity
           activeOpacity={0.8}
           style={[styles.button, submitting && { opacity: 0.6 }]}
-          onPress={() => confirmBooking(false)}
+          onPress={() => setPaymentModalVisible(true)}
           disabled={submitting}
         >
           <Ionicons name="checkmark-circle-outline" size={22} color="#fff" />
@@ -270,6 +280,50 @@ export default function ThanhToanScreen() {
                 <Text style={{ color: "#fff" }}>Xác nhận đặt</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal chọn phương thức thanh toán */}
+      <Modal
+        visible={paymentModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPaymentModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Chọn phương thức thanh toán</Text>
+
+            <TouchableOpacity
+              style={styles.paymentItem}
+              onPress={() => handleSelectPayment("Thanh toán tại khách sạn")}
+            >
+              <Text style={styles.paymentText}>
+                🏨 Thanh toán tại khách sạn
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.paymentItem}
+              onPress={() => handleSelectPayment("Thanh toán VNPAY")}
+            >
+              <Text style={styles.paymentText}>💳 Thanh toán VNPAY</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.paymentItem}
+              onPress={() => handleSelectPayment("Thanh toán Paypal")}
+            >
+              <Text style={styles.paymentText}>💰 Thanh toán Paypal</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.closeBtn}
+              onPress={() => setPaymentModalVisible(false)}
+            >
+              <Text style={{ color: "#fff", fontWeight: "600" }}>Đóng</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -375,5 +429,19 @@ const styles = StyleSheet.create({
     backgroundColor: "#333",
     borderRadius: 8,
     alignItems: "center",
+  },
+
+  // payment modal
+  paymentItem: {
+    padding: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    marginBottom: 12,
+  },
+  paymentText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#333",
   },
 });

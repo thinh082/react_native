@@ -18,7 +18,11 @@ const HotelScreen = () => {
         component={DetailHotelScreen}
         options={{ title: "" }}
       />
-      <Stack.Screen name="thanhToan" component={ThanhToanScreen} />
+      <Stack.Screen
+        name="thanhToan"
+        options={{ title: "" }}
+        component={ThanhToanScreen}
+      />
     </Stack.Navigator>
   );
 };
