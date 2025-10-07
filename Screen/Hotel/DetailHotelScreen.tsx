@@ -11,18 +11,20 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ShowToast } from "../../utils/ToastMessage";
-import { DatHotelHandle, GetDetailHotel } from "../../services/detail_hotel";
+import { DatHotelHandle, GetDetailHotel, middlewareCCCD } from "../../services/detail_hotel";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import { HotelStackParamList } from "../../Types/NavigationTypes";
+import { HotelStackParamList, ProfileStackParamList } from "../../Types/NavigationTypes";
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 
 type NavigationProp = StackNavigationProp<HotelStackParamList, "detail_hotel">;
+type ThongTinProp = StackNavigationProp<ProfileStackParamList,"CapNhatThongTin">;
 type DetailHotelRoute = RouteProp<HotelStackParamList, "detail_hotel">;
 
 export default function DetailHotelScreen() {
   const route = useRoute<DetailHotelRoute>();
   const navigation = useNavigation<NavigationProp>();
+  const thongTinNav = useNavigation<ThongTinProp>();
   const { id } = route.params;
 
   const [room, setRoom] = useState<any | null>(null);
@@ -40,8 +42,14 @@ export default function DetailHotelScreen() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const submitHandle = (id: number) => {
-    navigation.navigate("thanhToan", { id });
+  const submitHandle = async (id: number) => {
+    const res = await middlewareCCCD();
+    console.log(res.statusCode);
+    if(res.statusCode ===200 ){
+      navigation.navigate("thanhToan", { id });
+    }else{
+      thongTinNav.navigate('CapNhatThongTin');
+    }
   };
 
   if (loading) {
