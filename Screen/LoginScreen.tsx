@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -5,18 +6,19 @@ import {
   Image,
   TextInput,
   TouchableOpacity,
+  Alert,
+  Linking,
 } from "react-native";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
-import { useState } from "react";
-import { LoginHandle } from "../services/login";
+import { useNavigation } from "@react-navigation/native";
+import { LoginGoole, LoginHandle } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
+import { saveToken } from "../utils/secureStorage";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   AuthStackParamList,
   RootStackParamList,
 } from "../Types/NavigationTypes";
-import { useNavigation } from "@react-navigation/native";
-import { saveToken } from "../utils/secureStorage";
 
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
@@ -24,22 +26,19 @@ type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginNavprop>();
   const rootNavigation = useNavigation<RootNavprop>();
-  const [password, setPassword] = useState("");
-  const [showpassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
-  const [email, setEmail] = useState("");
-  const [erroremail, setErrorEmail] = useState("");
-  const [errorpassword, setErrorPassword] = useState("");
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+
+  // 🟢 Login bằng email + password
   const handleLogin = async () => {
     try {
       const data = await LoginHandle(email, password);
-
       if (data.statusCode === 200 && data.token) {
         ShowToast(data.statusCode, data.message);
-        console.log(data.token);
         await saveToken(data.token);
-
         rootNavigation.navigate("Main");
       } else {
         ShowToast(data.statusCode, data.message);
@@ -48,6 +47,25 @@ const LoginScreen: React.FC = () => {
       ShowToast(222, error.message || "Có lỗi xảy ra");
     }
   };
+
+  // 🟢 Mở đăng nhập Google trong trình duyệt thật
+  const openGoogleLogin = async () => {
+    try {
+      const state = Date.now().toString(); // tạo state ngẫu nhiên
+      const result = await LoginGoole(state);
+
+      if (result.statusCode === 200 && result.url) {
+       
+        Linking.openURL(result.url); // mở Chrome hoặc Safari
+      } else {
+        Alert.alert("Lỗi", result.message || "Không thể tạo URL đăng nhập.");
+      }
+    } catch (error) {
+      console.error("Lỗi tạo URL Google:", error);
+      Alert.alert("Lỗi", "Không thể khởi tạo đăng nhập Google.");
+    }
+  };
+
   return (
     <View style={style.container}>
       <Text style={style.title}>Chào mừng bạn đã trở lại</Text>
@@ -60,12 +78,7 @@ const LoginScreen: React.FC = () => {
 
       {/* Email */}
       <View style={style.inputContainer}>
-        <Ionicons
-          name="mail-outline"
-          size={22}
-          color={"#6c757d"}
-          style={style.icon}
-        />
+        <Ionicons name="mail-outline" size={22} color="#6c757d" />
         <TextInput
           placeholder="Email"
           keyboardType="email-address"
@@ -75,204 +88,90 @@ const LoginScreen: React.FC = () => {
           onChangeText={setEmail}
         />
       </View>
-      {erroremail ? <Text style={style.errortext}>{erroremail}</Text> : null}
 
       {/* Password */}
       <View style={style.inputContainer}>
-        <Ionicons name="lock-closed-outline" size={22} color={"#6c757d"} />
+        <Ionicons name="lock-closed-outline" size={22} color="#6c757d" />
         <TextInput
           style={style.input}
           placeholder="Mật khẩu"
-          secureTextEntry={!showpassword}
+          secureTextEntry={!showPassword}
           value={password}
           placeholderTextColor="#9CA3AF"
           onChangeText={setPassword}
         />
-        <TouchableOpacity onPress={() => setShowPassword(!showpassword)}>
+        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
           <Ionicons
-            name={showpassword ? "eye-off-outline" : "eye-outline"}
+            name={showPassword ? "eye-off-outline" : "eye-outline"}
             size={22}
-            color={"#6c757d"}
+            color="#6c757d"
           />
         </TouchableOpacity>
       </View>
-      {errorpassword ? (
-        <Text style={style.errortext}>{errorpassword}</Text>
-      ) : null}
 
-      {/* Remember */}
-      <View style={style.rememberContainer}>
-        <TouchableOpacity onPress={() => setRemember(!remember)}>
-          <Ionicons
-            name={remember ? "checkbox" : "checkbox-outline"}
-            size={22}
-            color={"#007bff"}
-          />
-        </TouchableOpacity>
-        <Text style={style.rememberText}>Ghi nhớ đăng nhập</Text>
-      </View>
+      {/* Đăng nhập */}
+      <TouchableOpacity
+        style={[style.button, style.button_login]}
+        onPress={handleLogin}
+      >
+        <Text style={style.button_text}>Đăng Nhập</Text>
+      </TouchableOpacity>
 
-      {/* Buttons */}
-      <View style={style.buttonContainer}>
-        <TouchableOpacity
-          style={[style.button, style.button_login]}
-          onPress={handleLogin}
-        >
-          <Text style={style.button_text}>Đăng Nhập</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[style.button, style.button_outline]}
-          onPress={() => navigation.navigate("QuenMatKhau")}
-        >
-          <Text style={style.button_outline_text}>Quên mật khẩu</Text>
-        </TouchableOpacity>
-      </View>
       {/* Google Login */}
-      <TouchableOpacity style={style.googleButton}>
+      <TouchableOpacity style={style.googleButton} onPress={openGoogleLogin}>
         <FontAwesome
           name="google"
           size={20}
           color="#DB4437"
           style={{ marginRight: 8 }}
-        ></FontAwesome>
+        />
         <Text style={style.googleText}>Đăng nhập với Google</Text>
       </TouchableOpacity>
-
-      {/* Đăng ký */}
-      <View style={style.link}>
-        <Text>Bạn chưa có tài khoản?</Text>
-        <TouchableOpacity
-          style={{ marginLeft: 6 }}
-          onPress={() => navigation.navigate("DangKy")}
-        >
-          <Text style={style.link_register}>Đăng ký</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 };
 
+export default LoginScreen;
+
 const style = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FDFDFD",
     alignItems: "center",
     justifyContent: "center",
-    padding: 20,
+    backgroundColor: "#f8f9fa",
   },
-  title: {
-    fontSize: 22,
-    fontWeight: "600",
-    marginBottom: 10,
-    textAlign: "center",
-  },
-  logo: {
-    width: 140,
-    height: 140,
-    marginBottom: 20,
-  },
+  title: { fontSize: 22, fontWeight: "600", marginBottom: 15 },
+  logo: { width: 180, height: 100, marginBottom: 20 },
   inputContainer: {
     flexDirection: "row",
-    borderRadius: 12,
     alignItems: "center",
+    borderColor: "#ccc",
     borderWidth: 1,
-    borderColor: "#e5e7eb",
-    paddingHorizontal: 12,
-    marginBottom: 12,
-    width: "100%",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginVertical: 6,
+    width: "80%",
     backgroundColor: "#fff",
   },
-  input: {
-    flex: 1,
-    height: 44,
-    fontSize: 14,
-    color: "#111827",
-    marginLeft: 8,
-  },
-  icon: {
-    marginRight: 4,
-  },
-  rememberContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    marginBottom: 20,
-    paddingHorizontal: 4,
-  },
-  rememberText: {
-    marginLeft: 8,
-    color: "#374151",
-    fontSize: 14,
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    marginBottom: 20,
-  },
+  input: { flex: 1, padding: 10 },
   button: {
-    flex: 1,
+    padding: 14,
+    borderRadius: 10,
     alignItems: "center",
-    paddingVertical: 14,
-    borderRadius: 12,
-    marginHorizontal: 6,
+    width: "80%",
+    marginTop: 10,
   },
-  button_login: {
-    backgroundColor: "#007bff",
-  },
-  button_outline: {
-    borderWidth: 1,
-    borderColor: "#007bff",
-    backgroundColor: "#fff",
-  },
-  button_text: {
-    color: "#fff",
-    fontWeight: "600",
-    fontSize: 15,
-  },
-  button_outline_text: {
-    color: "#007bff",
-    fontWeight: "600",
-    fontSize: 15,
-  },
-  link: {
-    flexDirection: "row",
-    paddingTop: 4,
-  },
-  link_register: {
-    color: "#007bff",
-    fontWeight: "600",
-  },
-  errortext: {
-    color: "red",
-    fontSize: 12,
-    alignSelf: "flex-start",
-    marginLeft: 6,
-    marginBottom: 8,
-  },
+  button_login: { backgroundColor: "#007bff" },
+  button_text: { color: "#fff", fontWeight: "bold", fontSize: 16 },
   googleButton: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    width: "100%",
-    paddingVertical: 14,
-    borderRadius: 12,
+    borderColor: "#ddd",
     borderWidth: 1,
-    borderColor: "#e5e7eb",
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 15,
     backgroundColor: "#fff",
-    marginBottom: 16,
   },
-  googleIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 10,
-  },
-  googleText: {
-    fontSize: 15,
-    color: "#374151",
-    fontWeight: "500",
-  },
+  googleText: { fontSize: 16, color: "#333" },
 });
-
-export default LoginScreen;
