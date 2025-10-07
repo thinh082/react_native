@@ -4,7 +4,8 @@ import api from "./api"
 export interface ApiRespone{
     statusCode :number,
     message:string,
-    data : Model[]
+    data : Model[],
+    url:string
 }
 export interface Model{
     id:number;
@@ -20,10 +21,10 @@ moTa:string,
 gia:number,
 hinh:string,
 }
-export async function DatHotelHandle(id:number,idChiTietPhieuGiamGia:number,force:boolean,gia:number) : Promise<ApiRespone>{
+export async function DatHotelHandle(id:number,idChiTietPhieuGiamGia:number,force:boolean,gia:number,selectedPayment:number) : Promise<ApiRespone>{
     const token = await getToken();
     const respone = api.post<ApiRespone>(
-  `/api/Hotel/DatHotel?idPhong=${id}&idChiTietPhieuGiamGia=${idChiTietPhieuGiamGia}&gia=${gia}&force=${force}`,
+  `/api/Hotel/DatHotel?idPhong=${id}&idChiTietPhieuGiamGia=${idChiTietPhieuGiamGia}&gia=${gia}&selectedPayment=${selectedPayment}&force=${force}`,
   {},
   { headers: { Authorization: `Bearer ${token}` } }
 );

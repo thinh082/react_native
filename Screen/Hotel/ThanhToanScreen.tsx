@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Modal,
   FlatList,
+  Linking
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -30,7 +31,7 @@ export default function ThanhToanScreen() {
   const route = useRoute<ThanhToanRoute>();
   const navigation = useNavigation();
   const { id } = route.params;
-
+  const [selectedPayment, setSelectedPayment] = useState<number>(1);
   const [force, setForce] = useState(false);
   const [room, setRoom] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,7 +98,8 @@ export default function ThanhToanScreen() {
         id,
         selectedVoucher?.id ?? 0,
         isForce,
-        tinhTongTien()
+        tinhTongTien(),
+        selectedPayment
       );
       if (res.statusCode === 200) {
         ShowToast(200, "Đặt phòng thành công!");
@@ -116,7 +118,10 @@ export default function ThanhToanScreen() {
         // mở modal xác nhận
         setErrorMessage(res.message || "Có lỗi xảy ra!");
         setConfirmModalVisible(true);
-      } else {
+      }else if(res.statusCode === 201){
+        Linking.openURL(res.url);
+      } 
+      else {
         ShowToast(500, res.message || "Đặt phòng thất bại!");
       }
     } catch {
@@ -135,8 +140,18 @@ export default function ThanhToanScreen() {
   // chọn phương thức thanh toán
   const handleSelectPayment = (method: string) => {
     setPaymentModalVisible(false);
-    ShowToast(200, `Bạn chọn: ${method}`);
-    // sau này bạn có thể gọi confirmBooking() tùy theo method
+    switch(method){
+      case "Thanh toán tại khách sạn":
+        setSelectedPayment(1);
+        break;
+      case "Thanh toán VNPAY":
+        setSelectedPayment(2);
+        break;
+      case "Thanh toán Paypal":
+        setSelectedPayment(3);
+        break;
+    }
+    confirmBooking();
   };
 
   if (loading) {
