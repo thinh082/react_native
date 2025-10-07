@@ -19,14 +19,16 @@ import {
   AuthStackParamList,
   RootStackParamList,
 } from "../Types/NavigationTypes";
-
+import * as signalR from "@microsoft/signalr";
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
+
+const HUB_URL = "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginNavprop>();
   const rootNavigation = useNavigation<RootNavprop>();
-
+  const [connection, setConnection] = useState<signalR.HubConnection | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -52,6 +54,46 @@ const LoginScreen: React.FC = () => {
   const openGoogleLogin = async () => {
     try {
       const state = Date.now().toString(); // tạo state ngẫu nhiên
+
+      // 👉 Tạo connection tới SignalR hub
+      const conn = new signalR.HubConnectionBuilder()
+        .withUrl(HUB_URL, {
+          skipNegotiation: true,
+          transport: signalR.HttpTransportType.WebSockets,
+        })
+        .withAutomaticReconnect()
+        .build();
+
+      // 👉 Xử lý sự kiện nhận kết quả từ backend
+        conn.on("ReceiveGoogleAuthResult", async (data: any) => {
+          console.log("📩 Nhận dữ liệu Google:", data);
+
+          try {
+            // Lấy token từ dữ liệu trả về
+            const token = data?.result?.token;
+            if (token) {
+              await saveToken(token);
+              ShowToast(200, "Đăng nhập Google thành công!");
+              conn.stop();
+              rootNavigation.navigate("Main");
+            } else {
+              Alert.alert("Lỗi", "Không tìm thấy token trong phản hồi!");
+            }
+          } catch (error) {
+            console.error("❌ Lỗi khi xử lý kết quả Google:", error);
+            Alert.alert("Lỗi", "Không thể hoàn tất đăng nhập Google.");
+          }
+        });
+
+
+      // 👉 Bắt đầu kết nối
+      await conn.start();
+
+      // 👉 Join vào nhóm (state)
+      await conn.invoke("JoinGroup", state);
+
+      setConnection(conn);
+
       const result = await LoginGoole(state);
 
       if (result.statusCode === 200 && result.url) {
@@ -65,7 +107,14 @@ const LoginScreen: React.FC = () => {
       Alert.alert("Lỗi", "Không thể khởi tạo đăng nhập Google.");
     }
   };
-
+   useEffect(() => {
+    
+    return () => {
+      if (connection) {
+        connection.stop();
+      }
+    };
+  }, [connection]);
   return (
     <View style={style.container}>
       <Text style={style.title}>Chào mừng bạn đã trở lại</Text>
