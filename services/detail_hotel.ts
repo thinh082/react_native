@@ -39,3 +39,7 @@ export async function GetHotel() :Promise<ApiRespone>{
     const respone = await api.get<ApiRespone>("/api/Hotel/GetAllHotel");
     return (await respone).data;
 }
+export async function middlewareCCCD():Promise<ApiRespone> {
+    const respone = await api.post<ApiRespone>("/api/Config/middlewareCCCD");
+    return (await respone).data;
+}
