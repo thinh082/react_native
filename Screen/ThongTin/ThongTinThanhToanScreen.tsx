@@ -43,7 +43,7 @@ const ThongTinThanhToanScreen = () => {
             styles.badge,
             {
               backgroundColor:
-                item.trangThai === "Thành công" ? "#28a745" : "#dc3545",
+                item.trangThai === "Đã thanh toán" ? "#28a745" : "#dc3545",
             },
           ]}
         >

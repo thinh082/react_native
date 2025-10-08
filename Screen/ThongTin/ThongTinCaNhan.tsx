@@ -48,6 +48,7 @@ const ThongTinCaNhan: React.FC = () => {
 
           if (isActive && res.statusCode === 200) {
             setTenKh(res.data.tenKh);
+            console.log(res.data.tenKh);
             setEmail(res.data.email);
             setAvatarUri(res.data.hinhAnh || "https://i.pravatar.cc/150");
           } else if (isActive) {
@@ -143,7 +144,7 @@ const ThongTinCaNhan: React.FC = () => {
           <Ionicons name="camera" size={18} color="#fff" />
         </TouchableOpacity>
         <View>
-          <Text style={styles.userName}>{tenkh ? "UserABC" : tenkh}</Text>
+          <Text style={styles.userName}>{tenkh ? tenkh : "UserABC"}</Text>
           <Text style={styles.userEmail}>{email}</Text>
         </View>
       </View>
