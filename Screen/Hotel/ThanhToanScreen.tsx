@@ -367,14 +367,14 @@ export default function ThanhToanScreen() {
           </View>
         </View>
       </Modal>
-      {/* Modal thanh toán*/}
+      {/* Modal thanh toán */}
       <Modal
         visible={modalVisible}
-        animationType="fade"
         transparent
+        animationType="fade"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <View style={styles.modalCenterOverlay}>
           <View style={styles.successBox}>
             <Text style={styles.successIcon}>🎉</Text>
             <Text style={styles.successTitle}>Thanh toán thành công!</Text>
@@ -503,6 +503,14 @@ const styles = StyleSheet.create({
     borderColor: "#ccc",
     marginBottom: 12,
   },
+  modalCenterOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+
   paymentText: {
     fontSize: 16,
     fontWeight: "600",
