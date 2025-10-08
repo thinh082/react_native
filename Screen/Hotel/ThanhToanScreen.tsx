@@ -53,6 +53,8 @@ export default function ThanhToanScreen() {
   // modal chọn phương thức thanh toán
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
 
+  // state phiếu giảm giá
+  const [modalThanhToan, setmodalThanhToan] = useState(false);
   useEffect(() => {
     GetDetailHotel(id)
       .then((res) => {
@@ -127,25 +129,38 @@ export default function ThanhToanScreen() {
           })
           .withAutomaticReconnect()
           .build();
+
         conn.on("ReceivePaymentResult", (data: any) => {
+          console.log("📩 Received from SignalR:", data);
           conn.stop();
           if (data.statusCode === 200) {
-            navigation.getParent()?.dispatch(
-              CommonActions.reset({
-                index: 0,
-                routes: [
-                  {
-                    name: "Main",
-                    state: { index: 0, routes: [{ name: "Home" }] },
-                  },
-                ],
-              })
-            );
+            setmodalThanhToan(true);
+            // navigation.getParent()?.dispatch(
+            //   CommonActions.reset({
+            //     index: 0,
+            //     routes: [
+            //       {
+            //         name: "Main",
+            //         state: { index: 0, routes: [{ name: "Home" }] },
+            //       },
+            //     ],
+            //   })
+            // );
           } else {
-            ShowToast(222, "Thanh toán thất bại");
+            console.warn("⚠️ Payment failed:", data);
           }
         });
-        Linking.openURL(res.url);
+
+        conn
+          .start()
+          .then(async () => {
+            console.log("SignalR connected");
+            await conn.invoke("JoinGroup", res.state); // join đúng group
+            console.log("Joined group", res.state);
+
+            Linking.openURL(res.url); // mở link thanh toán
+          })
+          .catch((err) => console.error("SignalR connect error:", err));
       } else {
         ShowToast(500, res.message || "Đặt phòng thất bại!");
       }
@@ -369,10 +384,11 @@ export default function ThanhToanScreen() {
       </Modal>
       {/* Modal thanh toán */}
       <Modal
-        visible={modalVisible}
-        transparent
+
+        visible={modalThanhToan}
         animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
+        transparent
+        onRequestClose={() => setmodalThanhToan(false)}
       >
         <View style={styles.modalCenterOverlay}>
           <View style={styles.successBox}>
@@ -384,7 +400,7 @@ export default function ThanhToanScreen() {
 
             <TouchableOpacity
               style={styles.successBtn}
-              onPress={() => setModalVisible(false)}
+              onPress={() => setmodalThanhToan(false)}
             >
               <Text style={styles.successBtnText}>Đóng</Text>
             </TouchableOpacity>
