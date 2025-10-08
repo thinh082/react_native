@@ -20,6 +20,7 @@ import {
   RootStackParamList,
 } from "../Types/NavigationTypes";
 import * as signalR from "@microsoft/signalr";
+
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
 
@@ -32,9 +33,9 @@ const LoginScreen: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
 
-
-  // 🟢 Login bằng email + password
+  // 🟢 Xử lý đăng nhập email + password
   const handleLogin = async () => {
     try {
       const data = await LoginHandle(email, password);
@@ -50,12 +51,11 @@ const LoginScreen: React.FC = () => {
     }
   };
 
-  // 🟢 Mở đăng nhập Google trong trình duyệt thật
+  // 🟢 Đăng nhập Google
   const openGoogleLogin = async () => {
     try {
-      const state = Date.now().toString(); // tạo state ngẫu nhiên
+      const state = Date.now().toString();
 
-      // 👉 Tạo connection tới SignalR hub
       const conn = new signalR.HubConnectionBuilder()
         .withUrl(HUB_URL, {
           skipNegotiation: true,
@@ -64,61 +64,51 @@ const LoginScreen: React.FC = () => {
         .withAutomaticReconnect()
         .build();
 
-      // 👉 Xử lý sự kiện nhận kết quả từ backend
-        conn.on("ReceiveGoogleAuthResult", async (data: any) => {
-          console.log("📩 Nhận dữ liệu Google:", data);
-
-          try {
-            // Lấy token từ dữ liệu trả về
-            const token = data?.result?.token;
-            if (token) {
-              await saveToken(token);
-              ShowToast(200, "Đăng nhập Google thành công!");
-              conn.stop();
-              rootNavigation.navigate("Main");
-            } else {
-              Alert.alert("Lỗi", "Không tìm thấy token trong phản hồi!");
-            }
-          } catch (error) {
-            console.error("❌ Lỗi khi xử lý kết quả Google:", error);
-            Alert.alert("Lỗi", "Không thể hoàn tất đăng nhập Google.");
+      conn.on("ReceiveGoogleAuthResult", async (data: any) => {
+        try {
+          const token = data?.result?.token;
+          if (token) {
+            await saveToken(token);
+            ShowToast(200, "Đăng nhập Google thành công!");
+            conn.stop();
+            rootNavigation.navigate("Main");
+          } else {
+            Alert.alert("Lỗi", "Không tìm thấy token trong phản hồi!");
           }
-        });
+        } catch (error) {
+          Alert.alert("Lỗi", "Không thể hoàn tất đăng nhập Google.");
+        }
+      });
 
-
-      // 👉 Bắt đầu kết nối
       await conn.start();
-
-      // 👉 Join vào nhóm (state)
       await conn.invoke("JoinGroup", state);
-
       setConnection(conn);
 
       const result = await LoginGoole(state);
-
       if (result.statusCode === 200 && result.url) {
-       
-        Linking.openURL(result.url); // mở Chrome hoặc Safari
+        Linking.openURL(result.url);
       } else {
         Alert.alert("Lỗi", result.message || "Không thể tạo URL đăng nhập.");
       }
     } catch (error) {
-      console.error("Lỗi tạo URL Google:", error);
       Alert.alert("Lỗi", "Không thể khởi tạo đăng nhập Google.");
     }
   };
-   useEffect(() => {
-    
+
+  useEffect(() => {
     return () => {
       if (connection) {
         connection.stop();
       }
     };
   }, [connection]);
+
   return (
     <View style={style.container}>
-      <Text style={style.title}>Chào mừng bạn đã trở lại</Text>
+      {/* Tiêu đề */}
+      <Text style={style.title}>Chào mừng đăng nhập</Text>
 
+      {/* Logo */}
       <Image
         style={style.logo}
         resizeMode="contain"
@@ -138,7 +128,7 @@ const LoginScreen: React.FC = () => {
         />
       </View>
 
-      {/* Password */}
+      {/* Mật khẩu */}
       <View style={style.inputContainer}>
         <Ionicons name="lock-closed-outline" size={22} color="#6c757d" />
         <TextInput
@@ -158,15 +148,39 @@ const LoginScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Đăng nhập */}
-      <TouchableOpacity
-        style={[style.button, style.button_login]}
-        onPress={handleLogin}
-      >
-        <Text style={style.button_text}>Đăng Nhập</Text>
-      </TouchableOpacity>
+      {/* Checkbox ghi nhớ */}
+      <View style={style.rememberContainer}>
+        <TouchableOpacity
+          style={style.checkbox}
+          onPress={() => setRemember(!remember)}
+        >
+          <Ionicons
+            name={remember ? "checkbox-outline" : "square-outline"}
+            size={22}
+            color="#007bff"
+          />
+        </TouchableOpacity>
+        <Text style={style.rememberText}>Ghi nhớ tài khoản</Text>
+      </View>
 
-      {/* Google Login */}
+      {/* Hàng ngang: Đăng nhập + Quên mật khẩu */}
+      <View style={style.rowButtons}>
+        <TouchableOpacity
+          style={[style.button, style.button_login]}
+          onPress={handleLogin}
+        >
+          <Text style={style.button_text}>Đăng Nhập</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[style.button, style.button_forgot]}
+          onPress={() => navigation.navigate("QuenMatKhau")}
+        >
+          <Text style={style.forgotText}>Quên mật khẩu?</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Đăng nhập Google */}
       <TouchableOpacity style={style.googleButton} onPress={openGoogleLogin}>
         <FontAwesome
           name="google"
@@ -176,6 +190,14 @@ const LoginScreen: React.FC = () => {
         />
         <Text style={style.googleText}>Đăng nhập với Google</Text>
       </TouchableOpacity>
+
+      {/* Đăng ký */}
+      <View style={style.footerText}>
+        <Text>Bạn chưa có tài khoản? </Text>
+        <TouchableOpacity onPress={() => navigation.navigate("DangKy")}>
+          <Text style={style.registerText}>Đăng ký</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -188,8 +210,14 @@ const style = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#f8f9fa",
+    paddingHorizontal: 20,
   },
-  title: { fontSize: 22, fontWeight: "600", marginBottom: 15 },
+  title: {
+    fontSize: 22,
+    fontWeight: "600",
+    marginBottom: 15,
+    color: "#333",
+  },
   logo: { width: 180, height: 100, marginBottom: 20 },
   inputContainer: {
     flexDirection: "row",
@@ -199,19 +227,37 @@ const style = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 10,
     marginVertical: 6,
-    width: "80%",
+    width: "100%",
     backgroundColor: "#fff",
   },
   input: { flex: 1, padding: 10 },
+  rememberContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    marginTop: 5,
+  },
+  checkbox: { marginRight: 6 },
+  rememberText: { fontSize: 14, color: "#333" },
+  rowButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
+    marginTop: 15,
+  },
   button: {
-    padding: 14,
+    flex: 1,
+    padding: 12,
     borderRadius: 10,
     alignItems: "center",
-    width: "80%",
-    marginTop: 10,
+    marginHorizontal: 5,
   },
   button_login: { backgroundColor: "#007bff" },
-  button_text: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  button_forgot: {
+    backgroundColor: "#e9ecef",
+  },
+  button_text: { color: "#fff", fontWeight: "bold", fontSize: 15 },
+  forgotText: { color: "#007bff", fontWeight: "500", fontSize: 15 },
   googleButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -219,8 +265,13 @@ const style = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     padding: 12,
-    marginTop: 15,
+    marginTop: 20,
     backgroundColor: "#fff",
   },
   googleText: { fontSize: 16, color: "#333" },
+  footerText: {
+    flexDirection: "row",
+    marginTop: 25,
+  },
+  registerText: { color: "#007bff", fontWeight: "600" },
 });

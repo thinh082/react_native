@@ -5,7 +5,8 @@ export interface ApiRespone{
     statusCode :number,
     message:string,
     data : Model[],
-    url:string
+    url:string,
+    state:string
 }
 export interface Model{
     id:number;
@@ -39,7 +40,21 @@ export async function GetHotel() :Promise<ApiRespone>{
     const respone = await api.get<ApiRespone>("/api/Hotel/GetAllHotel");
     return (await respone).data;
 }
-export async function middlewareCCCD():Promise<ApiRespone> {
-    const respone = await api.post<ApiRespone>("/api/Config/middlewareCCCD");
-    return (await respone).data;
+export async function middlewareCCCD(): Promise<ApiRespone> {
+  const token = await getToken();
+
+  try {
+    const response = await api.post<ApiRespone>(
+      "/api/Config/middlewareCCCD",
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return response.data;
+  } catch (error: any) {
+    if (error.response && error.response.data) {
+      return error.response.data; 
+    } else {
+      return { statusCode: 500, message: "Lỗi kết nối đến server" };
+    }
+  }
 }

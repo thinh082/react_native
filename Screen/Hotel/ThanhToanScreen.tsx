@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
   Modal,
   FlatList,
-  Linking
+  Linking,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -24,9 +24,10 @@ import { GetDetailHotel, DatHotelHandle } from "../../services/detail_hotel";
 import { LayDanhSachChiTietPhieuGiamGia } from "../../services/phieugiamgia";
 import { ChiTietPhieuGiamGiaModel } from "../../services/phieugiamgia";
 import { ShowToast } from "../../utils/ToastMessage";
-
+import * as signalR from "@microsoft/signalr";
 type ThanhToanRoute = RouteProp<HotelStackParamList, "thanhToan">;
-
+const HUB_URL =
+  "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
 export default function ThanhToanScreen() {
   const route = useRoute<ThanhToanRoute>();
   const navigation = useNavigation();
@@ -118,10 +119,34 @@ export default function ThanhToanScreen() {
         // mở modal xác nhận
         setErrorMessage(res.message || "Có lỗi xảy ra!");
         setConfirmModalVisible(true);
-      }else if(res.statusCode === 201){
+      } else if (res.statusCode === 201) {
+        const conn = new signalR.HubConnectionBuilder()
+          .withUrl(HUB_URL, {
+            skipNegotiation: true,
+            transport: signalR.HttpTransportType.WebSockets,
+          })
+          .withAutomaticReconnect()
+          .build();
+        conn.on("ReceivePaymentResult", (data: any) => {
+          conn.stop();
+          if (data.statusCode === 200) {
+            navigation.getParent()?.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [
+                  {
+                    name: "Main",
+                    state: { index: 0, routes: [{ name: "Home" }] },
+                  },
+                ],
+              })
+            );
+          } else {
+            ShowToast(222, "Thanh toán thất bại");
+          }
+        });
         Linking.openURL(res.url);
-      } 
-      else {
+      } else {
         ShowToast(500, res.message || "Đặt phòng thất bại!");
       }
     } catch {
@@ -140,7 +165,7 @@ export default function ThanhToanScreen() {
   // chọn phương thức thanh toán
   const handleSelectPayment = (method: string) => {
     setPaymentModalVisible(false);
-    switch(method){
+    switch (method) {
       case "Thanh toán tại khách sạn":
         setSelectedPayment(1);
         break;
@@ -342,6 +367,30 @@ export default function ThanhToanScreen() {
           </View>
         </View>
       </Modal>
+      {/* Modal thanh toán*/}
+      <Modal
+        visible={modalVisible}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.successBox}>
+            <Text style={styles.successIcon}>🎉</Text>
+            <Text style={styles.successTitle}>Thanh toán thành công!</Text>
+            <Text style={styles.successMessage}>
+              Cảm ơn bạn đã thanh toán. Đơn hàng của bạn đang được xử lý.
+            </Text>
+
+            <TouchableOpacity
+              style={styles.successBtn}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.successBtnText}>Đóng</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -458,5 +507,44 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     color: "#333",
+  },
+  successBox: {
+    backgroundColor: "#fff",
+    width: "80%",
+    borderRadius: 20,
+    padding: 25,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 5,
+    elevation: 10,
+  },
+  successIcon: {
+    fontSize: 48,
+    marginBottom: 10,
+  },
+  successTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#28a745",
+    marginBottom: 8,
+  },
+  successMessage: {
+    fontSize: 15,
+    color: "#555",
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  successBtn: {
+    backgroundColor: "#28a745",
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+    borderRadius: 8,
+  },
+  successBtnText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
