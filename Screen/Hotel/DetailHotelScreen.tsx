@@ -62,9 +62,8 @@ export default function DetailHotelScreen() {
     }
   };
   const handleConfirm = () => {
-  navigation.navigate("Profile", { screen: "CapNhatThongTin" });
+    navigation.navigate("Profile", { screen: "CapNhatThongTin" });
     setShowModal(false);
-
   };
   const handleCancel = () => {
     setShowModal(false);
@@ -118,39 +117,43 @@ export default function DetailHotelScreen() {
         </TouchableOpacity>
       </View>
       {/* MODAL*/}
-       <Modal
-  visible={showmodal}
-  transparent
-  animationType="fade"
-  onRequestClose={handleCancel}
->
-  <View style={styles.modalOverlay}>
-    <View style={styles.modalBox}>
-      <Ionicons name="alert-circle-outline" size={48} color="#4A90E2" style={{ alignSelf: "center", marginBottom: 10 }} />
-      <Text style={styles.modalTitle}>Thông báo</Text>
-      <Text style={styles.modalMessage}>{modalmessage}</Text>
+      <Modal
+        visible={showmodal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCancel}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={48}
+              color="#4A90E2"
+              style={{ alignSelf: "center", marginBottom: 10 }}
+            />
+            <Text style={styles.modalTitle}>Thông báo</Text>
+            <Text style={styles.modalMessage}>{modalmessage}</Text>
 
-      <View style={styles.modalActions}>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.modalConfirm}
-          onPress={handleConfirm}
-        >
-          <Text style={styles.modalConfirmText}>Cập nhật ngay</Text>
-        </TouchableOpacity>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={styles.modalConfirm}
+                onPress={handleConfirm}
+              >
+                <Text style={styles.modalConfirmText}>Cập nhật ngay</Text>
+              </TouchableOpacity>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.modalCancel}
-          onPress={handleCancel}
-        >
-          <Text style={styles.modalCancelText}>Hủy</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  </View>
-</Modal>
-
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={styles.modalCancel}
+                onPress={handleCancel}
+              >
+                <Text style={styles.modalCancelText}>Hủy</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -231,62 +234,61 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalOverlay: {
-  flex: 1,
-  backgroundColor: "rgba(0,0,0,0.4)",
-  justifyContent: "center",
-  alignItems: "center",
-},
-modalBox: {
-  width: "85%",
-  backgroundColor: "#fff",
-  borderRadius: 16,
-  paddingVertical: 24,
-  paddingHorizontal: 20,
-  elevation: 10,
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 6,
-},
-modalTitle: {
-  fontSize: 20,
-  fontWeight: "700",
-  color: "#333",
-  textAlign: "center",
-  marginBottom: 10,
-},
-modalMessage: {
-  fontSize: 15,
-  color: "#555",
-  textAlign: "center",
-  marginBottom: 25,
-  lineHeight: 22,
-},
-modalActions: {
-  flexDirection: "row",
-  justifyContent: "space-evenly",
-},
-modalConfirm: {
-  backgroundColor: "#4A90E2",
-  paddingVertical: 10,
-  paddingHorizontal: 25,
-  borderRadius: 10,
-},
-modalConfirmText: {
-  color: "#fff",
-  fontWeight: "700",
-  fontSize: 15,
-},
-modalCancel: {
-  backgroundColor: "#e0e0e0",
-  paddingVertical: 10,
-  paddingHorizontal: 25,
-  borderRadius: 10,
-},
-modalCancelText: {
-  color: "#333",
-  fontWeight: "600",
-  fontSize: 15,
-},
-
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: "85%",
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#333",
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  modalMessage: {
+    fontSize: 15,
+    color: "#555",
+    textAlign: "center",
+    marginBottom: 25,
+    lineHeight: 22,
+  },
+  modalActions: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+  },
+  modalConfirm: {
+    backgroundColor: "#4A90E2",
+    paddingVertical: 10,
+    paddingHorizontal: 25,
+    borderRadius: 10,
+  },
+  modalConfirmText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  modalCancel: {
+    backgroundColor: "#e0e0e0",
+    paddingVertical: 10,
+    paddingHorizontal: 25,
+    borderRadius: 10,
+  },
+  modalCancelText: {
+    color: "#333",
+    fontWeight: "600",
+    fontSize: 15,
+  },
 });
