@@ -24,12 +24,15 @@ import * as signalR from "@microsoft/signalr";
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
 
-const HUB_URL = "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
+const HUB_URL =
+  "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginNavprop>();
   const rootNavigation = useNavigation<RootNavprop>();
-  const [connection, setConnection] = useState<signalR.HubConnection | null>(null);
+  const [connection, setConnection] = useState<signalR.HubConnection | null>(
+    null
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -180,15 +183,32 @@ const LoginScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Đăng nhập Google */}
-      <TouchableOpacity style={style.googleButton} onPress={openGoogleLogin}>
+      {/* --- Đăng nhập Google --- */}
+      <TouchableOpacity
+        style={style.socialButtonGoogle}
+        onPress={openGoogleLogin}
+      >
         <FontAwesome
           name="google"
-          size={20}
+          size={22}
           color="#DB4437"
-          style={{ marginRight: 8 }}
+          style={style.socialIcon}
         />
-        <Text style={style.googleText}>Đăng nhập với Google</Text>
+        <Text style={style.socialTextGoogle}>Đăng nhập với Google</Text>
+      </TouchableOpacity>
+
+      {/* --- Đăng nhập Facebook --- */}
+      <TouchableOpacity
+        style={style.socialButtonFacebook}
+        onPress={openGoogleLogin}
+      >
+        <FontAwesome
+          name="facebook"
+          size={22}
+          color="#fff"
+          style={style.socialIcon}
+        />
+        <Text style={style.socialTextFacebook}>Đăng nhập với Facebook</Text>
       </TouchableOpacity>
 
       {/* Đăng ký */}
@@ -258,17 +278,58 @@ const style = StyleSheet.create({
   },
   button_text: { color: "#fff", fontWeight: "bold", fontSize: 15 },
   forgotText: { color: "#007bff", fontWeight: "500", fontSize: 15 },
-  googleButton: {
+
+  // 🟥 Nút Google
+  socialButtonGoogle: {
     flexDirection: "row",
     alignItems: "center",
-    borderColor: "#ddd",
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    marginTop: 20,
+    justifyContent: "center",
+    width: "100%",
     backgroundColor: "#fff",
+    borderRadius: 10,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    marginTop: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 2,
+    elevation: 1,
   },
-  googleText: { fontSize: 16, color: "#333" },
+  socialTextGoogle: {
+    color: "#333",
+    fontSize: 16,
+    fontWeight: "500",
+  },
+
+  // 🟦 Nút Facebook
+  socialButtonFacebook: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
+    backgroundColor: "#1877F2",
+    borderRadius: 10,
+    paddingVertical: 12,
+    marginTop: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  socialTextFacebook: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
+  // Icon chung
+  socialIcon: {
+    marginRight: 10,
+  },
+
   footerText: {
     flexDirection: "row",
     marginTop: 25,
