@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { LoginGoole, LoginHandle } from "../services/login";
+import { LoginFacebook, LoginGoole, LoginHandle, LoginZalo } from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
 import { saveToken } from "../utils/secureStorage";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -97,7 +97,93 @@ const LoginScreen: React.FC = () => {
       Alert.alert("Lỗi", "Không thể khởi tạo đăng nhập Google.");
     }
   };
+  // Đăng nhập facebook
+  const openFacebookLogin = async () => {
+    try {
+      const state = Date.now().toString();
 
+      const conn = new signalR.HubConnectionBuilder()
+        .withUrl(HUB_URL, {
+          skipNegotiation: true,
+          transport: signalR.HttpTransportType.WebSockets,
+        })
+        .withAutomaticReconnect()
+        .build();
+
+      conn.on("ReceiveFacebookAuthResult", async (data: any) => {
+        try {
+          const token = data?.result?.token;
+          if (token) {
+            await saveToken(token);
+            ShowToast(200, "Đăng nhập Facebook thành công!");
+            conn.stop();
+            rootNavigation.navigate("Main");
+          } else {
+            Alert.alert("Lỗi", "Không tìm thấy token trong phản hồi!");
+          }
+        } catch (error) {
+          Alert.alert("Lỗi", "Không thể hoàn tất đăng nhập Facebook.");
+        }
+      });
+
+      await conn.start();
+      await conn.invoke("JoinGroup", state);
+      setConnection(conn);
+
+      const result = await LoginFacebook(state);
+      if (result.statusCode === 200 && result.url) {
+        Linking.openURL(result.url);
+      } else {
+        Alert.alert("Lỗi", result.message || "Không thể tạo URL đăng nhập.");
+      }
+    } catch (error) {
+      Alert.alert("Lỗi", "Không thể khởi tạo đăng nhập Facebook.");
+    }
+  };
+
+  // Đăng nhập zalo
+  const openZaloLogin = async () => {
+    try {
+      const state = Date.now().toString();
+
+      const conn = new signalR.HubConnectionBuilder()
+        .withUrl(HUB_URL, {
+          skipNegotiation: true,
+          transport: signalR.HttpTransportType.WebSockets,
+        })
+        .withAutomaticReconnect()
+        .build();
+
+      conn.on("ReceiveZaloAuthResult", async (data: any) => {
+        try {
+          const token = data?.result?.token;
+          if (token) {
+            await saveToken(token);
+            ShowToast(200, "Đăng nhập Zalo thành công!");
+            conn.stop();
+            rootNavigation.navigate("Main");
+          } else {
+            Alert.alert("Lỗi", "Không tìm thấy token trong phản hồi!");
+          }
+        } catch (error) {
+          Alert.alert("Lỗi", "Không thể hoàn tất đăng nhập Zalo.");
+        }
+      });
+
+      await conn.start();
+      await conn.invoke("JoinGroup", state);
+      setConnection(conn);
+
+      const result = await LoginZalo(state);
+      if (result.statusCode === 200 && result.url) {
+        Linking.openURL(result.url);
+      } else {
+        Alert.alert("Lỗi", result.message || "Không thể tạo URL đăng nhập.");
+      }
+    } catch (error) {
+      Alert.alert("Lỗi", "Không thể khởi tạo đăng nhập Zalo.");
+    }
+  };
   useEffect(() => {
     return () => {
       if (connection) {
@@ -200,7 +286,7 @@ const LoginScreen: React.FC = () => {
       {/* --- Đăng nhập Facebook --- */}
       <TouchableOpacity
         style={style.socialButtonFacebook}
-        onPress={openGoogleLogin}
+        onPress={openFacebookLogin}
       >
         <FontAwesome
           name="facebook"
@@ -210,6 +296,17 @@ const LoginScreen: React.FC = () => {
         />
         <Text style={style.socialTextFacebook}>Đăng nhập với Facebook</Text>
       </TouchableOpacity>
+
+      {/* --- Đăng nhập Zalo --- */}
+       <TouchableOpacity style={style.button_zalo} onPress={openZaloLogin}>
+      <View style={style.content_zalo}>
+        <Image
+          source={require("../assets/zalo_icon.png")}
+          style={style.logo_zalo}
+        />
+        <Text style={style.text_zalo}>Đăng nhập qua ứng dụng Zalo</Text>
+      </View>
+    </TouchableOpacity>
 
       {/* Đăng ký */}
       <View style={style.footerText}>
@@ -335,4 +432,36 @@ const style = StyleSheet.create({
     marginTop: 25,
   },
   registerText: { color: "#007bff", fontWeight: "600" },
+  button_zalo: {
+    flexDirection: "row",
+    width: "100%",
+    borderWidth: 1,
+    borderColor: "#ddd",
+    marginTop: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 2,
+    elevation: 1,
+    backgroundColor: "#4DA3FF", // màu Zalo
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  content_zalo: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  logo_zalo: {
+    width: 22,
+    height: 22,
+    marginRight: 8,
+  },
+  text_zalo: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
 });
