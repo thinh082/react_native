@@ -28,6 +28,7 @@ export type ProfileStackParamList = {
   XacNhanEmail : undefined;
   DichVu: undefined;
   ThanhToan:undefined;
+  UI_Card:undefined;
 }
 export type ThongBaoStackParamList = {
   thongBao:undefined;

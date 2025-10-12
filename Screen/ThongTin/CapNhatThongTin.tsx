@@ -5,6 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   Pressable,
+  ScrollView,
 } from "react-native";
 import {
   Ionicons,
@@ -14,7 +15,8 @@ import {
 } from "@expo/vector-icons";
 import { useCallback, useState } from "react";
 import { Picker } from "@react-native-picker/picker";
-
+import GioiTinhData from "../../data/GioiTinh.json";
+import QuocTichData from "../../data/QuocTich.json";
 // import dữ liệu JSON
 import tinhData from "../../data/Tinh.json";
 import quanData from "../../data/Quan.json";
@@ -39,15 +41,14 @@ const CapNhatThongTin: React.FC = () => {
   const [quan, setQuan] = useState("");
   const [phuong, setPhuong] = useState("");
   const [loading, setLoading] = useState(true);
+  const [quocTich, setQuocTich] = useState("");
+  const [gioiTinh, setGioiTinh] = useState("");
   // Lọc danh sách quận theo tỉnh đã chọn
   const filteredQuan = quanData.filter((q) => q.idTinh === thanhpho);
   // Lọc danh sách phường theo quận đã chọn
   const filteredPhuong = phuongData.filter((p) => p.idQuan === quan);
-
-  const validEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
+  // Lọc Quốc tịch
+  const filteredQuocTich = QuocTichData.filter((p)=>p.id === quocTich)
   //..s
   useFocusEffect(
     useCallback(() => {
@@ -65,6 +66,7 @@ const CapNhatThongTin: React.FC = () => {
             setPhuong(res.data.idPhuong.toString());
             setQuan(res.data.idQuan.toString());
             setThanhPho(res.data.idTinh.toString());
+            setQuocTich(res.data.idQuocTich.toString())
           }
         } catch (error) {
           console.log(error);
@@ -90,6 +92,8 @@ const CapNhatThongTin: React.FC = () => {
       idPhuong: phuong,
       idQuan: quan,
       idTinh: thanhpho,
+      gioiTinh:gioiTinh,
+      idQuocTich: quocTich
     });
     if (res.statusCode === 200) {
       ShowToast(res.statusCode, res.message);
@@ -98,7 +102,8 @@ const CapNhatThongTin: React.FC = () => {
     }
   };
   return (
-    <View style={style.container}>
+    <ScrollView>
+      <View style={style.container}>
       <Text style={style.tittle}>Cập nhật thông tin</Text>
       {/* Tên */}
       <View style={style.inputContainer}>
@@ -166,6 +171,27 @@ const CapNhatThongTin: React.FC = () => {
           value={address}
           onChangeText={setAddress}
         />
+      </View>
+       {/* Picker Giới Tính*/}
+      <View style={style.inputContainer}>
+        <MaterialIcons
+          name="face-6"
+          size={24}
+          color={"#6c757d"}
+          style={style.icon}
+        />
+        <Picker
+          selectedValue={gioiTinh}
+          onValueChange={(value) => {
+            setGioiTinh(value)
+          }}
+          style={style.picker}
+        >
+          <Picker.Item label="--Chọn Giới tính--" value="" color="gray" />
+          {GioiTinhData.map((c) => (
+            <Picker.Item key={c.id} label={c.ten} value={c.id} />
+          ))}
+        </Picker>
       </View>
       {/* Picker Thành Phố */}
       <View style={style.inputContainer}>
@@ -235,6 +261,27 @@ const CapNhatThongTin: React.FC = () => {
           ))}
         </Picker>
       </View>
+      {/* Picker Quốc Tịch */}
+      <View style={style.inputContainer}>
+        <MaterialIcons
+          name="self-improvement"
+          size={24}
+          color={"#6c757d"}
+          style={style.icon}
+        />
+        <Picker
+          selectedValue={quocTich}
+          onValueChange={(value) => {
+            setQuocTich(value);
+          }}
+          style={style.picker}
+        >
+          <Picker.Item label="--Chọn Quốc Tịch--" value="" color="gray" />
+          {QuocTichData.map((c) => (
+            <Picker.Item key={c.id} label={c.ten} value={c.id} />
+          ))}
+        </Picker>
+      </View>
       {/* Buttons */}
       <View style={style.buttonContainer}>
         <Pressable
@@ -245,6 +292,7 @@ const CapNhatThongTin: React.FC = () => {
         </Pressable>
       </View>
     </View>
+    </ScrollView>
   );
 };
 

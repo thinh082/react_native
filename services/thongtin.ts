@@ -4,8 +4,9 @@ import api_img from "./api_img";
 export interface ThongTinRespone {
   id: number;
   tenKh: string;
-  email: string
-  hinhAnh:string
+  email: string;
+  hinhAnh:string;
+  gioiTinh:number
 }
 export interface ApiRespone {
   statusCode: number,
@@ -23,9 +24,17 @@ export type CapNhatThongTinParams = {
   email: string;
   soDienThoai: string;
   soNha: string;
+  gioiTinh : string;
   idPhuong: string;
   idQuan: string;
   idTinh: string;
+  idQuocTich : string
+};
+export type CapNhatCCCDParams = {
+  tenTrenCCCD: string;
+  soCCCD: string;
+  noiThuongTru: string;
+  queQuan: string;
 };
 export type Model = {
   tenKh: string;
@@ -35,6 +44,8 @@ export type Model = {
   idPhuong: number;
   idQuan: number;
   idTinh: number;
+  gioiTinh:number;
+  idQuocTich:number;
 };
 export type ThongTinCaNhanRespone = {
   statusCode: number;
@@ -42,6 +53,19 @@ export type ThongTinCaNhanRespone = {
   data : Model
 
 }
+export interface ThongTinCCCDModel{
+tenKh:string,
+gioiTinh:number,
+soCccd: string,
+noiThuongTru:string,
+queQuan:string,
+idQuocTich:number
+}
+export interface ThongTinCCCD {
+  statusCode:number,
+  message:string,
+  data:ThongTinCCCDModel
+};
 
 export async function ThongTinCoBanHandle(): Promise<ApiRespone> {
   const token = await getToken();
@@ -62,7 +86,18 @@ export async function ThongTinCapNhat():Promise<ThongTinCaNhanRespone> {
   }});
   return (await respone).data;
 }
-
+export async function ThongTinCapNhatCCCD():Promise<ThongTinCCCD> {
+  const token = await getToken();
+  const respone = api.post<ThongTinCCCD>("/api/KhachHang/ThongTinCCCD",null,{headers:{
+    Authorization:`Bearer ${token}`
+  }});
+  return (await respone).data;
+}
+export async function CapNhatCCCDHandle(params: CapNhatCCCDParams) : Promise<ApiRespone> {
+  const token = await getToken();
+    const respone =  api.post<ApiRespone>("/api/KhachHang/CapNhatCCCD", params,{headers:{Authorization:`Bearer ${token}`}});
+    return (await respone).data; 
+  } 
 function getMimeTypeFromUri(uri: string): string {
   if (uri.endsWith(".png")) return "image/png";
   if (uri.endsWith(".jpg") || uri.endsWith(".jpeg")) return "image/jpeg";

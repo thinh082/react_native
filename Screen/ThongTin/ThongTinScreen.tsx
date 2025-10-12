@@ -6,6 +6,7 @@ import { ProfileStackParamList } from "../../Types/NavigationTypes";
 import DichVuScreen from "./DichVuScreen";
 
 import ThongTinThanhToanScreen from "./ThongTinThanhToanScreen";
+import CCCDCard from "./UI_CCCD";
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
 const ThongTinScreen = () => {
   return (
@@ -29,6 +30,11 @@ const ThongTinScreen = () => {
         name="ThanhToan"
         component={ThongTinThanhToanScreen}
         options={{ title: "" }}
+      />
+      <Stack.Screen
+      name="UI_Card"
+      component={CCCDCard}
+      options={{title:""}}
       />
     </Stack.Navigator>
   );

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,8 @@ import {
   ActivityIndicator,
   StyleSheet,
   SafeAreaView,
+  TouchableOpacity,
+  Animated,
 } from "react-native";
 import { GetThanhToan, ThanhToanModel } from "../../services/thanhtoan";
 
@@ -13,16 +15,17 @@ const ThongTinThanhToanScreen = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ThanhToanModel[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState("Tất cả");
+
+  // 👇 Fade-in toàn bộ danh sách
+  const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const fetchData = async () => {
     try {
       setLoading(true);
       const res = await GetThanhToan();
-      if (res.statusCode === 200) {
-        setData(res.data);
-      } else {
-        setError(res.message);
-      }
+      if (res.statusCode === 200) setData(res.data);
+      else setError(res.message);
     } catch (err: any) {
       setError("Không thể tải dữ liệu thanh toán.");
     } finally {
@@ -34,8 +37,19 @@ const ThongTinThanhToanScreen = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  }, [data, filter]);
+
+  const filteredData =
+    filter === "Tất cả" ? data : data.filter((x) => x.trangThai === filter);
+
   const renderItem = ({ item }: { item: ThanhToanModel }) => (
-    <View style={styles.card}>
+    <TouchableOpacity activeOpacity={0.8} style={styles.card}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <Text style={styles.idText}>#{item.maThanhToan}</Text>
         <View
@@ -51,52 +65,88 @@ const ThongTinThanhToanScreen = () => {
         </View>
       </View>
 
-      <Text style={styles.money}>{item.soTien.toLocaleString()} VND</Text>
+      <Text style={styles.money}>
+        {item.soTien.toLocaleString("vi-VN")} VND
+      </Text>
 
       <Text style={styles.info}>
-        Ngày:{" "}
+        📅 Ngày:{" "}
         <Text style={styles.value}>
           {new Date(item.ngayThanhToan).toLocaleDateString("vi-VN")}
         </Text>
       </Text>
       <Text style={styles.info}>
-        Dịch vụ: <Text style={styles.value}>{item.loaiDichVu}</Text>
+        🏨 Dịch vụ: <Text style={styles.value}>{item.loaiDichVu}</Text>
       </Text>
       <Text style={styles.info}>
-        Phương thức:{" "}
+        {item.phuongThucThanhToan === "Chuyển Khoản" ? "💳" : "💵"} Phương thức:{" "}
         <Text style={styles.value}>{item.phuongThucThanhToan}</Text>
       </Text>
-    </View>
+      <Text style={styles.info}>
+        ⚙️ Cổng thanh toán:{" "}
+        <Text style={styles.value}>{item.phuongThucThanhToan}</Text>
+      </Text>
+    </TouchableOpacity>
   );
 
-  if (loading) {
+  if (loading)
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color="#007AFF" />
       </View>
     );
-  }
 
-  if (error) {
+  if (error)
     return (
       <View style={styles.center}>
         <Text style={{ color: "red" }}>{error}</Text>
       </View>
     );
-  }
 
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.header}>📑 Lịch sử thanh toán</Text>
-      <FlatList
-        data={data}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={renderItem}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>Không có lịch sử thanh toán</Text>
-        }
-        contentContainerStyle={data.length === 0 ? styles.center : undefined}
-      />
+
+      {/* Bộ lọc trạng thái */}
+      <View style={styles.filterRow}>
+        {["Tất cả", "Đã thanh toán", "Đang chờ thanh toán"].map((t) => (
+          <TouchableOpacity
+            key={t}
+            style={[
+              styles.filterButton,
+              {
+                backgroundColor: filter === t ? "#007AFF" : "transparent",
+                borderColor: "#007AFF",
+              },
+            ]}
+            onPress={() => setFilter(t)}
+          >
+            <Text
+              style={[
+                styles.filterText,
+                { color: filter === t ? "#fff" : "#007AFF" },
+              ]}
+            >
+              {t}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* 👇 Fade-in toàn danh sách thay vì từng thẻ */}
+      <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
+        <FlatList
+          data={filteredData}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={renderItem}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>Không có lịch sử thanh toán</Text>
+          }
+          contentContainerStyle={
+            filteredData.length === 0 ? styles.center : undefined
+          }
+        />
+      </Animated.View>
     </SafeAreaView>
   );
 };
@@ -112,7 +162,7 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 15,
+    marginBottom: 10,
     color: "#333",
   },
   card: {
@@ -164,5 +214,20 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     color: "#888",
+  },
+  filterRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginBottom: 15,
+  },
+  filterButton: {
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+  },
+  filterText: {
+    fontWeight: "600",
+    fontSize: 13,
   },
 });

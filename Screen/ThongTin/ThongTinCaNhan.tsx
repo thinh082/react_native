@@ -173,6 +173,7 @@ const ThongTinCaNhan: React.FC = () => {
           icon="id-card-outline"
           title="Thêm hồ sơ giấy tờ"
           subtitle="Thêm CCCD,Passport ,..."
+          onPress={()=>navigation.navigate("UI_Card")}
         />
         <MenuItem
           icon="bus"
