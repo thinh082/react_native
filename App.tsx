@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Image, StyleSheet, Dimensions } from "react-native";
+import { View, Text, Image, StyleSheet, Dimensions, TextInput, ScrollView } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 export default function CCCDCard() {
@@ -14,43 +14,84 @@ export default function CCCDCard() {
   const colWidth = screenWidth / 12;
 
   return (
-    <View style={styles.container}>
-      <LinearGradient
-        colors={["#66CDAA", "#89CFF0"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.card, { width: screenWidth * 0.9 }]}
-      >
-        {/* Ảnh đại diện */}
-        <Image
-          source={require("../my-app/assets/user.png")}
-          style={[styles.avatar, { width: colWidth * 2 }]}
-        />
+    <ScrollView style={{ flex: 1, backgroundColor: "#f2f2f2" }}>
+      <View style={styles.container}>
+        {/* --- Thẻ CCCD --- */}
+        <LinearGradient
+          colors={["#66CDAA", "#89CFF0"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.card, { width: screenWidth * 0.9 }]}
+        >
+          <Image
+            source={require("../react_native/assets/user.png")}
+            style={[styles.avatar, { width: colWidth * 2 }]}
+          />
 
-        {/* Thông tin công dân */}
-        <View style={[styles.info, { width: colWidth * 10 }]}>
-          <Text style={styles.title}>CĂN CƯỚC CÔNG DÂN</Text>
-          <Text style={styles.text}>
-            Số CCCD: <Text style={styles.bold}>{cccd}</Text>
-          </Text>
-          <Text style={styles.text}>
-            Họ và tên: <Text style={styles.bold}>{hoTen}</Text>
-          </Text>
-          <Text style={styles.text}>
-            Giới tính: <Text style={styles.bold}>{gioiTinh}</Text>
-          </Text>
-          <Text style={styles.text}>
-            Quốc tịch: <Text style={styles.bold}>{quocTich}</Text>
-          </Text>
-          <Text style={styles.text}>
-            Quê quán: <Text style={styles.bold}>{queQuan}</Text>
-          </Text>
-          <Text style={styles.text}>
-            Nơi thường trú: <Text style={styles.bold}>{noiThuongTru}</Text>
-          </Text>
+          <View style={[styles.info, { width: colWidth * 10 }]}>
+            <Text style={styles.title}>CĂN CƯỚC CÔNG DÂN</Text>
+            <Text style={styles.text}>
+              Số CCCD: <Text style={styles.bold}>{cccd}</Text>
+            </Text>
+            <Text style={styles.text}>
+              Họ và tên: <Text style={styles.bold}>{hoTen}</Text>
+            </Text>
+            <Text style={styles.text}>
+              Giới tính: <Text style={styles.bold}>{gioiTinh}</Text>
+            </Text>
+            <Text style={styles.text}>
+              Quốc tịch: <Text style={styles.bold}>{quocTich}</Text>
+            </Text>
+            <Text style={styles.text}>
+              Quê quán: <Text style={styles.bold}>{queQuan}</Text>
+            </Text>
+            <Text style={styles.text}>
+              Nơi thường trú: <Text style={styles.bold}>{noiThuongTru}</Text>
+            </Text>
+          </View>
+        </LinearGradient>
+
+        {/* --- Ô nhập liệu --- */}
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            placeholder="Số CCCD"
+            value={cccd}
+            onChangeText={setCccd}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Họ và tên"
+            value={hoTen}
+            onChangeText={setHoTen}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Giới tính"
+            value={gioiTinh}
+            onChangeText={setGioiTinh}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Quốc tịch"
+            value={quocTich}
+            onChangeText={setQuocTich}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Quê quán"
+            value={queQuan}
+            onChangeText={setQueQuan}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Nơi thường trú"
+            value={noiThuongTru}
+            onChangeText={setNoiThuongTru}
+          />
         </View>
-      </LinearGradient>
-    </View>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -59,6 +100,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     flex: 1,
+    paddingVertical: 20,
     backgroundColor: "#f2f2f2",
   },
   card: {
@@ -70,6 +112,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowOffset: { width: 0, height: 3 },
     shadowRadius: 5,
+    marginBottom: 20,
   },
   avatar: {
     aspectRatio: 3 / 4,
@@ -95,5 +138,17 @@ const styles = StyleSheet.create({
   bold: {
     fontWeight: "bold",
     color: "#002F2F",
+  },
+  form: {
+    width: "90%",
+  },
+  input: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 10,
+    fontSize: 14,
   },
 });
