@@ -15,7 +15,10 @@ import { Picker } from "@react-native-picker/picker";
 import GioiTinhData from "../../data/GioiTinh.json";
 import QuocTichData from "../../data/QuocTich.json";
 import { useFocusEffect } from "@react-navigation/native";
-import { CapNhatCCCDHandle, ThongTinCapNhatCCCD } from "../../services/thongtin";
+import {
+  CapNhatCCCDHandle,
+  ThongTinCapNhatCCCD,
+} from "../../services/thongtin";
 import { ShowToast } from "../../utils/ToastMessage";
 
 export default function CCCDCard() {
@@ -62,15 +65,15 @@ export default function CCCDCard() {
   // 🟢 Hàm xử lý khi bấm cập nhật
   const handleCapNhat = async () => {
     const res = await CapNhatCCCDHandle({
-      soCCCD : cccd,
-      tenTrenCCCD:hoTen,
-      noiThuongTru:noiThuongTru,
-      queQuan:queQuan
+      soCCCD: cccd,
+      tenTrenCCCD: hoTen,
+      noiThuongTru: noiThuongTru,
+      queQuan: queQuan,
     });
-    if(res.statusCode === 200){
-      ShowToast(res.statusCode,res.message);
-    }else{
-      ShowToast(res.statusCode,res.message);
+    if (res.statusCode === 200) {
+      ShowToast(res.statusCode, res.message);
+    } else {
+      ShowToast(res.statusCode, res.message);
     }
   };
 
@@ -130,7 +133,7 @@ export default function CCCDCard() {
             placeholder="Họ và tên"
             value={hoTen}
             onChangeText={setHoTen}
-          />     
+          />
 
           <TextInput
             style={styles.input}
