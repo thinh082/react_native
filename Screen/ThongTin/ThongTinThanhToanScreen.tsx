@@ -84,8 +84,9 @@ const ThongTinThanhToanScreen = () => {
       </Text>
       <Text style={styles.info}>
         ⚙️ Cổng thanh toán:{" "}
-        <Text style={styles.value}>{item.phuongThucThanhToan}</Text>
+        <Text style={styles.value}>{item.congThanhToan}</Text>
       </Text>
+      
     </TouchableOpacity>
   );
 

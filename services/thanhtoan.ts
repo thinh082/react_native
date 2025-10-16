@@ -13,7 +13,8 @@ export interface ThanhToanModel{
     ngayThanhToan:string,
     loaiDichVu:string,
     phuongThucThanhToan:string,
-    trangThai:string
+    trangThai:string,
+    congThanhToan:string
 }
 
 export async function GetThanhToan() : Promise<ApiRespone>{

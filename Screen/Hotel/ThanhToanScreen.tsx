@@ -161,7 +161,48 @@ export default function ThanhToanScreen() {
             Linking.openURL(res.url); // mở link thanh toán
           })
           .catch((err) => console.error("SignalR connect error:", err));
-      } else {
+      } else if(res.statusCode === 202){
+        const conn = new signalR.HubConnectionBuilder()
+          .withUrl(HUB_URL, {
+            skipNegotiation: true,
+            transport: signalR.HttpTransportType.WebSockets,
+          })
+          .withAutomaticReconnect()
+          .build();
+
+        conn.on("ReceivePaymentResult_PayPal", (data: any) => {
+          console.log("📩 Received from SignalR:", data);
+          conn.stop();
+          if (data.statusCode === 200) {
+            setmodalThanhToan(true);
+            // navigation.getParent()?.dispatch(
+            //   CommonActions.reset({
+            //     index: 0,
+            //     routes: [
+            //       {
+            //         name: "Main",
+            //         state: { index: 0, routes: [{ name: "Home" }] },
+            //       },
+            //     ],
+            //   })
+            // );
+          } else {
+            console.warn("⚠️ Payment failed:", data);
+          }
+        });
+
+        conn
+          .start()
+          .then(async () => {
+            console.log("SignalR connected");
+            await conn.invoke("JoinGroup", res.state); // join đúng group
+            console.log("Joined group", res.state);
+
+            Linking.openURL(res.url); // mở link thanh toán
+          })
+          .catch((err) => console.error("SignalR connect error:", err));
+      }
+      else {
         ShowToast(500, res.message || "Đặt phòng thất bại!");
       }
     } catch {
