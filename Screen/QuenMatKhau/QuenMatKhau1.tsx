@@ -30,19 +30,18 @@ const QuenMatKhau1: React.FC = () => {
 
   const handleSubmit = () => {
     let valid = true;
-    if (socccd.trim() === "" && email.trim() === "") {
-      setErrorSoCCCD("Số CCCD không được rỗng!");
+    if (email.trim() === "") {
       setErrorEmail("Email không được rỗng!");
       valid = false;
     }
     if (valid) {
-      ForgotPasswordHandle(email, socccd)
+      ForgotPasswordHandle(email)
         .then((result) => {
           ShowToast(result.statusCode, result.message);
           if (result.statusCode === 200) {
             setTimeout(() => {
-              navigation.navigate("QuenMatKhau2", { email, socccd });
-            }, 4000);
+              navigation.navigate("QuenMatKhau2", { email });
+            }, 1000);
           }
         })
         .catch((error) => {
@@ -88,7 +87,7 @@ const QuenMatKhau1: React.FC = () => {
       </View>
       {erroremail ? <Text style={style.errortext}>{erroremail}</Text> : null}
 
-      {/* CCCD */}
+      {/* CCCD
       <View
         style={[
           style.inputContainer,
@@ -112,7 +111,7 @@ const QuenMatKhau1: React.FC = () => {
           onBlur={() => setFocusField(null)}
         />
       </View>
-      {errorsocccd ? <Text style={style.errortext}>{errorsocccd}</Text> : null}
+      {errorsocccd ? <Text style={style.errortext}>{errorsocccd}</Text> : null} */}
 
       {/* Button */}
       <TouchableOpacity

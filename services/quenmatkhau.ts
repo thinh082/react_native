@@ -5,9 +5,9 @@ export interface ForgotRespone{
     statusCode :number,
     message:string
 }
-export async function ForgotPasswordHandle(Email:string,soCCCD:string) : Promise<ForgotRespone>{
+export async function ForgotPasswordHandle(Email:string) : Promise<ForgotRespone>{
     const respone = api.post<ForgotRespone>("/api/XacThucTaiKhoan/QuenMatKhau", null, {
-  params: { Email, soCCCD },
+  params: { Email },
 });
     return (await respone).data;
 }

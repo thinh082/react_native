@@ -19,7 +19,7 @@ export type MainTabParamList = {
 };
 export type QuenMatKhauStackParamList = {
   QuenMatKhau1: undefined;
-  QuenMatKhau2: { email: string; socccd: string };
+  QuenMatKhau2: { email: string; };
   QuenMatKhau3: { email: string };
 };
 export type ProfileStackParamList = {

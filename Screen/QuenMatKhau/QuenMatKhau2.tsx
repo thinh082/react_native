@@ -25,7 +25,7 @@ const QuenMatKhau2: React.FC = () => {
   const [countdown, setCountDown] = useState(0);
   const navigation = useNavigation<QuenMatKhau2NavProp>();
   const route = useRoute<QuenMatKhau2RouteProp>();
-  const { email, socccd } = route.params;
+  const { email } = route.params;
 
   const handleSubmit = () => {
     let valid = true;
@@ -48,7 +48,7 @@ const QuenMatKhau2: React.FC = () => {
   };
 
   const handleResend = () => {
-    ForgotPasswordHandle(email, socccd)
+    ForgotPasswordHandle(email)
       .then((result) => {
         ShowToast(result.statusCode, result.message);
         setCountDown(60);
