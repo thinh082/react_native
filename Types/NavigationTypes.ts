@@ -11,7 +11,7 @@ export type MainStackParamList = {
   MainTab: undefined;
 };
 export type MainTabParamList = {
-  Detail_Hotel:undefined;
+  flight:undefined;
   Home: undefined;
   ThongBao: undefined;
   PhieuGiamGia: undefined;
@@ -38,4 +38,9 @@ export type HotelStackParamList ={
   hotel:undefined;
   detail_hotel:{id:number};
   thanhToan: {id:number}
+}
+export type FlightStackParamList = {
+  Test: undefined;
+  Test2: undefined;
+  Test3: undefined;
 }

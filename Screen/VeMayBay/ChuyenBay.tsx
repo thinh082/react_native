@@ -1,0 +1,33 @@
+import React from "react";
+import ChuyenBayScreen from "./ChuyenBayScreen";
+import TicketFlightScreen from "./DanhSachChuyenBay";
+import SeatSelectionScreen from "./GheNgoi";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import {
+  FlightStackParamList,
+  HotelStackParamList,
+} from "../../Types/NavigationTypes";
+
+const Stack = createNativeStackNavigator<FlightStackParamList>();
+const ChuyenBayStack = () => {
+  return (
+    <Stack.Navigator initialRouteName="Test">
+      <Stack.Screen
+        name="Test"
+        component={ChuyenBayScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Test2"
+        component={TicketFlightScreen}
+        options={{ title: "" }}
+      />
+      <Stack.Screen
+        name="Test3"
+        options={{ title: "" }}
+        component={SeatSelectionScreen}
+      />
+    </Stack.Navigator>
+  );
+};
+export default ChuyenBayStack;

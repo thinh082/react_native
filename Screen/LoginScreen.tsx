@@ -11,7 +11,12 @@ import {
 } from "react-native";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { LoginFacebook, LoginGoole, LoginHandle, LoginZalo } from "../services/login";
+import {
+  LoginFacebook,
+  LoginGoole,
+  LoginHandle,
+  LoginZalo,
+} from "../services/login";
 import { ShowToast } from "../utils/ToastMessage";
 import { saveToken } from "../utils/secureStorage";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -298,15 +303,15 @@ const LoginScreen: React.FC = () => {
       </TouchableOpacity>
 
       {/* --- Đăng nhập Zalo --- */}
-       <TouchableOpacity style={style.button_zalo} onPress={openZaloLogin}>
-      <View style={style.content_zalo}>
-        <Image
-          source={require("../assets/zalo_icon.png")}
-          style={style.logo_zalo}
-        />
-        <Text style={style.text_zalo}>Đăng nhập qua ứng dụng Zalo</Text>
-      </View>
-    </TouchableOpacity>
+      <TouchableOpacity style={style.button_zalo} onPress={openZaloLogin}>
+        <View style={style.content_zalo}>
+          <Image
+            source={require("../assets/zalo_icon.png")}
+            style={style.logo_zalo}
+          />
+          <Text style={style.text_zalo}>Đăng nhập qua ứng dụng Zalo</Text>
+        </View>
+      </TouchableOpacity>
 
       {/* Đăng ký */}
       <View style={style.footerText}>

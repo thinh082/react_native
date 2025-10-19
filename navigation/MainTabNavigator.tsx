@@ -9,6 +9,8 @@ import PhieuGiamGiaScreen from "../Screen/PhieuGiamGiaScreen";
 import { MainTabParamList } from "../Types/NavigationTypes";
 import DetailHotelScreen from "../Screen/Hotel/DetailHotelScreen";
 import HotelScreen from "../Screen/Hotel/HotelScreen";
+import ChuyenBayScreen from "../Screen/VeMayBay/ChuyenBayScreen";
+import ChuyenBayStack from "../Screen/VeMayBay/ChuyenBay";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 export function MainTabNavigator() {
@@ -27,8 +29,8 @@ export function MainTabNavigator() {
             iconName = focused ? "ticket" : "ticket-outline";
           } else if (route.name === "Profile") {
             iconName = focused ? "person" : "person-outline";
-          } else if (route.name === "Detail_Hotel") {
-            return <FontAwesome5 name="hotel" size={size} color={color} />;
+          } else if (route.name === "flight") {
+            return <FontAwesome5 name="plane" size={size} color={color} />;
           }
 
           return <Ionicons name={iconName} size={size} color={color} />;
@@ -41,7 +43,7 @@ export function MainTabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="ThongBao" component={ThongBaoScreen} />
       <Tab.Screen name="PhieuGiamGia" component={PhieuGiamGiaScreen} />
-      <Tab.Screen name="Detail_Hotel" component={HotelScreen} />
+      <Tab.Screen name="flight" component={ChuyenBayStack} />
       <Tab.Screen name="Profile" component={ThongTinScreen} />
     </Tab.Navigator>
   );

@@ -10,8 +10,12 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
-
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { FlightStackParamList } from "../../Types/NavigationTypes";
+import { useNavigation } from "@react-navigation/native";
+type LoginNavprop = NativeStackNavigationProp<FlightStackParamList, "Test">;
 export default function ChuyenBayScreen() {
+  const navigation = useNavigation<LoginNavprop>();
   const [hangVe, setHangVe] = useState("Phổ thông");
   const [diemDi, setDiemDi] = useState("Sân bay Islamabad");
   const [diemDen, setDiemDen] = useState("Sân bay Lahore");
@@ -143,7 +147,10 @@ export default function ChuyenBayScreen() {
       </View>
 
       {/* Nút tìm kiếm */}
-      <TouchableOpacity style={styles.searchButton}>
+      <TouchableOpacity
+        style={styles.searchButton}
+        onPress={() => navigation.navigate("Test2")}
+      >
         <Text style={styles.searchText}>Tìm chuyến bay</Text>
       </TouchableOpacity>
     </ScrollView>
