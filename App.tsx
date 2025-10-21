@@ -10,10 +10,10 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
-        {/* <StatusBar barStyle="dark-content" backgroundColor="#FDFDFD" />
+        <StatusBar barStyle="dark-content" backgroundColor="#FDFDFD" />
         <RootNavigator />
-        <Toast config={toastConfig} /> */}
-        <PassportCard></PassportCard>
+        <Toast config={toastConfig} />
+        {/* <PassportCard></PassportCard> */}
       </SafeAreaView>
     </SafeAreaProvider>
   );

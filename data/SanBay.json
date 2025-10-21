@@ -1,0 +1,15 @@
+[
+  {"Ma": "BKK", "Ten": "Sân bay Suvarnabhumi (Bangkok)"},
+  {"Ma": "CXR", "Ten": "Sân bay Cam Ranh (Nha Trang)"},
+  {"Ma": "DAD", "Ten": "Sân bay Đà Nẵng"},
+  {"Ma": "HAN", "Ten": "Sân bay Nội Bài (Hà Nội)"},
+  {"Ma": "HKG", "Ten": "Sân bay Hong Kong"},
+  {"Ma": "HND", "Ten": "Sân bay Haneda (Tokyo)"},
+  {"Ma": "ICN", "Ten": "Sân bay Incheon (Seoul)"},
+  {"Ma": "KUL", "Ten": "Sân bay Kuala Lumpur"},
+  {"Ma": "NRT", "Ten": "Sân bay Narita (Tokyo)"},
+  {"Ma": "PQC", "Ten": "Sân bay Phú Quốc"},
+  {"Ma": "SGN", "Ten": "Sân bay Tân Sơn Nhất (TP.HCM)"},
+  {"Ma": "SIN", "Ten": "Sân bay Changi (Singapore)"},
+  {"Ma": "TPE", "Ten": "Sân bay Đài Bắc"}
+]

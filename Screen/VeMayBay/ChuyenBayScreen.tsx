@@ -13,17 +13,41 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
 import { useNavigation } from "@react-navigation/native";
+import SanBayData from "../../data/SanBay.json";
+import HangBayData from "../../data/HangBay.json";
 type LoginNavprop = NativeStackNavigationProp<FlightStackParamList, "Test">;
 export default function ChuyenBayScreen() {
   const navigation = useNavigation<LoginNavprop>();
   const [hangVe, setHangVe] = useState("Phổ thông");
-  const [diemDi, setDiemDi] = useState("Sân bay Islamabad");
-  const [diemDen, setDiemDen] = useState("Sân bay Lahore");
-  const [ngayDi, setNgayDi] = useState(new Date(2025, 2, 10));
-  const [ngayDen, setNgayDen] = useState(new Date(2025, 2, 11));
+  const [diemDi, setDiemDi] = useState("SGN");
+  const [diemDen, setDiemDen] = useState("HAN");
+  const [ngayDi, setNgayDi] = useState(new Date());
+  const [ngayDen, setNgayDen] = useState(new Date());
   const [showPickerDi, setShowPickerDi] = useState(false);
   const [showPickerDen, setShowPickerDen] = useState(false);
   const [hanhKhach, setHanhKhach] = useState("1 hành khách");
+  const [hangBay, setHangBay] = useState("1"); // Mặc định chọn Vietnam Airlines
+
+  // Hàm đổi chỗ điểm đi và điểm đến
+  const swapAirports = () => {
+    const temp = diemDi;
+    setDiemDi(diemDen);
+    setDiemDen(temp);
+  };
+
+  // Hàm lấy tên sân bay từ mã
+  const getAirportName = (code: string) => {
+    const airport = SanBayData.find(item => item.Ma === code);
+    return airport ? airport.Ten : code;
+  };
+
+  // Hàm format ngày theo định dạng dd-MM-yyyy
+  const formatDate = (date: Date) => {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -56,30 +80,69 @@ export default function ChuyenBayScreen() {
         </Picker>
       </View>
 
+      {/* Hãng bay */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Ionicons name="airplane-outline" size={20} color="#f97316" />
+          <Text style={styles.cardLabel}>Hãng bay</Text>
+        </View>
+        <Picker
+          selectedValue={hangBay}
+          onValueChange={(val) => setHangBay(val)}
+          style={styles.picker}
+        >
+          {HangBayData.map((airline) => (
+            <Picker.Item 
+              key={airline.id} 
+              label={airline.ten} 
+              value={airline.id} 
+            />
+          ))}
+        </Picker>
+      </View>
+
       {/* Nơi đi - nơi đến */}
       <View style={styles.card}>
         <View style={styles.row}>
           <Ionicons name="airplane-outline" size={20} color="#f97316" />
-          <TextInput
-            style={styles.input}
-            value={diemDi}
-            onChangeText={setDiemDi}
-            placeholder="Nơi khởi hành"
-          />
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={diemDi}
+              onValueChange={(val) => setDiemDi(val)}
+              style={styles.airportPicker}
+            >
+              {SanBayData.map((airport) => (
+                <Picker.Item 
+                  key={airport.Ma} 
+                  label={airport.Ten} 
+                  value={airport.Ma} 
+                />
+              ))}
+            </Picker>
+          </View>
         </View>
 
-        <View style={styles.swapContainer}>
-          <Ionicons name="swap-vertical" size={22} color="#aaa" />
-        </View>
+        <TouchableOpacity style={styles.swapContainer} onPress={swapAirports}>
+          <Ionicons name="swap-vertical" size={22} color="#3b82f6" />
+        </TouchableOpacity>
 
         <View style={styles.row}>
           <Ionicons name="airplane-sharp" size={20} color="#3b82f6" />
-          <TextInput
-            style={styles.input}
-            value={diemDen}
-            onChangeText={setDiemDen}
-            placeholder="Điểm đến"
-          />
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={diemDen}
+              onValueChange={(val) => setDiemDen(val)}
+              style={styles.airportPicker}
+            >
+              {SanBayData.map((airport) => (
+                <Picker.Item 
+                  key={airport.Ma} 
+                  label={airport.Ten} 
+                  value={airport.Ma} 
+                />
+              ))}
+            </Picker>
+          </View>
         </View>
       </View>
 
@@ -91,7 +154,7 @@ export default function ChuyenBayScreen() {
         >
           <Ionicons name="calendar-outline" size={20} color="#3b82f6" />
           <Text style={styles.dateText}>
-            {ngayDi.toDateString().toUpperCase()}
+            {formatDate(ngayDi)}
           </Text>
         </TouchableOpacity>
 
@@ -101,7 +164,7 @@ export default function ChuyenBayScreen() {
         >
           <Ionicons name="calendar-outline" size={20} color="#f97316" />
           <Text style={styles.dateText}>
-            {ngayDen.toDateString().toUpperCase()}
+            {formatDate(ngayDen)}
           </Text>
         </TouchableOpacity>
       </View>
@@ -129,7 +192,7 @@ export default function ChuyenBayScreen() {
         />
       )}
 
-      {/* Hành khách */}
+      {/* Hành khách
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Ionicons name="person-outline" size={20} color="#f97316" />
@@ -144,12 +207,23 @@ export default function ChuyenBayScreen() {
           <Picker.Item label="2 hành khách" value="2 hành khách" />
           <Picker.Item label="3 hành khách" value="3 hành khách" />
         </Picker>
-      </View>
+      </View> */}
 
       {/* Nút tìm kiếm */}
       <TouchableOpacity
         style={styles.searchButton}
-        onPress={() => navigation.navigate("Test2")}
+        onPress={() => {
+          // Chuyển đổi hạng vé thành IdLoaiVe
+          const idLoaiVe = hangVe === "Phổ thông" ? 1 : hangVe === "Thương gia" ? 3 : 4;
+          
+          navigation.navigate("Test2", {
+            IdLoaiVe: idLoaiVe,
+            IdHangBay: parseInt(hangBay),
+            MaSanBayDi: diemDi,
+            MaSanBayDen: diemDen,
+            NgayDi: formatDate(ngayDi)
+          });
+        }}
       >
         <Text style={styles.searchText}>Tìm chuyến bay</Text>
       </TouchableOpacity>
@@ -212,6 +286,14 @@ const styles = StyleSheet.create({
   swapContainer: {
     alignItems: "center",
     paddingVertical: 5,
+  },
+  pickerContainer: {
+    flex: 1,
+    marginLeft: 10,
+  },
+  airportPicker: {
+    marginTop: -10,
+    marginBottom: -10,
   },
   input: {
     marginLeft: 10,

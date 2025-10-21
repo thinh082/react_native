@@ -7,6 +7,7 @@ import {
   FlightStackParamList,
   HotelStackParamList,
 } from "../../Types/NavigationTypes";
+import DanhSachChuyenBayScreen from "./DanhSachChuyenBayScreen";
 
 const Stack = createNativeStackNavigator<FlightStackParamList>();
 const ChuyenBayStack = () => {
@@ -19,7 +20,7 @@ const ChuyenBayStack = () => {
       />
       <Stack.Screen
         name="Test2"
-        component={TicketFlightScreen}
+        component={DanhSachChuyenBayScreen}
         options={{ title: "" }}
       />
       <Stack.Screen

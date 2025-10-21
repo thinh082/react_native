@@ -41,6 +41,12 @@ export type HotelStackParamList ={
 }
 export type FlightStackParamList = {
   Test: undefined;
-  Test2: undefined;
+  Test2: {
+    IdLoaiVe: number;
+    IdHangBay: number;
+    MaSanBayDi: string;
+    MaSanBayDen: string;
+    NgayDi: string;
+  };
   Test3: undefined;
 }
