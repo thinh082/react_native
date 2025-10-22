@@ -132,7 +132,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
   };
 
   const renderChuyenBayItem = (chuyenBay: ChuyenBayModel) => (
-    <View key={chuyenBay.id} style={styles.flightCard}>
+    <View style={styles.flightCard}>
       {/* Lịch bay */}
       {chuyenBay.lichBay.map((lich, index) => (
         <TouchableOpacity 
@@ -292,7 +292,11 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
             </Text>
           </View>
         ) : (
-          chuyenBayList.map(renderChuyenBayItem)
+          chuyenBayList.map((chuyenBay) => (
+            <View key={chuyenBay.id}>
+              {renderChuyenBayItem(chuyenBay)}
+            </View>
+          ))
         )}
       </ScrollView>
     </View>

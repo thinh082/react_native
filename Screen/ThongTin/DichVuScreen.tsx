@@ -19,8 +19,7 @@ import {
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = Math.round(width * 0.72);
 const HOTEL_PLACEHOLDER = "https://via.placeholder.com/600x360?text=No+Image";
-const PLANE_PLACEHOLDER =
-  "https://via.placeholder.com/600x360?text=Plane+Ticket";
+const PLANE_PLACEHOLDER = "https://hoanghamobile.com/tin-tuc/wp-content/uploads/2024/06/hinh-anh-may-bay-13.jpg";
 
 export default function DichVuScreen() {
   const [loading, setLoading] = useState(true);
@@ -31,10 +30,13 @@ export default function DichVuScreen() {
     const fetchData = async () => {
       try {
         const resp = await LayDanhSachDichVuHandle();
-        // Nếu API trả tên trường khác (Id / id, ngayDat string/number) -> map ở đây
+        console.log("API Response:", JSON.stringify(resp, null, 2));
+        console.log("Data:", resp.data);
+        console.log("VeMayBay:", resp.data?.veMayBay);
+        console.log("Hotel:", resp.data?.hotel);
         setData(resp.data);
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching data:", err);
       } finally {
         setLoading(false);
       }
@@ -49,9 +51,7 @@ export default function DichVuScreen() {
     const dd = String(d.getDate()).padStart(2, "0");
     const mm = String(d.getMonth() + 1).padStart(2, "0");
     const yyyy = d.getFullYear();
-    const hh = String(d.getHours()).padStart(2, "0");
-    const min = String(d.getMinutes()).padStart(2, "0");
-    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    return `${dd}/${mm}/${yyyy}`;
   };
 
   if (loading) {
@@ -77,13 +77,13 @@ export default function DichVuScreen() {
     <TouchableOpacity style={styles.card} activeOpacity={0.8}>
       <View style={styles.imageWrap}>
         <Image
-          source={{ uri: (item as any).hinh || PLANE_PLACEHOLDER }}
+          source={{ uri: PLANE_PLACEHOLDER }}
           style={styles.image}
           resizeMode="cover"
         />
-        <View style={styles.priceBadge}>
-          <Text style={styles.priceText}>
-            {Number(item.gia).toLocaleString()} ₫
+        <View style={styles.typeBadge}>
+          <Text style={styles.typeText}>
+            {item.loaiDichVu}
           </Text>
         </View>
       </View>
@@ -91,9 +91,16 @@ export default function DichVuScreen() {
       <View style={styles.cardBody}>
         <Text style={styles.cardTitle}>Mã vé: {item.id}</Text>
         <Text style={styles.muted}>Ngày đặt: {formatDate(item.ngayDat)}</Text>
-        {item.thoiGianOsanBayDiUtc ? (
+        {item.diemDi && item.diemDen ? (
           <Text style={styles.muted}>
-            Đi: {formatDate(item.thoiGianOsanBayDiUtc)}
+            {item.diemDi} → {item.diemDen}
+          </Text>
+        ) : (
+          <Text style={styles.muted}>Thông tin chuyến bay chưa cập nhật</Text>
+        )}
+        {item.thoiGianBatDau && item.thoiGianKetThuc ? (
+          <Text style={styles.muted}>
+            {formatDate(item.thoiGianBatDau)} - {formatDate(item.thoiGianKetThuc)}
           </Text>
         ) : null}
       </View>
@@ -238,6 +245,17 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   priceText: { color: "#fff", fontWeight: "700", fontSize: 12 },
+  typeBadge: {
+    position: "absolute",
+    left: 8,
+    top: 8,
+    backgroundColor: "#4CAF50",
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    elevation: 2,
+  },
+  typeText: { color: "#fff", fontWeight: "700", fontSize: 12 },
   cardBody: { padding: 12 },
   cardTitle: { fontSize: 15, fontWeight: "700", marginBottom: 6 },
   muted: { color: "#666", fontSize: 13, marginBottom: 4 },

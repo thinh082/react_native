@@ -2,16 +2,18 @@ import { getToken } from "../utils/secureStorage";
 import api from "./api"
 
 export interface VeMayBay {
+  loaiDichVu: string;
   id: number;
   ngayDat: string;
-  gia: number;
-  thoiGianOsanBayDenUtc: string;
-  thoiGianOsanBayDiUtc: string;
+  diemDi: string;
+  diemDen: string;
+  thoiGianBatDau: string | null;
+  thoiGianKetThuc: string | null;
 }
 
 export interface Hotel {
   id: number;
-  ngayDat: string; // để string, không phải number
+  ngayDat: string;
   gia: number;
   hinh: string;
   tenPhong: string;

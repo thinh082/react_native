@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   SafeAreaView,
   View,
@@ -17,6 +17,7 @@ import {
   FontAwesome5,
   MaterialIcons,
 } from "@expo/vector-icons";
+import { ThongTinCoBanHandle } from "../services/thongtin";
 const hotels = [
   {
     id: "1",
@@ -128,6 +129,24 @@ const FligthCard: React.FC<FlightCardProps> = ({
   );
 };
 const HomeScreen: React.FC = () => {
+  const [tenKh, setTenKh] = useState("user123"); // Default fallback
+
+  useEffect(() => {
+    const fetchUserInfo = async () => {
+      try {
+        const userInfo = await ThongTinCoBanHandle();
+        if (userInfo?.statusCode === 200 && userInfo.data.tenKh) {
+          setTenKh(userInfo.data.tenKh);
+        }
+      } catch (error) {
+        console.log("Lỗi khi load thông tin người dùng:", error);
+        // Giữ giá trị mặc định "user123"
+      }
+    };
+    
+    fetchUserInfo();
+  }, []);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
@@ -137,7 +156,7 @@ const HomeScreen: React.FC = () => {
         {/* Header */}
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.greeting}>Hi, Hữu</Text>
+            <Text style={styles.greeting}>Hi, {tenKh}</Text>
             <Text style={styles.title}>Dự định hôm nay của bạn là gì?</Text>
           </View>
           <TouchableOpacity style={styles.bellButton} activeOpacity={0.8}>
