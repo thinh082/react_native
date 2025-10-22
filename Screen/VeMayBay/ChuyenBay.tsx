@@ -2,6 +2,7 @@ import React from "react";
 import ChuyenBayScreen from "./ChuyenBayScreen";
 import TicketFlightScreen from "./DanhSachChuyenBay";
 import SeatSelectionScreen from "./GheNgoi";
+import ThanhToanScreen from "./ThanhToanScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
   FlightStackParamList,
@@ -24,9 +25,14 @@ const ChuyenBayStack = () => {
         options={{ title: "" }}
       />
       <Stack.Screen
-        name="Test3"
+        name="GheNgoi"
         options={{ title: "" }}
         component={SeatSelectionScreen}
+      />
+      <Stack.Screen
+        name="ThanhToanFlight"
+        options={{ title: "Thanh toán" }}
+        component={ThanhToanScreen}
       />
     </Stack.Navigator>
   );

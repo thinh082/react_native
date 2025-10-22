@@ -18,39 +18,94 @@ type Props = NativeStackScreenProps<FlightStackParamList, "Test2">;
 export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
   const { IdLoaiVe, IdHangBay, MaSanBayDi, MaSanBayDen, NgayDi } = route.params;
   
+  // Debug params
+  console.log("📋 Route params:", route.params);
+  
   const [chuyenBayList, setChuyenBayList] = useState<ChuyenBayModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Helper functions - phải định nghĩa trước khi sử dụng
+  const formatDateToDDMMYYYY = (date: Date) => {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
+
+  const getDayName = (date: Date) => {
+    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    return days[date.getDay()];
+  };
+
+  // Lấy ngày hôm nay làm mặc định
+  const getTodayString = () => {
+    const today = new Date();
+    return formatDateToDDMMYYYY(today);
+  };
+
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayString());
+
+  // Tạo danh sách 7 ngày (hôm nay + 6 ngày tiếp theo)
+  const generateDateOptions = () => {
+    const dates = [];
+    const today = new Date();
+    
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      dates.push({
+        date: date,
+        dateString: formatDateToDDMMYYYY(date),
+        dayName: getDayName(date),
+        dayNumber: date.getDate().toString().padStart(2, '0')
+      });
+    }
+    return dates;
+  };
+
+  const dateOptions = generateDateOptions();
+
   useEffect(() => {
     fetchChuyenBay();
-  }, []);
+  }, [selectedDate]);
 
   const fetchChuyenBay = async () => {
     try {
       setLoading(true);
+      setError(null);
+      
       const searchParams: TimChuyenBayRequest = {
         IdLoaiVe,
         IdHangBay,
         MaSanBayDi,
         MaSanBayDen,
-        NgayDi,
+        NgayDi: selectedDate, // Sử dụng selectedDate thay vì NgayDi từ params
       };
 
+      console.log("🔍 Fetching flights with params:", searchParams);
       const response = await LayDanhSachChuyenBay(searchParams);
+      console.log("✅ Flights API Response:", response);
       
       if (response.statusCode === 200) {
         setChuyenBayList(response.data);
+        console.log("📊 Flights data:", response.data);
       } else {
-        setError(response.message);
+        setError(response.message || "Có lỗi xảy ra khi tải danh sách chuyến bay");
       }
-    } catch (err) {
+    } catch (err: any) {
+      console.error("❌ Error fetching flights:", err);
+      console.error("❌ Error details:", {
+        message: err?.message,
+        status: err?.response?.status,
+        data: err?.response?.data
+      });
       setError("Có lỗi xảy ra khi tải danh sách chuyến bay");
-      console.error("Error fetching flights:", err);
     } finally {
       setLoading(false);
     }
   };
+
 
   const formatTime = (dateTimeString: string) => {
     const date = new Date(dateTimeString);
@@ -78,70 +133,76 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
 
   const renderChuyenBayItem = (chuyenBay: ChuyenBayModel) => (
     <View key={chuyenBay.id} style={styles.flightCard}>
-      {/* Header chuyến bay */}
-      <View style={styles.flightHeader}>
-        <View style={styles.airlineInfo}>
-          <Ionicons name="airplane" size={20} color="#3b82f6" />
-          <Text style={styles.airlineName}>{chuyenBay.hangBay.tenHang}</Text>
-        </View>
-        <View style={styles.routeInfo}>
-          <Text style={styles.airportCode}>{chuyenBay.sanBayDi.maSanBayDi.trim()}</Text>
-          <Ionicons name="arrow-forward" size={16} color="#6b7280" />
-          <Text style={styles.airportCode}>{chuyenBay.sanBayDen.maSanBayDen.trim()}</Text>
-        </View>
-      </View>
-
-      {/* Thông tin sân bay */}
-      <View style={styles.airportInfo}>
-        <View style={styles.airportItem}>
-          <Text style={styles.airportName}>{chuyenBay.sanBayDi.ten}</Text>
-          <Text style={styles.airportCode}>{chuyenBay.sanBayDi.maSanBayDi.trim()}</Text>
-        </View>
-        <View style={styles.airportItem}>
-          <Text style={styles.airportName}>{chuyenBay.sanBayDen.ten}</Text>
-          <Text style={styles.airportCode}>{chuyenBay.sanBayDen.maSanBayDen.trim()}</Text>
-        </View>
-      </View>
-
       {/* Lịch bay */}
       {chuyenBay.lichBay.map((lich, index) => (
-        <View key={lich.id} style={styles.scheduleItem}>
-          <View style={styles.timeInfo}>
-            <Text style={styles.timeText}>
-              {formatTime(lich.thoiGianOsanBayDiUtc)}
-            </Text>
-            <Text style={styles.dateText}>
-              {formatDate(lich.thoiGianOsanBayDiUtc)}
-            </Text>
+        <TouchableOpacity 
+          key={`${chuyenBay.id}-${lich.id}-${index}`} 
+          style={styles.lichBayItem}
+          activeOpacity={0.7}
+          onPress={() => {
+            Alert.alert(
+              "Chọn chuyến bay", 
+              `Bạn đã chọn chuyến bay ${chuyenBay.hangBay.tenHang} lúc ${formatTime(lich.thoiGianOsanBayDiUtc)}`,
+              [
+                { text: "Hủy", style: "cancel" },
+                { text: "Xác nhận", onPress: () => {
+                  console.log("Selected flight:", lich);
+                  console.log("🚀 Navigating to GheNgoi with idTuyenBay:", lich.idTuyenBay);
+                  // Navigate to GheNgoi screen with idTuyenBay
+                  navigation.navigate("GheNgoi", { 
+                    idTuyenBay: lich.idTuyenBay,
+                    idChuyenBay: chuyenBay.id,
+                    idLichBay: lich.id,
+                    chuyenBayInfo: {
+                      hangBay: chuyenBay.hangBay.tenHang,
+                      sanBayDi: chuyenBay.sanBayDi.ten,
+                      sanBayDen: chuyenBay.sanBayDen.ten,
+                      thoiGianDi: formatTime(lich.thoiGianOsanBayDiUtc),
+                      thoiGianDen: formatTime(lich.thoiGianOsanBayDenUtc),
+                      maSanBayDi: chuyenBay.sanBayDi.maSanBayDi,
+                      maSanBayDen: chuyenBay.sanBayDen.maSanBayDen,
+                    }
+                  });
+                }}
+              ]
+            );
+          }}
+        >
+          {/* Time row */}
+          <View style={styles.timeRow}>
+            <Text style={styles.time}>{formatTime(lich.thoiGianOsanBayDiUtc)}</Text>
+            <Ionicons
+              name="airplane-outline"
+              size={20}
+              color="#3b82f6"
+              style={{ marginHorizontal: 10 }}
+            />
+            <Text style={styles.time}>{formatTime(lich.thoiGianOsanBayDenUtc)}</Text>
           </View>
-          
-          <View style={styles.flightDuration}>
-            <View style={styles.durationLine} />
-            <Text style={styles.durationText}>
-              {formatDuration(lich.thoiGianBay)}
-            </Text>
-          </View>
-          
-          <View style={styles.timeInfo}>
-            <Text style={styles.timeText}>
-              {formatTime(lich.thoiGianOsanBayDenUtc)}
-            </Text>
-            <Text style={styles.dateText}>
-              {formatDate(lich.thoiGianOsanBayDenUtc)}
-            </Text>
-          </View>
-        </View>
-      ))}
 
-      {/* Nút chọn chuyến bay */}
-      <TouchableOpacity 
-        style={styles.selectButton}
-        onPress={() => {
-          Alert.alert("Thông báo", "Chức năng đặt vé sẽ được phát triển");
-        }}
-      >
-        <Text style={styles.selectButtonText}>Chọn chuyến bay</Text>
-      </TouchableOpacity>
+          {/* Airport row */}
+          <View style={styles.airportRow}>
+            <Text style={styles.airport}>{chuyenBay.sanBayDi.ten}</Text>
+            <Text style={styles.airport}>{chuyenBay.sanBayDen.ten}</Text>
+          </View>
+
+          <View style={styles.line} />
+
+          {/* Info row */}
+          <View style={styles.infoRow}>
+            <View>
+              <Text style={styles.airline}>{chuyenBay.hangBay.tenHang}</Text>
+              <Text style={styles.class}>Phổ thông</Text>
+            </View>
+            <View style={{ alignItems: "flex-end" }}>
+              <Text style={styles.price}>Liên hệ/người</Text>
+              <Text style={[styles.status, { color: "#16a34a" }]}>
+                Còn chỗ
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      ))}
     </View>
   );
 
@@ -171,15 +232,53 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <View>
-          <Text style={styles.headerTitle}>Danh sách chuyến bay</Text>
-          <Text style={styles.headerSubtitle}>
-            {MaSanBayDi} → {MaSanBayDen} • {NgayDi}
-          </Text>
-        </View>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>Vé chuyến bay</Text>
+        <View style={{ width: 22 }} />
+      </View>
+
+      {/* Route Info */}
+      <View style={styles.routeBox}>
+        <Text style={styles.routeText}>
+          <Text style={styles.bold}>{MaSanBayDi} </Text>
+          <Ionicons name="arrow-forward" size={14} color="#2563eb" />{" "}
+          <Text style={styles.bold}>{MaSanBayDen}</Text>
+        </Text>
+        <Text style={styles.routeSub}>
+          {selectedDate} | 1 hành khách | Hạng phổ thông
+        </Text>
+      </View>
+
+      {/* Date Selector */}
+      <View style={styles.dateContainer}>
+        {dateOptions.map((dateOption, index) => (
+          <TouchableOpacity
+            key={index}
+            style={[
+              styles.dateItem,
+              selectedDate === dateOption.dateString && styles.dateItemActive,
+            ]}
+            onPress={() => setSelectedDate(dateOption.dateString)}
+          >
+            <Text
+              style={[
+                styles.dateDay,
+                selectedDate === dateOption.dateString && styles.dateDayActive,
+              ]}
+            >
+              {dateOption.dayName}
+            </Text>
+            <Text
+              style={[
+                styles.dateNumber,
+                selectedDate === dateOption.dateString && styles.dateNumberActive,
+              ]}
+            >
+              {dateOption.dayNumber}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       {/* Danh sách chuyến bay */}
@@ -206,126 +305,138 @@ const styles = StyleSheet.create({
     backgroundColor: "#f8fafc",
   },
   header: {
-    backgroundColor: "#3b82f6",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 20,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    paddingHorizontal: 20,
+    paddingTop: 50,
+    paddingBottom: 10,
+    backgroundColor: "#fff",
   },
   headerTitle: {
-    color: "#fff",
     fontSize: 18,
     fontWeight: "700",
+    color: "#111",
   },
-  headerSubtitle: {
-    color: "#e0e7ff",
+  routeBox: {
+    backgroundColor: "#e0f2fe",
+    marginHorizontal: 20,
+    marginTop: 10,
+    padding: 15,
+    borderRadius: 12,
+  },
+  routeText: {
+    fontSize: 16,
+    color: "#2563eb",
+    textAlign: "center",
+  },
+  routeSub: {
+    textAlign: "center",
     fontSize: 12,
-    marginTop: 2,
+    color: "#64748b",
+    marginTop: 4,
+  },
+  bold: {
+    fontWeight: "700",
+  },
+  dateContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginHorizontal: 10,
+    marginTop: 15,
+  },
+  dateItem: {
+    alignItems: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+  },
+  dateItemActive: {
+    backgroundColor: "#3b82f6",
+  },
+  dateDay: {
+    fontSize: 12,
+    color: "#64748b",
+  },
+  dateNumber: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1e293b",
+  },
+  dateDayActive: {
+    color: "#fff",
+  },
+  dateNumberActive: {
+    color: "#fff",
   },
   scrollView: {
     flex: 1,
-    padding: 15,
   },
   flightCard: {
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 15,
+    padding: 15,
+    marginHorizontal: 20,
+    marginTop: 15,
     shadowColor: "#000",
     shadowOpacity: 0.05,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 2,
   },
-  flightHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  airlineInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  airlineName: {
-    marginLeft: 8,
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#1f2937",
-  },
-  routeInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  airportCode: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#6b7280",
-  },
-  airportInfo: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 16,
-  },
-  airportItem: {
-    alignItems: "center",
-  },
-  airportName: {
-    fontSize: 12,
-    color: "#6b7280",
-    marginBottom: 2,
-  },
-  scheduleItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  timeInfo: {
-    alignItems: "center",
-    flex: 1,
-  },
-  timeText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#1f2937",
-  },
-  dateText: {
-    fontSize: 12,
-    color: "#6b7280",
-    marginTop: 2,
-  },
-  flightDuration: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 2,
-    marginHorizontal: 16,
-  },
-  durationLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#d1d5db",
-  },
-  durationText: {
-    fontSize: 12,
-    color: "#6b7280",
-    marginHorizontal: 8,
+  lichBayItem: {
     backgroundColor: "#f8fafc",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  selectButton: {
-    backgroundColor: "#3b82f6",
-    paddingVertical: 12,
     borderRadius: 8,
-    alignItems: "center",
-    marginTop: 8,
+    padding: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
   },
-  selectButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+  timeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  time: {
+    fontWeight: "700",
+    color: "#0f172a",
+    fontSize: 14,
+  },
+  airportRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 4,
+    marginHorizontal: 15,
+  },
+  airport: {
+    color: "#64748b",
+    fontSize: 12,
+  },
+  line: {
+    height: 1,
+    backgroundColor: "#e2e8f0",
+    marginVertical: 8,
+  },
+  infoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  airline: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111",
+  },
+  class: {
+    fontSize: 12,
+    color: "#64748b",
+  },
+  price: {
+    fontSize: 14,
+    color: "#2563eb",
+    fontWeight: "700",
+  },
+  status: {
+    fontSize: 12,
   },
   loadingContainer: {
     flex: 1,

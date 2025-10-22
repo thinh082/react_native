@@ -49,4 +49,28 @@ export type FlightStackParamList = {
     NgayDi: string;
   };
   Test3: undefined;
-}
+  GheNgoi: {
+    idTuyenBay: number;
+    idChuyenBay: number;
+    idLichBay: number;
+    chuyenBayInfo: {
+      hangBay: string;
+      sanBayDi: string;
+      sanBayDen: string;
+      thoiGianDi: string;
+      thoiGianDen: string;
+      maSanBayDi?: string;
+      maSanBayDen?: string;
+    };
+  };
+  ThanhToanFlight: {
+    idChuyenBay: number;
+    idTuyenBay: number;
+    idLichBay: number;
+    maSanBayDi: string;
+    maSanBayDen: string;
+    thoiGianDi: string;
+    thoiGianDen: string;
+    selectedSeats: { id: number; soGhe: string; gia: number }[];
+  };
+};
