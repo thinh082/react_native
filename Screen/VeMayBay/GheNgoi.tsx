@@ -80,20 +80,21 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     try {
       setSettingSeat(true);
       
-      // Gọi API cho từng ghế đã chọn
-      const promises = Array.from(selectedGheIds).map(gheId => {
-        const request: SetGheNgoiRequest = {
-          idGheNgoi: gheId,
-          idChuyenBay: Number(idChuyenBay || idTuyenBay),
-          idUser: currentUserId
-        };
-        return SetGheNgoi(request);
-      });
+      // TODO: Comment tạm thời - SetGheNgoi sẽ được gọi ở ThanhToanScreen
+      // const promises = Array.from(selectedGheIds).map(gheId => {
+      //   const request: SetGheNgoiRequest = {
+      //     idGheNgoi: gheId,
+      //     idChuyenBay: Number(idChuyenBay || idTuyenBay),
+      //     idUser: currentUserId
+      //   };
+      //   return SetGheNgoi(request);
+      // });
 
-      const responses = await Promise.all(promises);
-      const successCount = responses.filter(r => r.message && r.message.includes("Giữ ghế tạm thời")).length;
+      // const responses = await Promise.all(promises);
+      // const successCount = responses.filter(r => r.message && r.message.includes("Giữ ghế tạm thời")).length;
       
-      if (successCount > 0) {
+      // Tạm thời bỏ qua việc gọi API SetGheNgoi, chuyển thẳng sang ThanhToanScreen
+      // if (successCount > 0) {
         // Thêm tất cả ghế vào danh sách reserved
         setReservedSeats(prev => new Set([...prev, ...selectedGheIds]));
 
@@ -112,9 +113,9 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
           selectedSeats: selectedSeatsArray,
         });
-      } else {
-        Alert.alert("Lỗi", "Không thể đặt ghế. Vui lòng thử lại.");
-      }
+      // } else {
+      //   Alert.alert("Lỗi", "Không thể đặt ghế. Vui lòng thử lại.");
+      // }
     } catch (err: any) {
       console.error("❌ Error setting seats:", err);
       Alert.alert("Lỗi", "Không thể đặt ghế. Vui lòng thử lại.");
@@ -442,19 +443,19 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
-        {/* Hạng Thương Gia (LoaiVe3) */}
-        {gheThuongGia.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Hạng Thương Gia</Text>
-            {renderBusinessClass(gheThuongGia)}
-          </View>
-        )}
-
         {/* Hạng Phổ Thông (LoaiVe1) */}
         {ghePhoThong.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Hạng Phổ Thông</Text>
             {renderEconomyClass(ghePhoThong)}
+          </View>
+        )}
+
+        {/* Hạng Thương Gia (LoaiVe3) */}
+        {gheThuongGia.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Hạng Thương Gia</Text>
+            {renderBusinessClass(gheThuongGia)}
           </View>
         )}
 
