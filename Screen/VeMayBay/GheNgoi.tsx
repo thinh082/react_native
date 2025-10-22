@@ -20,13 +20,13 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {} };
   
   // Debug navigation params
-  console.log("📋 GheNgoi route params:", route.params);
-  console.log("🛣️ idTuyenBay received:", idTuyenBay, "type:", typeof idTuyenBay);
-  console.log("✈️ chuyenBayInfo:", chuyenBayInfo);
+  // console.log("📋 GheNgoi route params:", route.params);
+  // console.log("🛣️ idTuyenBay received:", idTuyenBay, "type:", typeof idTuyenBay);
+  // console.log("✈️ chuyenBayInfo:", chuyenBayInfo);
   
   // Validate idTuyenBay
   if (!idTuyenBay || idTuyenBay <= 0) {
-    console.error("❌ Invalid idTuyenBay:", idTuyenBay);
+    // console.error("❌ Invalid idTuyenBay:", idTuyenBay);
     Alert.alert("Lỗi", "Không tìm thấy thông tin tuyến bay", [
       { text: "OK", onPress: () => navigation.goBack() }
     ]);
@@ -132,13 +132,13 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         
         // Ensure idChuyenBay is a number (dùng idChuyenBay đúng theo BE)
         const numericIdChuyenBay = Number(idChuyenBay || idTuyenBay);
-        console.log("🔢 Using idChuyenBay to fetch seats:", numericIdChuyenBay);
+        // console.log("🔢 Using idChuyenBay to fetch seats:", numericIdChuyenBay);
         
         const response = await LayDanhSachGheNgoi(numericIdChuyenBay);
-        console.log("✅ API Response:", response);
+        // console.log("✅ API Response:", response);
         
         if (response.statusCode === 200) {
-          console.log("🔍 Full response data:", JSON.stringify(response.data, null, 2));
+          // console.log("🔍 Full response data:", JSON.stringify(response.data, null, 2));
           
           // Kiểm tra structure mới (grouped) - Backend trả về loaiVe1, loaiVe3, loaiVe4 (chữ thường)
           if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data || 'LoaiVe1' in response.data)) {
@@ -149,11 +149,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             setGheLoaiVe3(loai3);
             setGheLoaiVe4(loai4);
             setDanhSachGhe([...(loai1 as GheNgoiModel[]), ...(loai3 as GheNgoiModel[]), ...(loai4 as GheNgoiModel[])]);
-            console.log("📊 Seats grouped:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
+            // console.log("📊 Seats grouped:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
           } 
           // Fallback cho structure cũ (array)
           else if (Array.isArray(response.data)) {
-            console.log("📊 Using old structure (array)");
+            // console.log("📊 Using old structure (array)");
             setDanhSachGhe(response.data);
             // Phân loại theo idLoaiVe
             const loai1 = response.data.filter(g => g.idLoaiVe === 1);
@@ -162,21 +162,21 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             setGheLoaiVe1(loai1);
             setGheLoaiVe3(loai3);
             setGheLoaiVe4(loai4);
-            console.log("📊 Seats filtered:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
+            // console.log("📊 Seats filtered:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
           } else {
-            console.log("❌ Unknown response structure:", response.data);
+            // console.log("❌ Unknown response structure:", response.data);
             setError("Cấu trúc dữ liệu không hợp lệ");
           }
         } else {
           setError(response.message || "Có lỗi xảy ra khi tải danh sách ghế");
         }
       } catch (err: any) {
-        console.error("❌ Error fetching seats:", err);
-        console.error("❌ Error details:", {
-          message: err?.message,
-          status: err?.response?.status,
-          data: err?.response?.data
-        });
+        // console.error("❌ Error fetching seats:", err);
+        // console.error("❌ Error details:", {
+        //   message: err?.message,
+        //   status: err?.response?.status,
+        //   data: err?.response?.data
+        // });
         setError("Không thể kết nối đến server");
       } finally {
         setLoading(false);
@@ -199,7 +199,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         
         // Lắng nghe updates từ server
         signalRService.onReceiveGheNgoiUpdate((data) => {
-          console.log('📡 Received SignalR update:', data);
+          // console.log('📡 Received SignalR update:', data);
           
           // Cập nhật trạng thái ghế khi nhận được update
           if (data.IdGhe && data.TrangThai === 'Reserved') {

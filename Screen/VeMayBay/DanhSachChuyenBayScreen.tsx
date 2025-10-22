@@ -19,7 +19,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
   const { IdLoaiVe, IdHangBay, MaSanBayDi, MaSanBayDen, NgayDi } = route.params;
   
   // Debug params
-  console.log("📋 Route params:", route.params);
+  // console.log("📋 Route params:", route.params);
   
   const [chuyenBayList, setChuyenBayList] = useState<ChuyenBayModel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,23 +83,23 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
         NgayDi: selectedDate, // Sử dụng selectedDate thay vì NgayDi từ params
       };
 
-      console.log("🔍 Fetching flights with params:", searchParams);
+      // console.log("🔍 Fetching flights with params:", searchParams);
       const response = await LayDanhSachChuyenBay(searchParams);
-      console.log("✅ Flights API Response:", response);
+      // console.log("✅ Flights API Response:", response);
       
       if (response.statusCode === 200) {
         setChuyenBayList(response.data);
-        console.log("📊 Flights data:", response.data);
+        // console.log("📊 Flights data:", response.data);
       } else {
         setError(response.message || "Có lỗi xảy ra khi tải danh sách chuyến bay");
       }
     } catch (err: any) {
-      console.error("❌ Error fetching flights:", err);
-      console.error("❌ Error details:", {
-        message: err?.message,
-        status: err?.response?.status,
-        data: err?.response?.data
-      });
+      // console.error("❌ Error fetching flights:", err);
+      // console.error("❌ Error details:", {
+      //   message: err?.message,
+      //   status: err?.response?.status,
+      //   data: err?.response?.data
+      // });
       setError("Có lỗi xảy ra khi tải danh sách chuyến bay");
     } finally {
       setLoading(false);
@@ -146,8 +146,8 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
               [
                 { text: "Hủy", style: "cancel" },
                 { text: "Xác nhận", onPress: () => {
-                  console.log("Selected flight:", lich);
-                  console.log("🚀 Navigating to GheNgoi with idTuyenBay:", lich.idTuyenBay);
+                  // console.log("Selected flight:", lich);
+                  // console.log("🚀 Navigating to GheNgoi with idTuyenBay:", lich.idTuyenBay);
                   // Navigate to GheNgoi screen with idTuyenBay
                   navigation.navigate("GheNgoi", { 
                     idTuyenBay: lich.idTuyenBay,

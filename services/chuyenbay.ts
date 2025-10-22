@@ -71,7 +71,7 @@ export async function LayDanhSachChuyenBay(model: TimChuyenBayRequest): Promise<
 }
 
 export async function LayDanhSachGheNgoi(idChuyenBay: number): Promise<DanhSachGheNgoiGroupedResponse> {
-    console.log("🚀 Sending idChuyenBay to API:", idChuyenBay);
+    // console.log("🚀 Sending idChuyenBay to API:", idChuyenBay);
     const response = await api.post<DanhSachGheNgoiGroupedResponse>(`/api/ChuyenBay/DanhSachGheTheoChuyenBay?idChuyenBay=${idChuyenBay}`);
     return response.data;
 }
@@ -88,7 +88,7 @@ export interface SetGheNgoiResponse {
 }
 
 export async function SetGheNgoi(request: SetGheNgoiRequest): Promise<SetGheNgoiResponse> {
-    console.log("🚀 Setting seat with request:", request);
+    // console.log("🚀 Setting seat with request:", request);
     const response = await api.post<SetGheNgoiResponse>("/api/ChuyenBay/SetTrangThaiGheNgoi", request);
     return response.data;
 }
@@ -112,7 +112,7 @@ export interface DatVeResponse {
 }
 
 export async function DatVe(request: DatVeRequest): Promise<DatVeResponse> {
-    console.log("🚀 Đặt vé với request:", request);
+    // console.log("🚀 Đặt vé với request:", request);
     
     try {
         const token = await getToken();
@@ -121,10 +121,10 @@ export async function DatVe(request: DatVeRequest): Promise<DatVeResponse> {
             request,
             { headers: { Authorization: `Bearer ${token}` } }
         );
-        console.log("✅ Response từ API:", response.data);
+        // console.log("✅ Response từ API:", response.data);
         return response.data;
     } catch (error: any) {
-        console.error("❌ Lỗi khi đặt vé:", error);
+        // console.error("❌ Lỗi khi đặt vé:", error);
         
         // Xử lý lỗi từ API
         if (error.response?.data) {

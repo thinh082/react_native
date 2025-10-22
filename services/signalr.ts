@@ -15,9 +15,9 @@ class SignalRService {
       // Bắt đầu kết nối
       await this.connection.start();
       this.isConnected = true;
-      console.log('✅ SignalR connected successfully');
+      // console.log('✅ SignalR connected successfully');
     } catch (error) {
-      console.error('❌ SignalR connection failed:', error);
+      // console.error('❌ SignalR connection failed:', error);
       this.isConnected = false;
     }
   }
@@ -27,9 +27,9 @@ class SignalRService {
     if (this.connection && this.isConnected) {
       try {
         await this.connection.invoke('JoinGroup', groupName);
-        console.log(`✅ Joined SignalR group: ${groupName}`);
+        // console.log(`✅ Joined SignalR group: ${groupName}`);
       } catch (error) {
-        console.error(`❌ Failed to join group ${groupName}:`, error);
+        // console.error(`❌ Failed to join group ${groupName}:`, error);
       }
     }
   }
@@ -39,9 +39,9 @@ class SignalRService {
     if (this.connection && this.isConnected) {
       try {
         await this.connection.invoke('LeaveGroup', groupName);
-        console.log(`✅ Left SignalR group: ${groupName}`);
+        // console.log(`✅ Left SignalR group: ${groupName}`);
       } catch (error) {
-        console.error(`❌ Failed to leave group ${groupName}:`, error);
+        // console.error(`❌ Failed to leave group ${groupName}:`, error);
       }
     }
   }
@@ -66,9 +66,9 @@ class SignalRService {
       try {
         await this.connection.stop();
         this.isConnected = false;
-        console.log('✅ SignalR disconnected');
+        // console.log('✅ SignalR disconnected');
       } catch (error) {
-        console.error('❌ SignalR disconnect failed:', error);
+        // console.error('❌ SignalR disconnect failed:', error);
       }
     }
   }
