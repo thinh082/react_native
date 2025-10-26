@@ -11,8 +11,7 @@ import {
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
-import { LayDanhSachGheNgoi, GheNgoiModel, SetGheNgoi, SetGheNgoiRequest, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
-import { signalRService } from "../../services/signalr";
+import { LayDanhSachGheNgoi, GheNgoiModel, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
@@ -34,20 +33,14 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   }
   
   const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
-  const [selectedGheIds, setSelectedGheIds] = useState<Set<number>>(new Set());
   const [danhSachGhe, setDanhSachGhe] = useState<GheNgoiModel[]>([]);
   const [gheLoaiVe1, setGheLoaiVe1] = useState<GheNgoiModel[]>([]); // Phổ thông
   const [gheLoaiVe3, setGheLoaiVe3] = useState<GheNgoiModel[]>([]); // Thương gia
   const [gheLoaiVe4, setGheLoaiVe4] = useState<GheNgoiModel[]>([]); // Hạng đặc biệt
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [settingSeat, setSettingSeat] = useState(false);
-  const [reservedSeats, setReservedSeats] = useState<Set<number>>(new Set());
-  
-  // Mock user ID - trong thực tế sẽ lấy từ auth context
-  const currentUserId = 1;
 
-  // Hàm xử lý chọn/bỏ chọn ghế
+  // Hàm xử lý chọn/bỏ chọn ghế đơn giản
   const handleSeatSelection = (ghe: GheNgoiModel) => {
     const isSelected = selectedSeats.has(ghe.soGhe);
     
@@ -58,70 +51,35 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         newSet.delete(ghe.soGhe);
         return newSet;
       });
-      setSelectedGheIds(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(ghe.id);
-        return newSet;
-      });
     } else {
       // Chọn ghế
       setSelectedSeats(prev => new Set([...prev, ghe.soGhe]));
-      setSelectedGheIds(prev => new Set([...prev, ghe.id]));
     }
   };
 
-  // Hàm xử lý đặt ghế (gọi API cho tất cả ghế đã chọn)
-  const handleConfirmSeats = async () => {
+
+  // Hàm xử lý xác nhận ghế (chuyển sang màn hình thanh toán)
+  const handleConfirmSeats = () => {
     if (selectedSeats.size === 0) {
       Alert.alert("Thông báo", "Vui lòng chọn ít nhất 1 ghế");
       return;
     }
 
-    try {
-      setSettingSeat(true);
-      
-      // TODO: Comment tạm thời - SetGheNgoi sẽ được gọi ở ThanhToanScreen
-      // const promises = Array.from(selectedGheIds).map(gheId => {
-      //   const request: SetGheNgoiRequest = {
-      //     idGheNgoi: gheId,
-      //     idChuyenBay: Number(idChuyenBay || idTuyenBay),
-      //     idUser: currentUserId
-      //   };
-      //   return SetGheNgoi(request);
-      // });
+    // Chuyển sang màn hình thanh toán
+    const selectedSeatsArray = danhSachGhe
+      .filter(g => selectedSeats.has(g.soGhe))
+      .map(g => ({ id: g.id, soGhe: g.soGhe, gia: g.gia || 0 }));
 
-      // const responses = await Promise.all(promises);
-      // const successCount = responses.filter(r => r.message && r.message.includes("Giữ ghế tạm thời")).length;
-      
-      // Tạm thời bỏ qua việc gọi API SetGheNgoi, chuyển thẳng sang ThanhToanScreen
-      // if (successCount > 0) {
-        // Thêm tất cả ghế vào danh sách reserved
-        setReservedSeats(prev => new Set([...prev, ...selectedGheIds]));
-
-        // Điều hướng sang màn hình Thanh toán với params cần thiết
-        const selectedSeatsArray = danhSachGhe
-          .filter(g => selectedGheIds.has(g.id))
-          .map(g => ({ id: g.id, soGhe: g.soGhe, gia: g.gia || 0 }));
-
-        navigation.navigate('ThanhToanFlight', {
-          idChuyenBay: Number(idChuyenBay || idTuyenBay),
-          idTuyenBay: Number(idTuyenBay),
-          idLichBay: Number(idLichBay || 0),
-          maSanBayDi: chuyenBayInfo?.maSanBayDi || chuyenBayInfo?.sanBayDi || '',
-          maSanBayDen: chuyenBayInfo?.maSanBayDen || chuyenBayInfo?.sanBayDen || '',
-          thoiGianDi: chuyenBayInfo?.thoiGianDi || '',
-          thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
-          selectedSeats: selectedSeatsArray,
-        });
-      // } else {
-      //   Alert.alert("Lỗi", "Không thể đặt ghế. Vui lòng thử lại.");
-      // }
-    } catch (err: any) {
-      console.error("❌ Error setting seats:", err);
-      Alert.alert("Lỗi", "Không thể đặt ghế. Vui lòng thử lại.");
-    } finally {
-      setSettingSeat(false);
-    }
+    navigation.navigate('ThanhToanFlight', {
+      idChuyenBay: Number(idChuyenBay || idTuyenBay),
+      idTuyenBay: Number(idTuyenBay),
+      idLichBay: Number(idLichBay || 0),
+      maSanBayDi: chuyenBayInfo?.maSanBayDi || chuyenBayInfo?.sanBayDi || '',
+      maSanBayDen: chuyenBayInfo?.maSanBayDen || chuyenBayInfo?.sanBayDen || '',
+      thoiGianDi: chuyenBayInfo?.thoiGianDi || '',
+      thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
+      selectedSeats: selectedSeatsArray,
+    });
   };
 
   // Lấy danh sách ghế từ API
@@ -142,24 +100,25 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           // console.log("🔍 Full response data:", JSON.stringify(response.data, null, 2));
           
           // Kiểm tra structure mới (grouped) - Backend trả về loaiVe1, loaiVe3, loaiVe4 (chữ thường)
-          if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data || 'LoaiVe1' in response.data)) {
-            const loai1 = response.data.loaiVe1 || response.data.LoaiVe1 || [];
-            const loai3 = response.data.loaiVe3 || response.data.LoaiVe3 || [];
-            const loai4 = response.data.loaiVe4 || response.data.LoaiVe4 || [];
+          if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data)) {
+            const loai1 = response.data.loaiVe1 || [];
+            const loai3 = response.data.loaiVe3 || [];
+            const loai4 = response.data.loaiVe4 || [];
             setGheLoaiVe1(loai1);
             setGheLoaiVe3(loai3);
             setGheLoaiVe4(loai4);
-            setDanhSachGhe([...(loai1 as GheNgoiModel[]), ...(loai3 as GheNgoiModel[]), ...(loai4 as GheNgoiModel[])]);
+            setDanhSachGhe([...loai1, ...loai3, ...loai4]);
             // console.log("📊 Seats grouped:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
           } 
           // Fallback cho structure cũ (array)
           else if (Array.isArray(response.data)) {
             // console.log("📊 Using old structure (array)");
-            setDanhSachGhe(response.data);
+            const dataArray = response.data as GheNgoiModel[];
+            setDanhSachGhe(dataArray);
             // Phân loại theo idLoaiVe
-            const loai1 = response.data.filter(g => g.idLoaiVe === 1);
-            const loai3 = response.data.filter(g => g.idLoaiVe === 3);
-            const loai4 = response.data.filter(g => g.idLoaiVe === 4);
+            const loai1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
+            const loai3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
+            const loai4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
             setGheLoaiVe1(loai1);
             setGheLoaiVe3(loai3);
             setGheLoaiVe4(loai4);
@@ -187,42 +146,6 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     fetchDanhSachGhe();
   }, [idTuyenBay]);
 
-  // Kết nối SignalR và lắng nghe updates
-  useEffect(() => {
-    const setupSignalR = async () => {
-      try {
-        // Kết nối đến SignalR hub
-        await signalRService.connect('https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify');
-        
-        // Tham gia group cho chuyến bay này
-        const groupName = `ChuyenBay_${idTuyenBay}`;
-        await signalRService.joinGroup(groupName);
-        
-        // Lắng nghe updates từ server
-        signalRService.onReceiveGheNgoiUpdate((data) => {
-          // console.log('📡 Received SignalR update:', data);
-          
-          // Cập nhật trạng thái ghế khi nhận được update
-          if (data.IdGhe && data.TrangThai === 'Reserved') {
-            setReservedSeats(prev => new Set([...prev, data.IdGhe]));
-          }
-        });
-        
-      } catch (error) {
-        console.error('❌ SignalR setup failed:', error);
-      }
-    };
-
-    setupSignalR();
-
-    // Cleanup khi component unmount
-    return () => {
-      const groupName = `ChuyenBay_${idTuyenBay}`;
-      signalRService.leaveGroup(groupName);
-      signalRService.offReceiveGheNgoiUpdate();
-      signalRService.disconnect();
-    };
-  }, [idTuyenBay]);
 
   // Phân loại ghế theo yêu cầu API
   const ghePhoThong = gheLoaiVe1; // LoaiVe1
@@ -232,27 +155,24 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   // Hàm render ghế đơn lẻ
   const renderSeat = (item: GheNgoiModel) => {
     const isSelected = selectedSeats.has(item.soGhe);
-    const isBooked = item.idTrangThai === 2; // Giả sử 2 là trạng thái đã đặt
-    const isReserved = reservedSeats.has(item.id); // Kiểm tra trong danh sách reserved
+    const isBooked = item.idTrangThai === 2; // Ghế đã được đặt rồi
+    
+    // Xác định màu sắc theo trạng thái
     const seatStyle = [
       styles.seat,
-      isBooked && styles.bookedSeat,
-      isReserved && styles.reservedSeat,
-      !isBooked && !isReserved && isSelected && styles.selectedSeat,
-      !isBooked && !isReserved && !isSelected && styles.availableSeat,
+      isBooked && styles.bookedSeat, // Xám nhạt - đã đặt
+      isSelected && styles.selectedSeat, // Cam - đã chọn
+      !isBooked && !isSelected && styles.availableSeat, // Xanh dương - chưa chọn
     ];
 
     return (
       <TouchableOpacity
         key={item.id}
         style={seatStyle}
-        disabled={isBooked || isReserved || settingSeat}
+        disabled={isBooked}
         onPress={() => handleSeatSelection(item)}
       >
         <Text style={styles.seatText}>{item.soGhe}</Text>
-        {settingSeat && isSelected && (
-          <ActivityIndicator size="small" color="#fff" style={styles.seatLoading} />
-        )}
       </TouchableOpacity>
     );
   };
@@ -367,19 +287,20 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
                 const response = await LayDanhSachGheNgoi(numericIdTuyenBay);
                 if (response.statusCode === 200) {
                   // Sử dụng cùng logic parse như trên
-                  if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data || 'LoaiVe1' in response.data)) {
-                    const loai1 = response.data.loaiVe1 || response.data.LoaiVe1 || [];
-                    const loai3 = response.data.loaiVe3 || response.data.LoaiVe3 || [];
-                    const loai4 = response.data.loaiVe4 || response.data.LoaiVe4 || [];
+                  if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data)) {
+                    const loai1 = response.data.loaiVe1 || [];
+                    const loai3 = response.data.loaiVe3 || [];
+                    const loai4 = response.data.loaiVe4 || [];
                     setGheLoaiVe1(loai1);
                     setGheLoaiVe3(loai3);
                     setGheLoaiVe4(loai4);
-                    setDanhSachGhe([...(loai1 as GheNgoiModel[]), ...(loai3 as GheNgoiModel[]), ...(loai4 as GheNgoiModel[])]);
+                    setDanhSachGhe([...loai1, ...loai3, ...loai4]);
                   } else if (Array.isArray(response.data)) {
-                    setDanhSachGhe(response.data);
-                    const loai1 = response.data.filter(g => g.idLoaiVe === 1);
-                    const loai3 = response.data.filter(g => g.idLoaiVe === 3);
-                    const loai4 = response.data.filter(g => g.idLoaiVe === 4);
+                    const dataArray = response.data as GheNgoiModel[];
+                    setDanhSachGhe(dataArray);
+                    const loai1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
+                    const loai3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
+                    const loai4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
                     setGheLoaiVe1(loai1);
                     setGheLoaiVe3(loai3);
                     setGheLoaiVe4(loai4);
@@ -421,9 +342,9 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           </View>
           <View style={styles.legendItem}>
             <View
-              style={[styles.legendColor, { backgroundColor: "#F59E0B" }]}
+              style={[styles.legendColor, { backgroundColor: "#FF9800" }]}
             />
-            <Text style={styles.legendLabel}>Đang giữ</Text>
+            <Text style={styles.legendLabel}>Bạn đã chọn</Text>
           </View>
           <View style={styles.legendItem}>
             <View
@@ -431,13 +352,8 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             />
             <Text style={styles.legendLabel}>Còn trống</Text>
           </View>
-          <View style={styles.legendItem}>
-            <View
-              style={[styles.legendColor, { backgroundColor: "#FF9800" }]}
-            />
-            <Text style={styles.legendLabel}>Đã chọn</Text>
-          </View>
         </View>
+
 
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
@@ -482,11 +398,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           <TouchableOpacity
             activeOpacity={0.8}
             style={[styles.confirmButton, selectedSeats.size === 0 && styles.confirmButtonDisabled]}
-            disabled={selectedSeats.size === 0 || settingSeat}
+            disabled={selectedSeats.size === 0}
             onPress={handleConfirmSeats}
           >
             <Text style={[styles.confirmText, selectedSeats.size === 0 && styles.confirmTextDisabled]}>
-              {settingSeat ? "Đang xử lý..." : selectedSeats.size > 0 ? `Xác nhận ${selectedSeats.size} ghế` : "Chọn ghế để tiếp tục"}
+              {selectedSeats.size > 0 ? `Xác nhận ${selectedSeats.size} ghế` : "Chọn ghế để tiếp tục"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -602,19 +518,11 @@ const styles = StyleSheet.create({
   bookedSeat: {
     backgroundColor: "#D1D5DB",
   },
-  reservedSeat: {
-    backgroundColor: "#F59E0B",
-  },
   availableSeat: {
-    backgroundColor: "#4A90E2",
+    backgroundColor: "#4A90E2", // Xanh dương - chưa chọn
   },
   selectedSeat: {
-    backgroundColor: "#FF9800",
-  },
-  seatLoading: {
-    position: "absolute",
-    top: 2,
-    right: 2,
+    backgroundColor: "#FF9800", // Cam - đã chọn
   },
   buttonWrapper: {
     width: "100%",
@@ -708,3 +616,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 });
+

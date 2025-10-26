@@ -77,20 +77,51 @@ export async function LayDanhSachGheNgoi(idChuyenBay: number): Promise<DanhSachG
 }
 
 export interface SetGheNgoiRequest {
-    idGheNgoi: number;
+    idGheNgoi: number[];
     idChuyenBay: number;
-    idUser: number;
 }
 
 export interface SetGheNgoiResponse {
+    statusCode: number;
     message: string;
-    idGheNgoi?: number;
+    lockedSeats?: number[];
+    failedSeats?: number[];
+    error?: string;
 }
 
 export async function SetGheNgoi(request: SetGheNgoiRequest): Promise<SetGheNgoiResponse> {
     // console.log("🚀 Setting seat with request:", request);
-    const response = await api.post<SetGheNgoiResponse>("/api/ChuyenBay/SetTrangThaiGheNgoi", request);
-    return response.data;
+    try {
+        const token = await getToken();
+        const response = await api.post<SetGheNgoiResponse>(
+            "/api/ChuyenBay/SetTrangThaiGheNgoi", 
+            request,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return response.data;
+    } catch (error: any) {
+        // console.error("❌ Lỗi khi giữ ghế:", error);
+        
+        if (error.response?.data) {
+            return error.response.data;
+        }
+        
+        return {
+            statusCode: 500,
+            message: "Lỗi kết nối server. Vui lòng thử lại."
+        };
+    }
+}
+
+export interface ReleaseSeatRequest {
+    idGheNgoi: number[];
+    idChuyenBay: number;
+}
+
+export interface ReleaseSeatResponse {
+    statusCode: number;
+    message: string;
+    releasedSeats?: number[];
 }
 
 export interface DatVeRequest {
@@ -109,6 +140,31 @@ export interface DatVeResponse {
     url?: string;
     state?: string;
     error?: string;
+}
+
+export async function ReleaseSeat(request: ReleaseSeatRequest): Promise<ReleaseSeatResponse> {
+    // console.log("🚀 Trả ghế với request:", request);
+    
+    try {
+        const token = await getToken();
+        const response = await api.post<ReleaseSeatResponse>(
+            "/api/ChuyenBay/ReleaseSeat",
+            request,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return response.data;
+    } catch (error: any) {
+        // console.error("❌ Lỗi khi trả ghế:", error);
+        
+        if (error.response?.data) {
+            return error.response.data;
+        }
+        
+        return {
+            statusCode: 500,
+            message: "Lỗi kết nối server. Vui lòng thử lại."
+        };
+    }
 }
 
 export async function DatVe(request: DatVeRequest): Promise<DatVeResponse> {
