@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react"; 
 import {
   View,
   Text,
@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
-import { LayDanhSachGheNgoi, GheNgoiModel, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
+import { LayDanhSachGheNgoi, GheNgoiModel, SetGheNgoi, SetGheNgoiRequest, ReleaseSeat, ReleaseSeatRequest, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
+import { signalRService } from "../../services/signalr";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
@@ -33,28 +34,215 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   }
   
   const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
+  const [selectedGheIds, setSelectedGheIds] = useState<Set<number>>(new Set());
   const [danhSachGhe, setDanhSachGhe] = useState<GheNgoiModel[]>([]);
   const [gheLoaiVe1, setGheLoaiVe1] = useState<GheNgoiModel[]>([]); // Phổ thông
   const [gheLoaiVe3, setGheLoaiVe3] = useState<GheNgoiModel[]>([]); // Thương gia
   const [gheLoaiVe4, setGheLoaiVe4] = useState<GheNgoiModel[]>([]); // Hạng đặc biệt
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [settingSeat, setSettingSeat] = useState(false);
+  
+  // State cho ghế người khác đang chọn (real-time)
+  const [lockedByOthers, setLockedByOthers] = useState<Set<number>>(new Set());
 
-  // Hàm xử lý chọn/bỏ chọn ghế đơn giản
-  const handleSeatSelection = (ghe: GheNgoiModel) => {
+  // Countdown state
+  const [countdown, setCountdown] = useState<number>(0);
+  const [showCountdown, setShowCountdown] = useState<boolean>(false);
+  const countdownRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Hàm xử lý chọn/bỏ chọn ghế với API
+  const handleSeatSelection = async (ghe: GheNgoiModel) => {
     const isSelected = selectedSeats.has(ghe.soGhe);
+    const isLockedByOthers = lockedByOthers.has(ghe.id);
+    const isBooked = ghe.idTrangThai === 2;
+    
+    // Không cho phép chọn ghế đã được đặt hoặc đang được user khác giữ
+    if (isBooked || isLockedByOthers) {
+      Alert.alert("Thông báo", "Ghế này không khả dụng");
+      return;
+    }
     
     if (isSelected) {
-      // Bỏ chọn ghế
-      setSelectedSeats(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(ghe.soGhe);
-        return newSet;
-      });
+      // Bỏ chọn ghế - gọi ReleaseSeat
+      try {
+        setSettingSeat(true);
+        
+        const request: ReleaseSeatRequest = {
+          idGheNgoi: [ghe.id],
+          idChuyenBay: Number(idChuyenBay || idTuyenBay)
+        };
+        
+        const response = await ReleaseSeat(request);
+        
+        if (response.statusCode === 200) {
+          // Cập nhật local state
+          setSelectedSeats(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(ghe.soGhe);
+            return newSet;
+          });
+          setSelectedGheIds(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(ghe.id);
+            return newSet;
+          });
+          
+          // Nếu không còn ghế nào được chọn, stop countdown
+          if (selectedSeats.size <= 1) {
+            stopCountdown();
+          }
+        } else {
+          Alert.alert("Lỗi", response.message || "Không thể bỏ chọn ghế");
+        }
+      } catch (error) {
+        console.error("❌ Error releasing seat:", error);
+        Alert.alert("Lỗi", "Không thể bỏ chọn ghế. Vui lòng thử lại.");
+      } finally {
+        setSettingSeat(false);
+      }
     } else {
-      // Chọn ghế
-      setSelectedSeats(prev => new Set([...prev, ghe.soGhe]));
+      // Chọn ghế - gọi SetGheNgoi
+      try {
+        setSettingSeat(true);
+        
+        const request: SetGheNgoiRequest = {
+          idGheNgoi: [ghe.id],
+          idChuyenBay: Number(idChuyenBay || idTuyenBay)
+        };
+        
+        const response = await SetGheNgoi(request);
+        
+        if (response.statusCode === 200) {
+          // Cập nhật local state
+          setSelectedSeats(prev => {
+            const newSet = new Set([...prev, ghe.soGhe]);
+            
+            // Bắt đầu countdown nếu đây là ghế đầu tiên được chọn
+            if (prev.size === 0) {
+              startCountdown();
+            }
+            
+            return newSet;
+          });
+          setSelectedGheIds(prev => new Set([...prev, ghe.id]));
+        } else if (response.statusCode === 409) {
+          // Ghế đã bị user khác chọn
+          Alert.alert("Thông báo", response.message || "Ghế này đã được người khác chọn");
+        } else {
+          Alert.alert("Lỗi", response.message || "Không thể chọn ghế");
+        }
+      } catch (error) {
+        console.error("❌ Error setting seat:", error);
+        Alert.alert("Lỗi", "Không thể chọn ghế. Vui lòng thử lại.");
+      } finally {
+        setSettingSeat(false);
+      }
     }
+  };
+
+  // Hàm bắt đầu countdown
+  const startCountdown = () => {
+    setCountdown(300); // 300 giây = 5 phút
+    setShowCountdown(true);
+    
+    // Clear timer cũ nếu có
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+    }
+    
+    // Tạo timer mới
+    countdownRef.current = setInterval(() => {
+      setCountdown(prev => {
+        if (prev <= 1) {
+          // Hết thời gian, reset countdown
+          setShowCountdown(false);
+          if (countdownRef.current) {
+            clearInterval(countdownRef.current);
+            countdownRef.current = null;
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  // Hàm dừng countdown
+  const stopCountdown = () => {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setShowCountdown(false);
+    setCountdown(0);
+  };
+
+  // Cleanup timer khi component unmount
+  useEffect(() => {
+    return () => {
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current);
+      }
+    };
+  }, []);
+
+  // Kết nối SignalR và lắng nghe real-time updates
+  useEffect(() => {
+    const setupSignalR = async () => {
+      try {
+        // Kết nối đến SignalR hub
+        await signalRService.connect('https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify');
+        
+        // Tham gia group cho chuyến bay này
+        const groupName = `Flight_${idChuyenBay || idTuyenBay}`;
+        await signalRService.joinGroup(groupName);
+        
+        // Lắng nghe updates từ server
+        signalRService.onReceiveGheNgoiUpdate((data) => {
+          console.log('📡 Received SignalR update:', data);
+          
+          // Cập nhật trạng thái ghế khi nhận được update
+          if (data.Seats && Array.isArray(data.Seats)) {
+            const seatIds = data.Seats;
+            const status = data.IdTrangThai;
+            
+            if (status === 2) {
+              // Ghế được lock bởi user khác
+              setLockedByOthers(prev => new Set([...prev, ...seatIds]));
+            } else if (status === 1) {
+              // Ghế được release
+              setLockedByOthers(prev => {
+                const newSet = new Set(prev);
+                seatIds.forEach((id: number) => newSet.delete(id));
+                return newSet;
+              });
+            }
+          }
+        });
+        
+      } catch (error) {
+        console.error('❌ SignalR setup failed:', error);
+      }
+    };
+
+    setupSignalR();
+
+    // Cleanup khi component unmount
+    return () => {
+      const groupName = `Flight_${idChuyenBay || idTuyenBay}`;
+      signalRService.leaveGroup(groupName);
+      signalRService.offReceiveGheNgoiUpdate();
+      signalRService.disconnect();
+    };
+  }, [idChuyenBay, idTuyenBay]);
+
+
+  // Format thời gian countdown
+  const formatTime = (seconds: number): string => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
 
@@ -65,9 +253,12 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
       return;
     }
 
+    // Dừng countdown khi xác nhận
+    stopCountdown();
+
     // Chuyển sang màn hình thanh toán
     const selectedSeatsArray = danhSachGhe
-      .filter(g => selectedSeats.has(g.soGhe))
+      .filter(g => selectedGheIds.has(g.id))
       .map(g => ({ id: g.id, soGhe: g.soGhe, gia: g.gia || 0 }));
 
     navigation.navigate('ThanhToanFlight', {
@@ -155,24 +346,29 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   // Hàm render ghế đơn lẻ
   const renderSeat = (item: GheNgoiModel) => {
     const isSelected = selectedSeats.has(item.soGhe);
+    const isLockedByOthers = lockedByOthers.has(item.id);
     const isBooked = item.idTrangThai === 2; // Ghế đã được đặt rồi
     
     // Xác định màu sắc theo trạng thái
     const seatStyle = [
       styles.seat,
       isBooked && styles.bookedSeat, // Xám nhạt - đã đặt
+      isLockedByOthers && styles.lockedByOthersSeat, // Xanh lục - người khác đang chọn
       isSelected && styles.selectedSeat, // Cam - đã chọn
-      !isBooked && !isSelected && styles.availableSeat, // Xanh dương - chưa chọn
+      !isBooked && !isLockedByOthers && !isSelected && styles.availableSeat, // Xanh dương - chưa chọn
     ];
 
     return (
       <TouchableOpacity
         key={item.id}
         style={seatStyle}
-        disabled={isBooked}
+        disabled={isBooked || isLockedByOthers || settingSeat}
         onPress={() => handleSeatSelection(item)}
       >
         <Text style={styles.seatText}>{item.soGhe}</Text>
+        {settingSeat && isSelected && (
+          <ActivityIndicator size="small" color="#fff" style={styles.seatLoading} />
+        )}
       </TouchableOpacity>
     );
   };
@@ -342,6 +538,12 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           </View>
           <View style={styles.legendItem}>
             <View
+              style={[styles.legendColor, { backgroundColor: "#10B981" }]}
+            />
+            <Text style={styles.legendLabel}>Người khác chọn</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View
               style={[styles.legendColor, { backgroundColor: "#FF9800" }]}
             />
             <Text style={styles.legendLabel}>Bạn đã chọn</Text>
@@ -383,13 +585,27 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           </View>
         )}
 
-        {/* Hiển thị ghế đã chọn */}
+        {/* Hiển thị ghế đã chọn và countdown */}
         {selectedSeats.size > 0 && (
           <View style={styles.selectedSeatsInfo}>
-            <Text style={styles.selectedSeatsTitle}>Ghế đã chọn:</Text>
-            <Text style={styles.selectedSeatsList}>
-              {Array.from(selectedSeats).join(', ')}
-            </Text>
+            <View style={styles.selectedSeatsRow}>
+              <View style={styles.selectedSeatsColumn}>
+                <Text style={styles.selectedSeatsTitle}>Ghế đã chọn:</Text>
+                <Text style={styles.selectedSeatsList}>
+                  {Array.from(selectedSeats).join(', ')}
+                </Text>
+              </View>
+              
+              {/* Countdown component */}
+              <View style={styles.countdownContainer}>
+                <Text style={styles.countdownLabel}>Thời gian giữ ghế:</Text>
+                <View style={styles.countdownBox}>
+                  <Text style={styles.countdownText}>
+                    {showCountdown ? formatTime(countdown) : "05:00"}
+                  </Text>
+                </View>
+              </View>
+            </View>
           </View>
         )}
 
@@ -516,13 +732,21 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   bookedSeat: {
-    backgroundColor: "#D1D5DB",
+    backgroundColor: "#D1D5DB", // Xám nhạt - đã đặt
+  },
+  lockedByOthersSeat: {
+    backgroundColor: "#10B981", // Xanh lục - người khác đang chọn
   },
   availableSeat: {
     backgroundColor: "#4A90E2", // Xanh dương - chưa chọn
   },
   selectedSeat: {
     backgroundColor: "#FF9800", // Cam - đã chọn
+  },
+  seatLoading: {
+    position: "absolute",
+    top: 2,
+    right: 2,
   },
   buttonWrapper: {
     width: "100%",
@@ -572,6 +796,14 @@ const styles = StyleSheet.create({
      shadowRadius: 4,
      elevation: 2,
    },
+   selectedSeatsRow: {
+     flexDirection: "row",
+     justifyContent: "space-between",
+     alignItems: "flex-start",
+   },
+   selectedSeatsColumn: {
+     flex: 1,
+   },
    selectedSeatsTitle: {
      fontSize: 14,
      fontWeight: "600",
@@ -582,6 +814,30 @@ const styles = StyleSheet.create({
      fontSize: 16,
      color: "#2563eb",
      fontWeight: "500",
+   },
+   countdownContainer: {
+     alignItems: "center",
+     marginLeft: 15,
+   },
+   countdownLabel: {
+     fontSize: 12,
+     fontWeight: "500",
+     color: "#64748b",
+     marginBottom: 5,
+   },
+   countdownBox: {
+     backgroundColor: "#FF6B6B",
+     paddingHorizontal: 12,
+     paddingVertical: 6,
+     borderRadius: 8,
+     minWidth: 70,
+     alignItems: "center",
+   },
+   countdownText: {
+     fontSize: 16,
+     fontWeight: "700",
+     color: "#fff",
+     fontFamily: "monospace",
    },
    centerContent: {
      justifyContent: "center",
