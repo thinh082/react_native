@@ -2,11 +2,11 @@ import { getToken } from "../utils/secureStorage";
 import api from "./api"
 import api_img from "./api_img";
 export interface ThongTinRespone {
-  id: number;
   tenKh: string;
   email: string;
-  hinhAnh:string;
-  gioiTinh:number
+  hinhAnh: string;
+  isEmail: boolean;
+  idTaiKhoan: number;
 }
 export interface ApiRespone {
   statusCode: number,

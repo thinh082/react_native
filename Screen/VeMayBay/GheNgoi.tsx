@@ -13,6 +13,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
 import { LayDanhSachGheNgoi, GheNgoiModel, SetGheNgoi, SetGheNgoiRequest, ReleaseSeat, ReleaseSeatRequest, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
 import { signalRService } from "../../services/signalr";
+import { ThongTinCoBanHandle } from "../../services/thongtin";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
@@ -45,6 +46,9 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   
   // State cho ghế người khác đang chọn (real-time)
   const [lockedByOthers, setLockedByOthers] = useState<Set<number>>(new Set());
+  
+  // User ID hiện tại để filter SignalR updates
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
   // Countdown state
   const [countdown, setCountdown] = useState<number>(0);
@@ -187,8 +191,33 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     };
   }, []);
 
+  // Lấy userId hiện tại từ API
+  useEffect(() => {
+    const fetchCurrentUserId = async () => {
+      try {
+        const userInfo = await ThongTinCoBanHandle();
+        if (userInfo?.statusCode === 200 && userInfo.data.idTaiKhoan) {
+          setCurrentUserId(userInfo.data.idTaiKhoan);
+          console.log('✅ Đã lấy userId:', userInfo.data.idTaiKhoan);
+        }
+      } catch (error) {
+        console.error('❌ Lỗi khi lấy userId:', error);
+      }
+    };
+    
+    fetchCurrentUserId();
+  }, []);
+
   // Kết nối SignalR và lắng nghe real-time updates
   useEffect(() => {
+    // ❌ Nếu chưa có userId, không setup SignalR
+    if (!currentUserId) {
+      console.log('⏳ Đang chờ userId...');
+      return;
+    }
+    
+    console.log('🚀 Setup SignalR với userId:', currentUserId);
+    
     const setupSignalR = async () => {
       try {
         // Kết nối đến SignalR hub
@@ -197,21 +226,34 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         // Tham gia group cho chuyến bay này
         const groupName = `Flight_${idChuyenBay || idTuyenBay}`;
         await signalRService.joinGroup(groupName);
+        console.log('✅ Joined group:', groupName);
         
         // Lắng nghe updates từ server
         signalRService.onReceiveGheNgoiUpdate((data) => {
           console.log('📡 Received SignalR update:', data);
           
+          // ✅ QUAN TRỌNG: Chỉ hiển thị ghế của người khác chọn (không phải của mình)
+          // Backend gửi "userId" (chữ thường), không phải "UserId"
+          const updateUserId = data.userId || data.UserId;
+          if (updateUserId === currentUserId) {
+            // Đây là ghế của chính mình → BỎ QUA (không thêm vào lockedByOthers)
+            console.log('ℹ️ Ghế của chính mình, bỏ qua');
+            return;
+          }
+          
           // Cập nhật trạng thái ghế khi nhận được update
-          if (data.Seats && Array.isArray(data.Seats)) {
-            const seatIds = data.Seats;
-            const status = data.IdTrangThai;
-            
+          // Backend gửi "seats" (chữ thường) và "idTrangThai" (chữ thường)
+          const seatIds = data.seats || data.Seats;
+          const status = data.idTrangThai || data.IdTrangThai;
+          
+          if (seatIds && Array.isArray(seatIds)) {
             if (status === 2) {
-              // Ghế được lock bởi user khác
+              // Ghế được lock bởi user KHÁC (không phải mình) → Màu xanh lục
+              console.log('🟢 Ghế bị khóa bởi người khác:', seatIds);
               setLockedByOthers(prev => new Set([...prev, ...seatIds]));
             } else if (status === 1) {
-              // Ghế được release
+              // Ghế được release → Xóa khỏi locked
+              console.log('🔓 Ghế được giải phóng:', seatIds);
               setLockedByOthers(prev => {
                 const newSet = new Set(prev);
                 seatIds.forEach((id: number) => newSet.delete(id));
@@ -228,14 +270,15 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
     setupSignalR();
 
-    // Cleanup khi component unmount
+    // Cleanup khi component unmount hoặc dependencies thay đổi
     return () => {
+      console.log('🧹 Cleanup SignalR');
       const groupName = `Flight_${idChuyenBay || idTuyenBay}`;
       signalRService.leaveGroup(groupName);
       signalRService.offReceiveGheNgoiUpdate();
       signalRService.disconnect();
     };
-  }, [idChuyenBay, idTuyenBay]);
+  }, [idChuyenBay, idTuyenBay, currentUserId]);
 
 
   // Format thời gian countdown
