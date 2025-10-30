@@ -147,7 +147,7 @@ export default function ChuyenBayScreen() {
       </View>
 
       {/* Ngày đi / Ngày đến */}
-      <View style={[styles.card, styles.rowBetween]}>
+      {/* <View style={[styles.card, styles.rowBetween]}>
         <TouchableOpacity
           style={styles.dateBox}
           onPress={() => setShowPickerDi(true)}
@@ -167,9 +167,10 @@ export default function ChuyenBayScreen() {
             {formatDate(ngayDen)}
           </Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
 
-      {showPickerDi && (
+      {/* DateTimePicker tạm thời comment theo yêu cầu */}
+      {/* {false && showPickerDi && (
         <DateTimePicker
           value={ngayDi}
           mode="date"
@@ -180,7 +181,7 @@ export default function ChuyenBayScreen() {
           }}
         />
       )}
-      {showPickerDen && (
+      {false && showPickerDen && (
         <DateTimePicker
           value={ngayDen}
           mode="date"
@@ -190,7 +191,9 @@ export default function ChuyenBayScreen() {
             if (selectedDate) setNgayDen(selectedDate);
           }}
         />
-      )}
+      )} */}
+
+      {/* Input giá tạm thời xoá theo yêu cầu */}
 
       {/* Hành khách
       <View style={styles.card}>

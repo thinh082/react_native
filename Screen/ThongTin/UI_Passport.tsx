@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,21 +11,55 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Picker } from "@react-native-picker/picker";
-import GioiTinhData from "../../data/GioiTinh.json";
 import QuocTichData from "../../data/QuocTich.json";
+import NoiCapPassportData from "../../data/NoiCapPassport.json";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { CapNhatPassportHandle, ThongTinPassportHandle } from "../../services/thongtin";
+import { ShowToast } from "../../utils/ToastMessage";
 
 export default function PassportCard() {
-  const [soHocChieu, setSoHocChieu] = useState("");
-  const [hoTen, setHoTen] = useState("");
-  const [gioiTinh, setGioiTinh] = useState("");
+  const [soPassport, setSoPassport] = useState("");
+  const [tenTrenPassport, setTenTrenPassport] = useState("");
   const [quocTich, setQuocTich] = useState("Việt Nam");
-  const [ngaySinh, setNgaySinh] = useState("");
-  const [noiSinh, setNoiSinh] = useState("");
-  const [ngayCap, setNgayCap] = useState("");
-  const [noiCap, setNoiCap] = useState("");
-  const [ngayHetHan, setNgayHetHan] = useState("");
+  const [ngayCap, setNgayCap] = useState<Date | null>(null);
+  const [noiCap, setNoiCap] = useState<string>("");
+  const [ngayHetHan, setNgayHetHan] = useState<Date | null>(null);
+  const [showPickerCap, setShowPickerCap] = useState(false);
+  const [showPickerHetHan, setShowPickerHetHan] = useState(false);
+  const [loaiPassport, setLoaiPassport] = useState("");
+  const [ghiChu, setGhiChu] = useState("");
   const screenWidth = Dimensions.get("window").width;
   const colWidth = screenWidth / 12;
+
+  useEffect(() => {
+    const loadPassport = async () => {
+      try {
+        const res = await ThongTinPassportHandle();
+        if (res.statusCode === 200 && res.data) {
+          const d = res.data as any;
+          setSoPassport(d.SoPassport || "");
+          setTenTrenPassport(d.TenTrenPassport || "");
+          setQuocTich(d.QuocTich || "Việt Nam");
+          setNoiCap(d.NoiCap || "");
+          setLoaiPassport(d.LoaiPassport || "");
+          setGhiChu(d.GhiChu || "");
+          if (d.NgayCap) {
+            const nc = new Date(d.NgayCap);
+            if (!isNaN(nc.getTime())) setNgayCap(nc);
+          }
+          if (d.NgayHetHan) {
+            const nhh = new Date(d.NgayHetHan);
+            if (!isNaN(nhh.getTime())) setNgayHetHan(nhh);
+          }
+        } else {
+          ShowToast(res.statusCode, res.message || "Không tải được thông tin passport");
+        }
+      } catch (e: any) {
+        ShowToast(500, e?.message || "Lỗi tải thông tin passport");
+      }
+    };
+    loadPassport();
+  }, []);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: "#f2f2f2" }}>
@@ -45,35 +79,25 @@ export default function PassportCard() {
           <View style={[styles.info, { width: colWidth * 10 }]}>
             <Text style={styles.title}>HỘ CHIẾU</Text>
             <Text style={styles.text}>
-              Số hộ chiếu: <Text style={styles.bold}>{soHocChieu}</Text>
+              Số hộ chiếu: <Text style={styles.bold}>{soPassport}</Text>
             </Text>
             <Text style={styles.text}>
-              Họ và tên: <Text style={styles.bold}>{hoTen}</Text>
-            </Text>
-            <Text style={styles.text}>
-              Giới tính:{" "}
-              <Text style={styles.bold}>
-                {GioiTinhData.find((p) => p.id.toString() === gioiTinh)?.ten ||
-                  "Không rõ"}
-              </Text>
+              Tên trên hộ chiếu: <Text style={styles.bold}>{tenTrenPassport}</Text>
             </Text>
             <Text style={styles.text}>
               Quốc tịch: <Text style={styles.bold}>{quocTich}</Text>
             </Text>
             <Text style={styles.text}>
-              Ngày sinh: <Text style={styles.bold}>{ngaySinh}</Text>
-            </Text>
-            <Text style={styles.text}>
-              Nơi sinh: <Text style={styles.bold}>{noiSinh}</Text>
-            </Text>
-            <Text style={styles.text}>
-              Ngày cấp: <Text style={styles.bold}>{ngayCap}</Text>
+              Ngày cấp: <Text style={styles.bold}>{ngayCap ? `${ngayCap.getDate().toString().padStart(2,'0')}/${(ngayCap.getMonth()+1).toString().padStart(2,'0')}/${ngayCap.getFullYear()}` : ""}</Text>
             </Text>
             <Text style={styles.text}>
               Nơi cấp: <Text style={styles.bold}>{noiCap}</Text>
             </Text>
             <Text style={styles.text}>
-              Ngày hết hạn: <Text style={styles.bold}>{ngayHetHan}</Text>
+              Ngày hết hạn: <Text style={styles.bold}>{ngayHetHan ? `${ngayHetHan.getDate().toString().padStart(2,'0')}/${(ngayHetHan.getMonth()+1).toString().padStart(2,'0')}/${ngayHetHan.getFullYear()}` : ""}</Text>
+            </Text>
+            <Text style={styles.text}>
+              Loại hộ chiếu: <Text style={styles.bold}>{loaiPassport}</Text>
             </Text>
           </View>
         </LinearGradient>
@@ -83,36 +107,15 @@ export default function PassportCard() {
           <TextInput
             style={styles.input}
             placeholder="Số hộ chiếu"
-            value={soHocChieu}
-            onChangeText={setSoHocChieu}
+            value={soPassport}
+            onChangeText={setSoPassport}
           />
           <TextInput
             style={styles.input}
-            placeholder="Họ và tên"
-            value={hoTen}
-            onChangeText={setHoTen}
+            placeholder="Tên trên hộ chiếu"
+            value={tenTrenPassport}
+            onChangeText={setTenTrenPassport}
           />
-
-          {/* Dropdown Giới tính */}
-          <View style={styles.dropdownContainer}>
-            <Text style={styles.label}>Giới tính</Text>
-            <View style={styles.pickerWrapper}>
-              <Picker
-                selectedValue={gioiTinh}
-                onValueChange={(itemValue) => setGioiTinh(itemValue)}
-                style={styles.picker}
-              >
-                <Picker.Item label="Chọn giới tính" value="" />
-                {GioiTinhData.map((item) => (
-                  <Picker.Item
-                    key={item.id}
-                    label={item.ten}
-                    value={item.id.toString()}
-                  />
-                ))}
-              </Picker>
-            </View>
-          </View>
 
           {/* Dropdown Quốc tịch */}
           <View style={styles.dropdownContainer}>
@@ -134,42 +137,105 @@ export default function PassportCard() {
             </View>
           </View>
 
+          <TouchableOpacity style={styles.input} onPress={() => setShowPickerCap(true)}>
+            <Text>
+              {ngayCap
+                ? `${ngayCap.getDate().toString().padStart(2,'0')}/${(ngayCap.getMonth()+1).toString().padStart(2,'0')}/${ngayCap.getFullYear()}`
+                : "Chọn ngày cấp"}
+            </Text>
+          </TouchableOpacity>
+          <View style={styles.dropdownContainer}>
+            <Text style={styles.label}>Nơi cấp</Text>
+            <View style={styles.pickerWrapper}>
+              <Picker
+                selectedValue={noiCap}
+                onValueChange={(val) => setNoiCap(val)}
+                style={styles.picker}
+              >
+                <Picker.Item label="Chọn nơi cấp" value="" />
+                {NoiCapPassportData.map((item) => (
+                  <Picker.Item key={item.id} label={item.ten} value={item.ten} />
+                ))}
+              </Picker>
+            </View>
+          </View>
+          <TouchableOpacity style={styles.input} onPress={() => setShowPickerHetHan(true)}>
+            <Text>
+              {ngayHetHan
+                ? `${ngayHetHan.getDate().toString().padStart(2,'0')}/${(ngayHetHan.getMonth()+1).toString().padStart(2,'0')}/${ngayHetHan.getFullYear()}`
+                : "Chọn ngày hết hạn"}
+            </Text>
+          </TouchableOpacity>
+
           <TextInput
             style={styles.input}
-            placeholder="Ngày sinh (DD/MM/YYYY)"
-            value={ngaySinh}
-            onChangeText={setNgaySinh}
+            placeholder="Loại hộ chiếu (ví dụ: Phổ thông)"
+            value={loaiPassport}
+            onChangeText={setLoaiPassport}
           />
           <TextInput
-            style={styles.input}
-            placeholder="Nơi sinh"
-            value={noiSinh}
-            onChangeText={setNoiSinh}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Ngày cấp (DD/MM/YYYY)"
-            value={ngayCap}
-            onChangeText={setNgayCap}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Nơi cấp"
-            value={noiCap}
-            onChangeText={setNoiCap}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Ngày hết hạn (DD/MM/YYYY)"
-            value={ngayHetHan}
-            onChangeText={setNgayHetHan}
+            style={[styles.input, { height: 80 }]}
+            placeholder="Ghi chú"
+            value={ghiChu}
+            onChangeText={setGhiChu}
+            multiline
           />
 
           {/* Nút cập nhật */}
-          <TouchableOpacity style={styles.button}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={async () => {
+              try {
+                // Validate: Ngày hết hạn phải >= 5 năm kể từ ngày cấp
+                if (ngayCap && ngayHetHan) {
+                  const minExpiry = new Date(ngayCap);
+                  minExpiry.setFullYear(minExpiry.getFullYear() + 5);
+                  if (ngayHetHan < minExpiry) {
+                    ShowToast(400, "Ngày hết hạn không hợp lệ. Phải tối thiểu 5 năm kể từ ngày cấp.");
+                    return;
+                  }
+                }
+                const res = await CapNhatPassportHandle({
+                  SoPassport: soPassport,
+                  TenTrenPassport: tenTrenPassport,
+                  NoiCap: noiCap,
+                  NgayCap: ngayCap ?? undefined,
+                  NgayHetHan: ngayHetHan ?? undefined,
+                  QuocTich: quocTich,
+                  LoaiPassport: loaiPassport,
+                  GhiChu: ghiChu,
+                });
+                ShowToast(res.statusCode, res.message);
+              } catch (e: any) {
+                ShowToast(500, e?.message || "Lỗi cập nhật hộ chiếu");
+              }
+            }}
+          >
             <Text style={styles.buttonText}>Cập nhật Hộ chiếu</Text>
           </TouchableOpacity>
         </View>
+        {showPickerCap && (
+          <DateTimePicker
+            value={ngayCap ?? new Date()}
+            mode="date"
+            display="default"
+            onChange={(e, selectedDate) => {
+              setShowPickerCap(false);
+              if (selectedDate) setNgayCap(selectedDate);
+            }}
+          />
+        )}
+        {showPickerHetHan && (
+          <DateTimePicker
+            value={ngayHetHan ?? new Date()}
+            mode="date"
+            display="default"
+            onChange={(e, selectedDate) => {
+              setShowPickerHetHan(false);
+              if (selectedDate) setNgayHetHan(selectedDate);
+            }}
+          />
+        )}
       </View>
     </ScrollView>
   );

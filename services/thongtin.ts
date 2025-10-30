@@ -19,6 +19,16 @@ export interface UploadAvtRs {
   message: string,
   url: string
 }
+export type CapNhatPassportParams = {
+  SoPassport?: string;
+  TenTrenPassport?: string;
+  NoiCap?: string;
+  NgayCap?: string | Date; // ISO string hoặc Date
+  NgayHetHan?: string | Date; // ISO string hoặc Date
+  QuocTich?: string;
+  LoaiPassport?: string;
+  GhiChu?: string;
+};
 export type CapNhatThongTinParams = {
   tenKh: string;
   email: string;
@@ -98,6 +108,32 @@ export async function CapNhatCCCDHandle(params: CapNhatCCCDParams) : Promise<Api
     const respone =  api.post<ApiRespone>("/api/KhachHang/CapNhatCCCD", params,{headers:{Authorization:`Bearer ${token}`}});
     return (await respone).data; 
   } 
+export async function CapNhatPassportHandle(params: CapNhatPassportParams): Promise<ApiRespone> {
+  const token = await getToken();
+  // Chuẩn hoá ngày sang ISO yyyy-MM-dd nếu là Date
+  const normalizeDate = (d?: string | Date) => {
+    if (!d) return undefined;
+    if (d instanceof Date) {
+      const year = d.getFullYear();
+      const month = `${d.getMonth() + 1}`.padStart(2, '0');
+      const day = `${d.getDate()}`.padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    return d;
+  };
+  const payload = {
+    SoPassport: params.SoPassport,
+    TenTrenPassport: params.TenTrenPassport,
+    NoiCap: params.NoiCap,
+    NgayCap: normalizeDate(params.NgayCap),
+    NgayHetHan: normalizeDate(params.NgayHetHan),
+    QuocTich: params.QuocTich,
+    LoaiPassport: params.LoaiPassport,
+    GhiChu: params.GhiChu,
+  };
+  const respone = api.post<ApiRespone>("/api/KhachHang/CapNhatPassport", payload, { headers: { Authorization: `Bearer ${token}` } });
+  return (await respone).data;
+}
 function getMimeTypeFromUri(uri: string): string {
   if (uri.endsWith(".png")) return "image/png";
   if (uri.endsWith(".jpg") || uri.endsWith(".jpeg")) return "image/jpeg";
@@ -136,6 +172,54 @@ export async function UpAvatarBanHandle(file: any): Promise<UploadAvtRs> {
     console.error("Upload Avatar lỗi:", error.message || error);
     throw error;
   }
+}
+
+export interface MiddlewareCCCDResponse {
+  statusCode: number;
+  message: string;
+}
+
+// Thông tin Passport
+export interface ThongTinPassportData {
+  TenKh: string;
+  GioiTinh: number;
+  SoPassport?: string | null;
+  TenTrenPassport?: string | null;
+  NoiCap?: string | null;
+  NgayCap?: string | null; // ISO từ BE
+  NgayHetHan?: string | null; // ISO từ BE
+  QuocTich?: string | null;
+  LoaiPassport?: string | null;
+  GhiChu?: string | null;
+  IdQuocTich: number;
+}
+export interface ThongTinPassportResponse {
+  statusCode: number;
+  message: string;
+  data: ThongTinPassportData;
+}
+
+export async function MiddlewareCCCDHandle(): Promise<MiddlewareCCCDResponse> {
+  const token = await getToken();
+  try {
+    const respone = await api.post<MiddlewareCCCDResponse>("/api/Config/middlewareCCCD", null, { headers: { Authorization: `Bearer ${token}` } });
+    return respone.data;
+  } catch (error: any) {
+    // Nếu có error response (403, 401, etc.), trả về data từ response
+    if (error?.response?.data) {
+      return error.response.data;
+    }
+    // Nếu không có response data, throw lại để component handle
+    throw error;
+  }
+}
+
+export async function ThongTinPassportHandle(): Promise<ThongTinPassportResponse> {
+  const token = await getToken();
+  const resp = await api.get<ThongTinPassportResponse>("/api/KhachHang/ThongTinPassport", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return resp.data;
 }
 
 

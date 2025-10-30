@@ -168,20 +168,22 @@ const HomeScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Search */}
-        <View style={styles.searchBox}>
-          <MaterialCommunityIcons
-            name="magnify"
-            size={18}
-            color="#6B7280"
-            style={styles.searchIcon}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Chuyến bay giá rẻ!"
-            placeholderTextColor="#A0AEC0"
-          />
-        </View>
+        {/* Search - commented as requested */}
+        {false && (
+          <View style={styles.searchBox}>
+            <MaterialCommunityIcons
+              name="magnify"
+              size={18}
+              color="#6B7280"
+              style={styles.searchIcon}
+            />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Chuyến bay giá rẻ!"
+              placeholderTextColor="#A0AEC0"
+            />
+          </View>
+        )}
 
         {/* Upcoming Trips removed as requested */}
 

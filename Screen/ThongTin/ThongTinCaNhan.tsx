@@ -155,25 +155,14 @@ const ThongTinCaNhan: React.FC = () => {
 
         <MenuItem
           icon="person-outline"
-          title="Cập nhật thông tin cá nhân"
+          title="Cập nhật thông tin cá nhân & giấy tờ"
           subtitle="Thay đổi email, số điện thoại,..."
-          onPress={() => navigation.navigate("CapNhatThongTin")}
+          onPress={() => navigation.navigate("CapNhatThongTinMenu")}
         />
         <MenuItem
           icon="lock-closed-outline"
           title="Đổi mật khẩu"
           subtitle="Tăng cường bảo mật tài khoản!"
-        />
-        <MenuItem
-          icon="mail-outline"
-          title="Xác thực Email"
-          subtitle="Tăng cường bảo mật tài khoản của bạn!"
-        />
-        <MenuItem
-          icon="id-card-outline"
-          title="Thêm hồ sơ giấy tờ"
-          subtitle="Thêm CCCD,Passport ,..."
-          onPress={()=>navigation.navigate("UI_Card")}
         />
         <MenuItem
           icon="bus"

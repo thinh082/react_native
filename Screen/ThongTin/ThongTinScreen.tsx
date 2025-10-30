@@ -7,6 +7,8 @@ import DichVuScreen from "./DichVuScreen";
 
 import ThongTinThanhToanScreen from "./ThongTinThanhToanScreen";
 import CCCDCard from "./UI_CCCD";
+import PassportCard from "./UI_Passport";
+import CapNhatThongTinMenu from "./CapNhatThongTinMenu";
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
 const ThongTinScreen = () => {
   return (
@@ -22,6 +24,11 @@ const ThongTinScreen = () => {
         options={{ title: "" }}
       />
       <Stack.Screen
+        name="CapNhatThongTinMenu"
+        component={CapNhatThongTinMenu}
+        options={{ title: "Cập nhật thông tin" }}
+      />
+      <Stack.Screen
         name="DichVu"
         component={DichVuScreen}
         options={{ title: "" }}
@@ -35,6 +42,11 @@ const ThongTinScreen = () => {
       name="UI_Card"
       component={CCCDCard}
       options={{title:""}}
+      />
+      <Stack.Screen
+        name="UI_Passport"
+        component={PassportCard}
+        options={{ title: "" }}
       />
     </Stack.Navigator>
   );

@@ -8,16 +8,19 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Modal,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useNavigation, CommonActions } from "@react-navigation/native";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
 import { LayDanhSachGheNgoi, GheNgoiModel, SetGheNgoi, SetGheNgoiRequest, ReleaseSeat, ReleaseSeatRequest, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
 import { signalRService } from "../../services/signalr";
-import { ThongTinCoBanHandle } from "../../services/thongtin";
+import { ThongTinCoBanHandle, MiddlewareCCCDHandle } from "../../services/thongtin";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
 export default function SeatSelectionScreen({ route, navigation }: Props) {
+  const rootNavigation = useNavigation();
   const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {} };
   
   // Debug navigation params
@@ -54,6 +57,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const [countdown, setCountdown] = useState<number>(0);
   const [showCountdown, setShowCountdown] = useState<boolean>(false);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Modal state
+  const [showModal, setShowModal] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
 
   // Hàm xử lý chọn/bỏ chọn ghế với API
   const handleSeatSelection = async (ghe: GheNgoiModel) => {
@@ -233,7 +240,6 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           console.log('📡 Received SignalR update:', data);
           
           // ✅ QUAN TRỌNG: Chỉ hiển thị ghế của người khác chọn (không phải của mình)
-          // Backend gửi "userId" (chữ thường), không phải "UserId"
           const updateUserId = data.userId || data.UserId;
           if (updateUserId === currentUserId) {
             // Đây là ghế của chính mình → BỎ QUA (không thêm vào lockedByOthers)
@@ -242,7 +248,6 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           }
           
           // Cập nhật trạng thái ghế khi nhận được update
-          // Backend gửi "seats" (chữ thường) và "idTrangThai" (chữ thường)
           const seatIds = data.seats || data.Seats;
           const status = data.idTrangThai || data.IdTrangThai;
           
@@ -290,30 +295,75 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
 
   // Hàm xử lý xác nhận ghế (chuyển sang màn hình thanh toán)
-  const handleConfirmSeats = () => {
+  const handleConfirmSeats = async () => {
     if (selectedSeats.size === 0) {
       Alert.alert("Thông báo", "Vui lòng chọn ít nhất 1 ghế");
       return;
     }
 
-    // Dừng countdown khi xác nhận
-    stopCountdown();
+    // Gọi middlewareCCCD trước khi điều hướng
+    try {
+      const res = await MiddlewareCCCDHandle();
+      if (res.statusCode === 200) {
+        // Dừng countdown khi xác nhận
+        stopCountdown();
 
-    // Chuyển sang màn hình thanh toán
-    const selectedSeatsArray = danhSachGhe
-      .filter(g => selectedGheIds.has(g.id))
-      .map(g => ({ id: g.id, soGhe: g.soGhe, gia: g.gia || 0 }));
+        // Chuyển sang màn hình thanh toán
+        const selectedSeatsArray = danhSachGhe
+          .filter(g => selectedGheIds.has(g.id))
+          .map(g => ({ id: g.id, soGhe: g.soGhe, gia: g.gia || 0 }));
 
-    navigation.navigate('ThanhToanFlight', {
-      idChuyenBay: Number(idChuyenBay || idTuyenBay),
-      idTuyenBay: Number(idTuyenBay),
-      idLichBay: Number(idLichBay || 0),
-      maSanBayDi: chuyenBayInfo?.maSanBayDi || chuyenBayInfo?.sanBayDi || '',
-      maSanBayDen: chuyenBayInfo?.maSanBayDen || chuyenBayInfo?.sanBayDen || '',
-      thoiGianDi: chuyenBayInfo?.thoiGianDi || '',
-      thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
-      selectedSeats: selectedSeatsArray,
-    });
+        navigation.navigate('ThanhToanFlight', {
+          idChuyenBay: Number(idChuyenBay || idTuyenBay),
+          idTuyenBay: Number(idTuyenBay),
+          idLichBay: Number(idLichBay || 0),
+          maSanBayDi: chuyenBayInfo?.maSanBayDi || chuyenBayInfo?.sanBayDi || '',
+          maSanBayDen: chuyenBayInfo?.maSanBayDen || chuyenBayInfo?.sanBayDen || '',
+          thoiGianDi: chuyenBayInfo?.thoiGianDi || '',
+          thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
+          selectedSeats: selectedSeatsArray,
+        });
+      } else {
+        // Hiển thị modal cảnh báo
+        setModalMessage(res.message || "Bạn cần cập nhật thông tin trước khi tiếp tục");
+        setShowModal(true);
+      }
+    } catch (error: any) {
+      console.error("❌ Error calling middlewareCCCD:", error);
+      
+      // Kiểm tra nếu error có response data (403, 401, etc.)
+      if (error?.response?.data) {
+        const errorData = error.response.data;
+        const errorMessage = errorData.message || errorData.Message || "Bạn cần cập nhật thông tin trước khi tiếp tục";
+        setModalMessage(errorMessage);
+        setShowModal(true);
+      } else {
+        // Lỗi mạng hoặc lỗi không xác định
+        Alert.alert("Lỗi", "Không thể kiểm tra thông tin. Vui lòng thử lại.");
+      }
+    }
+  };
+
+  const handleModalConfirm = () => {
+    setShowModal(false);
+    rootNavigation.dispatch(
+      CommonActions.navigate({
+        name: "Main",
+        params: {
+          screen: "MainTab",
+          params: {
+            screen: "Profile",
+            params: {
+              screen: "CapNhatThongTinMenu",
+            },
+          },
+        },
+      })
+    );
+  };
+
+  const handleModalCancel = () => {
+    setShowModal(false);
   };
 
   // Lấy danh sách ghế từ API
@@ -666,6 +716,39 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Modal cảnh báo */}
+      <Modal
+        visible={showModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleModalCancel}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <Text style={styles.modalTitle}>Thông báo</Text>
+            <Text style={styles.modalMessage}>{modalMessage}</Text>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={styles.modalConfirm}
+                onPress={handleModalConfirm}
+              >
+                <Text style={styles.modalConfirmText}>Cập nhật ngay</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={styles.modalCancel}
+                onPress={handleModalCancel}
+              >
+                <Text style={styles.modalCancelText}>Hủy</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -913,6 +996,64 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: "85%",
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#333",
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  modalMessage: {
+    fontSize: 15,
+    color: "#555",
+    textAlign: "center",
+    marginBottom: 25,
+    lineHeight: 22,
+  },
+  modalActions: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+  },
+  modalConfirm: {
+    backgroundColor: "#4A90E2",
+    paddingVertical: 10,
+    paddingHorizontal: 25,
+    borderRadius: 10,
+  },
+  modalConfirmText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  modalCancel: {
+    backgroundColor: "#e0e0e0",
+    paddingVertical: 10,
+    paddingHorizontal: 25,
+    borderRadius: 10,
+  },
+  modalCancelText: {
+    color: "#333",
+    fontWeight: "600",
+    fontSize: 15,
   },
 });
 
