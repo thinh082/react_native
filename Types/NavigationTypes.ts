@@ -27,6 +27,7 @@ export type ProfileStackParamList = {
   CapNhatThongTin : undefined;
   XacNhanEmail : undefined;
   DichVu: undefined;
+  ChiTietDichVu: { idDichVu: number; loaiDichVu: number };
   ThanhToan:undefined;
   UI_Card:undefined;
   CapNhatThongTinMenu: undefined;

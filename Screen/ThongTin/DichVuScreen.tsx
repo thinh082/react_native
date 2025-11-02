@@ -15,6 +15,11 @@ import {
   VeMayBay,
   Hotel,
 } from "../../services/dichvu";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ProfileStackParamList } from "../../Types/NavigationTypes";
+
+type NavigationProp = NativeStackNavigationProp<ProfileStackParamList>;
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = Math.round(width * 0.72);
@@ -22,6 +27,7 @@ const HOTEL_PLACEHOLDER = "https://via.placeholder.com/600x360?text=No+Image";
 const PLANE_PLACEHOLDER = "https://hoanghamobile.com/tin-tuc/wp-content/uploads/2024/06/hinh-anh-may-bay-13.jpg";
 
 export default function DichVuScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<DichVu | null>(null);
   const [filter, setFilter] = useState<"all" | "veMayBay" | "hotel">("all");
@@ -54,6 +60,35 @@ export default function DichVuScreen() {
     return `${dd}/${mm}/${yyyy}`;
   };
 
+  const getStatusColor = (trangThai?: string | null): string => {
+    if (!trangThai) return "#64748b";
+    
+    const statusLower = trangThai.toLowerCase().trim();
+    
+    // Kiểm tra các trạng thái cụ thể
+    if (statusLower === "đã hủy" || statusLower.includes("hủy") || statusLower.includes("cancel")) {
+      return "#EF4444"; // Đỏ
+    }
+    if (statusLower === "đã đặt" || statusLower.includes("đã đặt") || statusLower.includes("booked")) {
+      return "#4A90E2"; // Xanh dương
+    }
+    if (statusLower === "đã checkin" || statusLower.includes("checkin") || statusLower.includes("check-in")) {
+      return "#10B981"; // Xanh lá
+    }
+    if (statusLower.includes("xác nhận") || statusLower.includes("confirmed")) {
+      return "#10B981"; // Xanh lá
+    }
+    if (statusLower.includes("thanh toán") || statusLower.includes("paid") || statusLower.includes("payment")) {
+      return "#10B981"; // Xanh lá
+    }
+    if (statusLower.includes("xử lý") || statusLower.includes("processing") || statusLower.includes("pending")) {
+      return "#F59E0B"; // Vàng cam
+    }
+    
+    // Mặc định
+    return "#64748b"; // Xám
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -73,8 +108,27 @@ export default function DichVuScreen() {
   const showVe = data.veMayBay && data.veMayBay.length > 0;
   const showHotel = data.hotel && data.hotel.length > 0;
 
-  const renderVe = ({ item }: { item: VeMayBay }) => (
-    <TouchableOpacity style={styles.card} activeOpacity={0.8}>
+  const renderVe = ({ item }: { item: VeMayBay }) => {
+    const handlePress = () => {
+      console.log("🚀 Click vào vé máy bay - ID:", item.id);
+      
+      // Sử dụng type assertion để tránh lỗi TypeScript
+      const nav = navigation as NativeStackNavigationProp<ProfileStackParamList>;
+      nav.navigate("ChiTietDichVu", {
+        idDichVu: item.id,
+        loaiDichVu: 1, // 1 = vé máy bay
+      });
+      console.log("✅ Navigation được gọi");
+    };
+
+    return (
+      <TouchableOpacity 
+        style={styles.card} 
+        activeOpacity={0.8}
+        onPress={handlePress}
+        onPressIn={() => console.log("👆 onPressIn triggered - ID:", item.id)}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+      >
       <View style={styles.imageWrap}>
         <Image
           source={{ uri: PLANE_PLACEHOLDER }}
@@ -89,7 +143,16 @@ export default function DichVuScreen() {
       </View>
 
       <View style={styles.cardBody}>
-        <Text style={styles.cardTitle}>Mã vé: {item.id}</Text>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardTitle}>Mã vé: {item.id}</Text>
+          {item.trangThai && (
+            <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.trangThai) + "20" }]}>
+              <Text style={[styles.statusText, { color: getStatusColor(item.trangThai) }]}>
+                {item.trangThai}
+              </Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.muted}>Ngày đặt: {formatDate(item.ngayDat)}</Text>
         {item.diemDi && item.diemDen ? (
           <Text style={styles.muted}>
@@ -105,7 +168,8 @@ export default function DichVuScreen() {
         ) : null}
       </View>
     </TouchableOpacity>
-  );
+    );
+  };
 
   const renderHotel = ({ item }: { item: Hotel }) => (
     <TouchableOpacity style={styles.card} activeOpacity={0.85}>
@@ -171,6 +235,8 @@ export default function DichVuScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
               renderItem={renderVe}
+              removeClippedSubviews={false}
+              scrollEnabled={true}
             />
           ) : (
             <Text style={styles.emptyText}>Bạn chưa có vé máy bay</Text>
@@ -257,7 +323,23 @@ const styles = StyleSheet.create({
   },
   typeText: { color: "#fff", fontWeight: "700", fontSize: 12 },
   cardBody: { padding: 12 },
-  cardTitle: { fontSize: 15, fontWeight: "700", marginBottom: 6 },
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 6,
+  },
+  cardTitle: { fontSize: 15, fontWeight: "700", flex: 1 },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginLeft: 8,
+  },
+  statusText: {
+    fontSize: 11,
+    fontWeight: "600",
+  },
   muted: { color: "#666", fontSize: 13, marginBottom: 4 },
   emptyText: { color: "#888", fontStyle: "italic" },
 });

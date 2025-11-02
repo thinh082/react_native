@@ -9,6 +9,7 @@ export interface VeMayBay {
   diemDen: string;
   thoiGianBatDau: string | null;
   thoiGianKetThuc: string | null;
+  trangThai?: string | null;
 }
 
 export interface Hotel {
@@ -36,4 +37,28 @@ export async function LayDanhSachDichVuHandle() : Promise<ApiResponse>{
     const token = await getToken();
     const respone = api.get<ApiResponse>(`/api/DichVu/LayDanhSachDichVu`,{headers:{Authorization:`Bearer ${token}`}});
     return (await respone).data;
+}
+
+export interface ChiTietDichVuData {
+    id: number;
+    ngayDat: string;
+    diemDi: string;
+    diemDen: string;
+    thoiGianBatDau: string | null;
+    thoiGianKetThuc: string | null;
+}
+
+export interface ChiTietDichVuResponse {
+    statusCode: number;
+    message: string;
+    data?: ChiTietDichVuData;
+}
+
+export async function ChiTietDichVuHandle(idDichVu: number, loaiDichVu: number): Promise<ChiTietDichVuResponse> {
+    const token = await getToken();
+    const response = api.get<ChiTietDichVuResponse>(`/api/DichVu/ChiTietDichVu`, {
+        params: { idDichVu, loaiDichVu },
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    return (await response).data;
 }

@@ -194,3 +194,37 @@ export async function DatVe(request: DatVeRequest): Promise<DatVeResponse> {
         };
     }
 }
+
+export interface HuyDatVeResponse {
+    statusCode: number;
+    message: string;
+    error?: string;
+}
+
+export async function HuyDatVe(idDatVe: number, lyDoHuy: string): Promise<HuyDatVeResponse> {
+    try {
+        const token = await getToken();
+        const response = await api.get<HuyDatVeResponse>(
+            "/api/DichVu/HuyDatVe",
+            {
+                params: {
+                    idDatVe: idDatVe,
+                    lyDoHuy: lyDoHuy,
+                },
+                headers: { Authorization: `Bearer ${token}` }
+            }
+        );
+        return response.data;
+    } catch (error: any) {
+        // Xử lý lỗi từ API
+        if (error.response?.data) {
+            return error.response.data;
+        }
+        
+        // Lỗi mạng hoặc lỗi khác
+        return {
+            statusCode: 500,
+            message: "Lỗi kết nối server. Vui lòng thử lại."
+        };
+    }
+}
