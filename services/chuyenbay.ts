@@ -204,18 +204,16 @@ export interface HuyDatVeResponse {
 export async function HuyDatVe(idDatVe: number, lyDoHuy: string): Promise<HuyDatVeResponse> {
     try {
         const token = await getToken();
-        const response = await api.get<HuyDatVeResponse>(
-            "/api/DichVu/HuyDatVe",
-            {
-                params: {
-                    idDatVe: idDatVe,
-                    lyDoHuy: lyDoHuy,
-                },
-                headers: { Authorization: `Bearer ${token}` }
-            }
+        // Dùng POST method với query params trong URL
+        const url = `/api/ChuyenBay/HuyDatVe?idDatVe=${idDatVe}&lyDoHuy=${encodeURIComponent(lyDoHuy)}`;
+        const response = await api.post<HuyDatVeResponse>(
+            url,
+            {}, // Empty body
+            { headers: { Authorization: `Bearer ${token}` } }
         );
         return response.data;
     } catch (error: any) {
+        console.error("❌ Lỗi khi hủy vé:", error);
         // Xử lý lỗi từ API
         if (error.response?.data) {
             return error.response.data;

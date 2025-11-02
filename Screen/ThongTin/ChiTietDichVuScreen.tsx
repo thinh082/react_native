@@ -71,6 +71,26 @@ const ChiTietDichVuScreen: React.FC = () => {
     }
   };
 
+  // Kiểm tra xem thời gian khởi hành đã qua chưa
+  const isFlightDeparted = (): boolean => {
+    if (!data?.thoiGianBatDau) return false;
+    try {
+      const departureTime = new Date(data.thoiGianBatDau);
+      const now = new Date();
+      return departureTime < now;
+    } catch {
+      return false;
+    }
+  };
+
+  const canCancel = (): boolean => {
+    // Chỉ cho phép hủy vé máy bay
+    if (loaiDichVu !== 1) return false;
+    // Không cho phép hủy nếu chuyến bay đã khởi hành
+    if (isFlightDeparted()) return false;
+    return true;
+  };
+
   const handleCancelTicket = async () => {
     if (!cancelReason.trim()) {
       Alert.alert("Thông báo", "Vui lòng nhập lý do hủy vé");
@@ -228,11 +248,21 @@ const ChiTietDichVuScreen: React.FC = () => {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.button, styles.buttonDanger, { marginLeft: 6 }]}
+            style={[
+              styles.button, 
+              styles.buttonDanger, 
+              { marginLeft: 6 },
+              (!canCancel() || isCancelling) && styles.buttonDisabled
+            ]}
             onPress={() => setShowCancelModal(true)}
-            disabled={isCancelling}
+            disabled={!canCancel() || isCancelling}
           >
-            <Text style={styles.buttonText}>Hủy vé</Text>
+            <Text style={[
+              styles.buttonText,
+              (!canCancel() || isCancelling) && styles.buttonTextDisabled
+            ]}>
+              Hủy vé
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -424,10 +454,17 @@ const styles = StyleSheet.create({
   buttonDanger: {
     backgroundColor: "#EF4444",
   },
+  buttonDisabled: {
+    backgroundColor: "#CBD5E1",
+    opacity: 0.6,
+  },
   buttonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "700",
+  },
+  buttonTextDisabled: {
+    color: "#94A3B8",
   },
   buttonSecondaryText: {
     color: "#475569",
