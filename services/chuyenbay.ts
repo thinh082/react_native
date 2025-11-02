@@ -59,9 +59,9 @@ export interface DanhSachGheNgoiGroupedResponse {
     statusCode: number;
     message: string;
     data: {
-        loaiVe1: GheNgoiModel[]; // Phổ thông
-        loaiVe3: GheNgoiModel[]; // Thương gia
-        loaiVe4: GheNgoiModel[]; // Hạng đặc biệt
+        LoaiVe1: GheNgoiModel[]; // Phổ thông
+        LoaiVe3: GheNgoiModel[]; // Thương gia
+        LoaiVe4: GheNgoiModel[]; // Hạng đặc biệt
     };
 }
 
@@ -70,15 +70,15 @@ export async function LayDanhSachChuyenBay(model: TimChuyenBayRequest): Promise<
     return response.data;
 }
 
-export async function LayDanhSachGheNgoi(idChuyenBay: number): Promise<DanhSachGheNgoiGroupedResponse> {
+export async function LayDanhSachGheNgoi(idLichBay: number): Promise<DanhSachGheNgoiGroupedResponse> {
     // console.log("🚀 Sending idChuyenBay to API:", idChuyenBay);
-    const response = await api.post<DanhSachGheNgoiGroupedResponse>(`/api/ChuyenBay/DanhSachGheTheoChuyenBay?idChuyenBay=${idChuyenBay}`);
+    const response = await api.post<DanhSachGheNgoiGroupedResponse>(`/api/ChuyenBay/DanhSachGheTheoChuyenBay?idLichBay=${idLichBay}`);
     return response.data;
 }
 
 export interface SetGheNgoiRequest {
     idGheNgoi: number[];
-    idChuyenBay: number;
+    idLichBay: number;
 }
 
 export interface SetGheNgoiResponse {
@@ -115,7 +115,7 @@ export async function SetGheNgoi(request: SetGheNgoiRequest): Promise<SetGheNgoi
 
 export interface ReleaseSeatRequest {
     idGheNgoi: number[];
-    idChuyenBay: number;
+    idLichBay: number;
 }
 
 export interface ReleaseSeatResponse {

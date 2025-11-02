@@ -23,11 +23,6 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const rootNavigation = useNavigation();
   const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {} };
   
-  // Debug navigation params
-  // console.log("📋 GheNgoi route params:", route.params);
-  // console.log("🛣️ idTuyenBay received:", idTuyenBay, "type:", typeof idTuyenBay);
-  // console.log("✈️ chuyenBayInfo:", chuyenBayInfo);
-  
   // Validate idTuyenBay
   if (!idTuyenBay || idTuyenBay <= 0) {
     // console.error("❌ Invalid idTuyenBay:", idTuyenBay);
@@ -81,7 +76,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         
         const request: ReleaseSeatRequest = {
           idGheNgoi: [ghe.id],
-          idChuyenBay: Number(idChuyenBay || idTuyenBay)
+          idLichBay: Number(idLichBay), // sửa ở đây
         };
         
         const response = await ReleaseSeat(request);
@@ -119,7 +114,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         
         const request: SetGheNgoiRequest = {
           idGheNgoi: [ghe.id],
-          idChuyenBay: Number(idChuyenBay || idTuyenBay)
+          idLichBay: Number(idLichBay), // sửa ở đây
         };
         
         const response = await SetGheNgoi(request);
@@ -230,8 +225,8 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         // Kết nối đến SignalR hub
         await signalRService.connect('https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify');
         
-        // Tham gia group cho chuyến bay này
-        const groupName = `Flight_${idChuyenBay || idTuyenBay}`;
+        // Tham gia group cho chuyến bay này (theo idLichBay)
+        const groupName = `Flight_${idLichBay}`;
         await signalRService.joinGroup(groupName);
         console.log('✅ Joined group:', groupName);
         
@@ -278,12 +273,12 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     // Cleanup khi component unmount hoặc dependencies thay đổi
     return () => {
       console.log('🧹 Cleanup SignalR');
-      const groupName = `Flight_${idChuyenBay || idTuyenBay}`;
+      const groupName = `Flight_${idLichBay}`;
       signalRService.leaveGroup(groupName);
       signalRService.offReceiveGheNgoiUpdate();
       signalRService.disconnect();
     };
-  }, [idChuyenBay, idTuyenBay, currentUserId]);
+  }, [idLichBay, currentUserId]);
 
 
   // Format thời gian countdown
@@ -373,54 +368,41 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         setLoading(true);
         setError(null);
         
-        // Ensure idChuyenBay is a number (dùng idChuyenBay đúng theo BE)
-        const numericIdChuyenBay = Number(idChuyenBay || idTuyenBay);
-        // console.log("🔢 Using idChuyenBay to fetch seats:", numericIdChuyenBay);
-        
-        const response = await LayDanhSachGheNgoi(numericIdChuyenBay);
-        // console.log("✅ API Response:", response);
+        const numericIdLichBay = Number(idLichBay);
+        const response = await LayDanhSachGheNgoi(numericIdLichBay);
         
         if (response.statusCode === 200) {
-          // console.log("🔍 Full response data:", JSON.stringify(response.data, null, 2));
-          
-          // Kiểm tra structure mới (grouped) - Backend trả về loaiVe1, loaiVe3, loaiVe4 (chữ thường)
-          if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data)) {
-            const loai1 = response.data.loaiVe1 || [];
-            const loai3 = response.data.loaiVe3 || [];
-            const loai4 = response.data.loaiVe4 || [];
-            setGheLoaiVe1(loai1);
-            setGheLoaiVe3(loai3);
-            setGheLoaiVe4(loai4);
-            setDanhSachGhe([...loai1, ...loai3, ...loai4]);
-            // console.log("📊 Seats grouped:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
-          } 
-          // Fallback cho structure cũ (array)
-          else if (Array.isArray(response.data)) {
-            // console.log("📊 Using old structure (array)");
+          const data: any = response.data || {};
+          // Hỗ trợ cả lowercase (loaiVe1/3/4) và uppercase (LoaiVe1/3/4)
+          const loai1 = data.LoaiVe1 ?? data.loaiVe1 ?? [];
+          const loai3 = data.LoaiVe3 ?? data.loaiVe3 ?? [];
+          const loai4 = data.LoaiVe4 ?? data.loaiVe4 ?? [];
+
+          if (Array.isArray(loai1) || Array.isArray(loai3) || Array.isArray(loai4)) {
+            setGheLoaiVe1(Array.isArray(loai1) ? loai1 : []);
+            setGheLoaiVe3(Array.isArray(loai3) ? loai3 : []);
+            setGheLoaiVe4(Array.isArray(loai4) ? loai4 : []);
+            setDanhSachGhe([
+              ...(Array.isArray(loai1) ? loai1 : []),
+              ...(Array.isArray(loai3) ? loai3 : []),
+              ...(Array.isArray(loai4) ? loai4 : []),
+            ]);
+          } else if (Array.isArray(response.data)) {
             const dataArray = response.data as GheNgoiModel[];
             setDanhSachGhe(dataArray);
-            // Phân loại theo idLoaiVe
-            const loai1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
-            const loai3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
-            const loai4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
-            setGheLoaiVe1(loai1);
-            setGheLoaiVe3(loai3);
-            setGheLoaiVe4(loai4);
-            // console.log("📊 Seats filtered:", { loai1: loai1.length, loai3: loai3.length, loai4: loai4.length });
+            const l1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
+            const l3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
+            const l4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
+            setGheLoaiVe1(l1);
+            setGheLoaiVe3(l3);
+            setGheLoaiVe4(l4);
           } else {
-            // console.log("❌ Unknown response structure:", response.data);
             setError("Cấu trúc dữ liệu không hợp lệ");
           }
         } else {
           setError(response.message || "Có lỗi xảy ra khi tải danh sách ghế");
         }
       } catch (err: any) {
-        // console.error("❌ Error fetching seats:", err);
-        // console.error("❌ Error details:", {
-        //   message: err?.message,
-        //   status: err?.response?.status,
-        //   data: err?.response?.data
-        // });
         setError("Không thể kết nối đến server");
       } finally {
         setLoading(false);
@@ -428,7 +410,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     };
 
     fetchDanhSachGhe();
-  }, [idTuyenBay]);
+  }, [idLichBay]);
 
 
   // Phân loại ghế theo yêu cầu API
@@ -569,36 +551,39 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           onPress={() => {
             setError(null);
             setLoading(true);
-            // Gọi lại API
             const fetchDanhSachGhe = async () => {
               try {
-                const numericIdTuyenBay = Number(idTuyenBay);
-                const response = await LayDanhSachGheNgoi(numericIdTuyenBay);
+                const numericIdLichBay = Number(idLichBay);
+                const response = await LayDanhSachGheNgoi(numericIdLichBay);
                 if (response.statusCode === 200) {
-                  // Sử dụng cùng logic parse như trên
-                  if (response.data && typeof response.data === 'object' && ('loaiVe1' in response.data)) {
-                    const loai1 = response.data.loaiVe1 || [];
-                    const loai3 = response.data.loaiVe3 || [];
-                    const loai4 = response.data.loaiVe4 || [];
-                    setGheLoaiVe1(loai1);
-                    setGheLoaiVe3(loai3);
-                    setGheLoaiVe4(loai4);
-                    setDanhSachGhe([...loai1, ...loai3, ...loai4]);
+                  const data: any = response.data || {};
+                  const loai1 = data.LoaiVe1 ?? data.loaiVe1 ?? [];
+                  const loai3 = data.LoaiVe3 ?? data.loaiVe3 ?? [];
+                  const loai4 = data.LoaiVe4 ?? data.loaiVe4 ?? [];
+                  if (Array.isArray(loai1) || Array.isArray(loai3) || Array.isArray(loai4)) {
+                    setGheLoaiVe1(Array.isArray(loai1) ? loai1 : []);
+                    setGheLoaiVe3(Array.isArray(loai3) ? loai3 : []);
+                    setGheLoaiVe4(Array.isArray(loai4) ? loai4 : []);
+                    setDanhSachGhe([
+                      ...(Array.isArray(loai1) ? loai1 : []),
+                      ...(Array.isArray(loai3) ? loai3 : []),
+                      ...(Array.isArray(loai4) ? loai4 : []),
+                    ]);
                   } else if (Array.isArray(response.data)) {
                     const dataArray = response.data as GheNgoiModel[];
                     setDanhSachGhe(dataArray);
-                    const loai1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
-                    const loai3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
-                    const loai4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
-                    setGheLoaiVe1(loai1);
-                    setGheLoaiVe3(loai3);
-                    setGheLoaiVe4(loai4);
+                    const l1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
+                    const l3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
+                    const l4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
+                    setGheLoaiVe1(l1);
+                    setGheLoaiVe3(l3);
+                    setGheLoaiVe4(l4);
                   }
                 } else {
                   setError(response.message || "Có lỗi xảy ra khi tải danh sách ghế");
                 }
               } catch (err: any) {
-                setError("Không thể kết nối đến server");
+                setError('Không thể kết nối đến server');
               } finally {
                 setLoading(false);
               }
