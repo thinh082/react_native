@@ -37,18 +37,20 @@ export default function PassportCard() {
         const res = await ThongTinPassportHandle();
         if (res.statusCode === 200 && res.data) {
           const d = res.data as any;
-          setSoPassport(d.SoPassport || "");
-          setTenTrenPassport(d.TenTrenPassport || "");
-          setQuocTich(d.QuocTich || "Việt Nam");
-          setNoiCap(d.NoiCap || "");
-          setLoaiPassport(d.LoaiPassport || "");
-          setGhiChu(d.GhiChu || "");
-          if (d.NgayCap) {
-            const nc = new Date(d.NgayCap);
+          setSoPassport(d.SoPassport || d.soPassport || "");
+          setTenTrenPassport(d.TenTrenPassport || d.tenTrenPassport || "");
+          setQuocTich(d.QuocTich || d.quocTich || "Việt Nam");
+          setNoiCap(d.NoiCap || d.noiCap || "");
+          setLoaiPassport(d.LoaiPassport || d.loaiPassport || "");
+          setGhiChu(d.GhiChu || d.ghiChu || "");
+          const ngayCapRaw = d.NgayCap || d.ngayCap;
+          if (ngayCapRaw) {
+            const nc = new Date(ngayCapRaw);
             if (!isNaN(nc.getTime())) setNgayCap(nc);
           }
-          if (d.NgayHetHan) {
-            const nhh = new Date(d.NgayHetHan);
+          const ngayHetHanRaw = d.NgayHetHan || d.ngayHetHan;
+          if (ngayHetHanRaw) {
+            const nhh = new Date(ngayHetHanRaw);
             if (!isNaN(nhh.getTime())) setNgayHetHan(nhh);
           }
         } else {
