@@ -5,6 +5,7 @@ import { RootStackParamList } from "../Types/NavigationTypes";
 
 import { AuthStack } from "../navigation/XacThucStack";
 import { MainStack } from "../navigation/MainStack";
+import { AdminStack } from "../navigation/AdminStack";
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -14,6 +15,7 @@ export default function RootNavigator() {
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
         <RootStack.Screen name="Auth" component={AuthStack} />
         <RootStack.Screen name="Main" component={MainStack} />
+        <RootStack.Screen name="Admin" component={AdminStack} />
       </RootStack.Navigator>
     </NavigationContainer>
   );

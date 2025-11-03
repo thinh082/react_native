@@ -226,3 +226,33 @@ export async function HuyDatVe(idDatVe: number, lyDoHuy: string): Promise<HuyDat
         };
     }
 }
+
+export interface CheckInResponse {
+    statusCode: number;
+    message: string;
+    error?: string;
+}
+
+export async function CheckIn(id: string): Promise<CheckInResponse> {
+    try {
+        const token = await getToken();
+        const response = await api.post<CheckInResponse>(
+            `/api/ChuyenBay/CheckIn?id=${encodeURIComponent(id)}`,
+            {},
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return response.data;
+    } catch (error: any) {
+        console.error("❌ Lỗi khi check-in:", error);
+        // Xử lý lỗi từ API
+        if (error.response?.data) {
+            return error.response.data;
+        }
+        
+        // Lỗi mạng hoặc lỗi khác
+        return {
+            statusCode: 500,
+            message: "Lỗi kết nối server. Vui lòng thử lại."
+        };
+    }
+}

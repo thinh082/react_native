@@ -50,7 +50,11 @@ const LoginScreen: React.FC = () => {
       if (data.statusCode === 200 && data.token) {
         ShowToast(data.statusCode, data.message);
         await saveToken(data.token);
-        rootNavigation.navigate("Main");
+        if (data.loaiTaiKhoan === 3) {
+          rootNavigation.navigate("Admin");
+        } else {
+          rootNavigation.navigate("Main");
+        }
       } else {
         ShowToast(data.statusCode, data.message);
       }

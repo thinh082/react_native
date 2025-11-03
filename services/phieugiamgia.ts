@@ -26,6 +26,38 @@ export interface ChiTietPhieuGiamGiaModel{
     noiDung :string
 }
 
+// Admin side
+export interface AdminPhieuGiamGiaItem {
+    id: number;
+    maGiamGia: string;
+    giaTriGiam: number;
+    ngayKetThuc: string; // ISO string
+    noiDung?: string;
+    active?: boolean;
+    loaiGiamGia?: string; // tên loại giảm
+}
+
+export interface ThemPhieuGiamGiaModel {
+    Id?: number;
+    MaGiamGia: string;
+    GiaTriGiam: number;
+    NgayKetThuc: string; // ISO
+    NoiDung?: string;
+    Active?: boolean;
+    IdLoaiGiamGia: number;
+}
+
+export interface AdminListResponse {
+    statusCode: number;
+    message: string;
+    data: AdminPhieuGiamGiaItem[];
+}
+
+export interface BasicResponse {
+    statusCode: number;
+    message: string;
+}
+
 export async function LayToanBoPhieuGiamGiaHandle() : Promise<ApiRespone>{
     const token = await getToken();
     const respone = api.get<ApiRespone>(`/api/PhieuGiamGia/LayToanBoPhieuGiamGia`,{headers:{Authorization:`Bearer ${token}`}});
@@ -54,4 +86,34 @@ export function formatGiaTriGiam(value: string): string {
   return num < 100
     ? `${num}%`
     : `${num.toLocaleString("vi-VN")} VNĐ`;
+}
+
+// ================= ADMIN API =================
+export async function Admin_GetDanhSachPhieuGiamGia(): Promise<AdminListResponse> {
+    const token = await getToken();
+    const resp = await api.get<AdminListResponse>(
+        "/api/PhieuGiamGia/GetDanhSachPhieuGiamGia",
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return resp.data;
+}
+
+export async function Admin_ActivePhieuGiamGia(idPhieuGiamGia: number): Promise<BasicResponse> {
+    const token = await getToken();
+    const resp = await api.post<BasicResponse>(
+        `/api/PhieuGiamGia/ActivePhieuGiamGia?idPhieuGiamGia=${idPhieuGiamGia}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return resp.data;
+}
+
+export async function Admin_CapNhatPhieuGiamGia(model: ThemPhieuGiamGiaModel): Promise<BasicResponse> {
+    const token = await getToken();
+    const resp = await api.post<BasicResponse>(
+        "/api/PhieuGiamGia/CapNhatPhieuGiamGia",
+        model,
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return resp.data;
 }

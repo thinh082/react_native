@@ -13,7 +13,6 @@ export default function App() {
         <StatusBar barStyle="dark-content" backgroundColor="#FDFDFD" />
         <RootNavigator />
         <Toast config={toastConfig} />
-        {/* <PassportCard></PassportCard> */}
       </SafeAreaView>
     </SafeAreaProvider>
   );

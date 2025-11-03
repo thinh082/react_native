@@ -1,6 +1,7 @@
 export type RootStackParamList = {
   Auth:undefined;
   Main: undefined;
+  Admin: undefined;
 };
 export type AuthStackParamList = {
   DangKy : undefined;
@@ -16,6 +17,11 @@ export type MainTabParamList = {
   ThongBao: undefined;
   PhieuGiamGia: undefined;
   Profile: undefined;
+};
+export type AdminStackParamList = {
+  AdminHome: undefined;
+  QuanLyPhieuGiamGia: undefined;
+  QRScanner: undefined;
 };
 export type QuenMatKhauStackParamList = {
   QuenMatKhau1: undefined;

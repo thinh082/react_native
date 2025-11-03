@@ -3,7 +3,8 @@ import api from "./api"
 export interface LoginRespone{
     statusCode :number,
     message:string,
-    token:string
+    token:string,
+    loaiTaiKhoan?: number
 }
 export interface O2AuthRespone{
     statusCode :number,
