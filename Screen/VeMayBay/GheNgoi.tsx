@@ -21,12 +21,31 @@ type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
 export default function SeatSelectionScreen({ route, navigation }: Props) {
   const rootNavigation = useNavigation();
+  
+  // Debug route params chi tiết
+  console.log("📋 Full route object:", route);
+  console.log("📋 route.params:", route.params);
+  console.log("📋 route.params?.idTuyenBay:", route.params?.idTuyenBay);
+  console.log("📋 typeof route.params?.idTuyenBay:", typeof route.params?.idTuyenBay);
+  
   const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {} };
+  
+  // Debug route params sau khi destructure
+  console.log("📋 After destructure - idTuyenBay:", idTuyenBay, "idLichBay:", idLichBay, "idChuyenBay:", idChuyenBay);
   
   // Validate idTuyenBay
   if (!idTuyenBay || idTuyenBay <= 0) {
-    // console.error("❌ Invalid idTuyenBay:", idTuyenBay);
+    console.error("❌ Invalid idTuyenBay:", idTuyenBay);
     Alert.alert("Lỗi", "Không tìm thấy thông tin tuyến bay", [
+      { text: "OK", onPress: () => navigation.goBack() }
+    ]);
+    return null;
+  }
+  
+  // Validate idLichBay
+  if (!idLichBay || idLichBay <= 0) {
+    console.error("❌ Invalid idLichBay:", idLichBay);
+    Alert.alert("Lỗi", "Không tìm thấy thông tin lịch bay", [
       { text: "OK", onPress: () => navigation.goBack() }
     ]);
     return null;
@@ -368,8 +387,21 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         setLoading(true);
         setError(null);
         
+        // Validate params
+        if (!idLichBay || idLichBay <= 0) {
+          setError("Thông tin lịch bay không hợp lệ");
+          return;
+        }
+        if (!idTuyenBay || idTuyenBay <= 0) {
+          setError("Thông tin tuyến bay không hợp lệ");
+          return;
+        }
+        
         const numericIdLichBay = Number(idLichBay);
-        const response = await LayDanhSachGheNgoi(numericIdLichBay);
+        const numericIdTuyenBay = Number(idTuyenBay);
+        
+        console.log("🚀 Fetching seats with idLichBay:", numericIdLichBay, "idTuyenBay:", numericIdTuyenBay);
+        const response = await LayDanhSachGheNgoi(numericIdLichBay, numericIdTuyenBay);
         
         if (response.statusCode === 200) {
           const data: any = response.data || {};
@@ -400,17 +432,21 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             setError("Cấu trúc dữ liệu không hợp lệ");
           }
         } else {
-          setError(response.message || "Có lỗi xảy ra khi tải danh sách ghế");
+          const errorMsg = response.message || "Có lỗi xảy ra khi tải danh sách ghế";
+          console.error("❌ API Error:", errorMsg, response);
+          setError(errorMsg);
         }
       } catch (err: any) {
-        setError("Không thể kết nối đến server");
+        console.error("❌ Error fetching seats:", err);
+        const errorMsg = err?.message || err?.response?.data?.message || "Không thể kết nối đến server";
+        setError(errorMsg);
       } finally {
         setLoading(false);
       }
     };
 
     fetchDanhSachGhe();
-  }, [idLichBay]);
+  }, [idLichBay, idTuyenBay]);
 
 
   // Phân loại ghế theo yêu cầu API
@@ -553,8 +589,16 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             setLoading(true);
             const fetchDanhSachGhe = async () => {
               try {
+                // Validate params
+                if (!idLichBay || idLichBay <= 0 || !idTuyenBay || idTuyenBay <= 0) {
+                  setError("Thông tin tuyến bay không hợp lệ");
+                  return;
+                }
+                
                 const numericIdLichBay = Number(idLichBay);
-                const response = await LayDanhSachGheNgoi(numericIdLichBay);
+                const numericIdTuyenBay = Number(idTuyenBay);
+                console.log("🚀 Retry fetching seats with idLichBay:", numericIdLichBay, "idTuyenBay:", numericIdTuyenBay);
+                const response = await LayDanhSachGheNgoi(numericIdLichBay, numericIdTuyenBay);
                 if (response.statusCode === 200) {
                   const data: any = response.data || {};
                   const loai1 = data.LoaiVe1 ?? data.loaiVe1 ?? [];

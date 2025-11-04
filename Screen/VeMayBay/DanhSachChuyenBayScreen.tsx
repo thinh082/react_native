@@ -89,7 +89,13 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
       
       if (response.statusCode === 200) {
         setChuyenBayList(response.data);
-        // console.log("📊 Flights data:", response.data);
+        console.log("📊 Flights data:", response.data);
+        // Log idTuyenBay từ mỗi lichBay để debug
+        response.data.forEach((chuyenBay: ChuyenBayModel) => {
+          chuyenBay.lichBay.forEach((lich, idx) => {
+            console.log(`📋 ChuyenBay ${chuyenBay.id} - LichBay ${idx}: idTuyenBay = ${lich.idTuyenBay}, id = ${lich.id}`);
+          });
+        });
       } else {
         setError(response.message || "Có lỗi xảy ra khi tải danh sách chuyến bay");
       }
@@ -146,8 +152,19 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
               [
                 { text: "Hủy", style: "cancel" },
                 { text: "Xác nhận", onPress: () => {
-                  // console.log("Selected flight:", lich);
-                  // console.log("🚀 Navigating to GheNgoi with idTuyenBay:", lich.idTuyenBay);
+                  console.log("📋 Selected flight lich object:", lich);
+                  console.log("🚀 Navigating to GheNgoi with params:", {
+                    idTuyenBay: lich.idTuyenBay,
+                    idChuyenBay: chuyenBay.id,
+                    idLichBay: lich.id
+                  });
+                  
+                  // Validate idTuyenBay trước khi navigate
+                  if (!lich.idTuyenBay || lich.idTuyenBay <= 0) {
+                    Alert.alert("Lỗi", "Thông tin tuyến bay không hợp lệ. Vui lòng thử lại.");
+                    return;
+                  }
+                  
                   // Navigate to GheNgoi screen with idTuyenBay
                   navigation.navigate("GheNgoi", { 
                     idTuyenBay: lich.idTuyenBay,

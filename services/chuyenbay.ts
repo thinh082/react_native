@@ -70,10 +70,41 @@ export async function LayDanhSachChuyenBay(model: TimChuyenBayRequest): Promise<
     return response.data;
 }
 
-export async function LayDanhSachGheNgoi(idLichBay: number): Promise<DanhSachGheNgoiGroupedResponse> {
-    // console.log("🚀 Sending idChuyenBay to API:", idChuyenBay);
-    const response = await api.post<DanhSachGheNgoiGroupedResponse>(`/api/ChuyenBay/DanhSachGheTheoChuyenBay?idLichBay=${idLichBay}`);
-    return response.data;
+export async function LayDanhSachGheNgoi(idLichBay: number, idTuyenBay: number): Promise<DanhSachGheNgoiGroupedResponse> {
+    try {
+        // Validate params
+        if (!idLichBay || idLichBay <= 0) {
+            throw new Error("idLichBay không hợp lệ");
+        }
+        if (!idTuyenBay || idTuyenBay <= 0) {
+            throw new Error("idTuyenBay không hợp lệ");
+        }
+        
+        console.log("🚀 Sending idLichBay and idTuyenBay to API:", idLichBay, idTuyenBay);
+        const url = `/api/ChuyenBay/DanhSachGheTheoChuyenBay?idLichBay=${idLichBay}&idTuyenBay=${idTuyenBay}`;
+        console.log("📡 API URL:", url);
+        const response = await api.post<DanhSachGheNgoiGroupedResponse>(url, {}); // Empty body
+        console.log("✅ API Response:", response.data);
+        return response.data;
+    } catch (error: any) {
+        console.error("❌ Lỗi khi lấy danh sách ghế:", error);
+        
+        // Xử lý lỗi từ API
+        if (error.response?.data) {
+            return error.response.data;
+        }
+        
+        // Lỗi validation hoặc mạng
+        return {
+            statusCode: 500,
+            message: error.message || "Lỗi kết nối server. Vui lòng thử lại.",
+            data: {
+                LoaiVe1: [],
+                LoaiVe3: [],
+                LoaiVe4: []
+            }
+        };
+    }
 }
 
 export interface SetGheNgoiRequest {
