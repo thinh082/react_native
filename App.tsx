@@ -1,24 +1,22 @@
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
-import LoginScreen from "./Screen/LoginScreen";
+import { StyleSheet } from "react-native";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "./Component/ToastConfig";
-import RegisterScreen from "./Screen/RegisterScreen";
-import Caculator from "./Screen/CaculatorScreen";
+import MenuScreen from "./Screen/MenuScreen";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import Discover from "./Screen/Discover";
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Caculator></Caculator>
-      <Toast config={toastConfig}></Toast>
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container} edges={["top", "left", "right", "bottom"]}>
+        <Discover />
+        <Toast config={toastConfig}></Toast>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
   },
 });
