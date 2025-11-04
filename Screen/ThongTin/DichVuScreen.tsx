@@ -18,6 +18,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ProfileStackParamList } from "../../Types/NavigationTypes";
+import { formatTimeByAirport } from "../../utils/timezoneConverter";
 
 type NavigationProp = NativeStackNavigationProp<ProfileStackParamList>;
 
@@ -58,6 +59,29 @@ export default function DichVuScreen() {
     const mm = String(d.getMonth() + 1).padStart(2, "0");
     const yyyy = d.getFullYear();
     return `${dd}/${mm}/${yyyy}`;
+  };
+
+  // Format datetime (ngày + giờ) theo múi giờ của sân bay
+  const formatDateTimeByAirport = (utcDateTimeString: string | null, maSanBay: string | null) => {
+    if (!utcDateTimeString || !maSanBay) return "-";
+    try {
+      const date = new Date(utcDateTimeString);
+      if (isNaN(date.getTime())) return "-";
+      
+      // Format ngày
+      const dd = String(date.getUTCDate()).padStart(2, "0");
+      const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+      const yyyy = date.getUTCFullYear();
+      const dateStr = `${dd}/${mm}/${yyyy}`;
+      
+      // Format giờ theo múi giờ sân bay
+      const timeStr = formatTimeByAirport(utcDateTimeString, maSanBay);
+      
+      return `${dateStr} ${timeStr}`;
+    } catch (error) {
+      console.error("Error formatting datetime:", error);
+      return "-";
+    }
   };
 
   const getStatusColor = (trangThai?: string | null): string => {
@@ -163,7 +187,7 @@ export default function DichVuScreen() {
         )}
         {item.thoiGianBatDau && item.thoiGianKetThuc ? (
           <Text style={styles.muted}>
-            {formatDate(item.thoiGianBatDau)} - {formatDate(item.thoiGianKetThuc)}
+            {formatDateTimeByAirport(item.thoiGianBatDau, item.diemDi)} - {formatDateTimeByAirport(item.thoiGianKetThuc, item.diemDen)}
           </Text>
         ) : null}
       </View>

@@ -1,0 +1,16 @@
+[
+    { "ma": "BKK", "ianaTimeZoneId": "Asia/Bangkok" },
+    { "ma": "CXR", "ianaTimeZoneId": "Asia/Ho_Chi_Minh" },
+    { "ma": "DAD", "ianaTimeZoneId": "Asia/Ho_Chi_Minh" },
+    { "ma": "HAN", "ianaTimeZoneId": "Asia/Ho_Chi_Minh" },
+    { "ma": "HKG", "ianaTimeZoneId": "Asia/Hong_Kong" },
+    { "ma": "HND", "ianaTimeZoneId": "Asia/Tokyo" },
+    { "ma": "ICN", "ianaTimeZoneId": "Asia/Seoul" },
+    { "ma": "KUL", "ianaTimeZoneId": "Asia/Kuala_Lumpur" },
+    { "ma": "NRT", "ianaTimeZoneId": "Asia/Tokyo" },
+    { "ma": "PQC", "ianaTimeZoneId": "Asia/Ho_Chi_Minh" },
+    { "ma": "SGN", "ianaTimeZoneId": "Asia/Ho_Chi_Minh" },
+    { "ma": "SIN", "ianaTimeZoneId": "Asia/Singapore" },
+    { "ma": "TPE", "ianaTimeZoneId": "Asia/Taipei" }
+  ]
+  

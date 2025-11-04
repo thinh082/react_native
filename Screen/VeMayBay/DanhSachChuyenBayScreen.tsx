@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
 import { LayDanhSachChuyenBay, ChuyenBayModel, TimChuyenBayRequest } from "../../services/chuyenbay";
+import { formatTimeByAirport } from "../../utils/timezoneConverter";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "Test2">;
 
@@ -89,7 +90,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
       
       if (response.statusCode === 200) {
         setChuyenBayList(response.data);
-        console.log("📊 Flights data:", response.data);
+        // console.log("📊 Flights data:", response.data);
         // Log idTuyenBay từ mỗi lichBay để debug
         response.data.forEach((chuyenBay: ChuyenBayModel) => {
           chuyenBay.lichBay.forEach((lich, idx) => {
@@ -113,12 +114,13 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
   };
 
 
-  const formatTime = (dateTimeString: string) => {
-    const date = new Date(dateTimeString);
-    return date.toLocaleTimeString('vi-VN', { 
-      hour: '2-digit', 
+  // Format thời gian theo múi giờ của sân bay
+  const formatTime = (dateTimeString: string, maSanBay: string) => {
+    return formatTimeByAirport(dateTimeString, maSanBay, {
+      locale: 'vi-VN',
+      hour: '2-digit',
       minute: '2-digit',
-      hour12: false 
+      hour12: false
     });
   };
 
@@ -148,7 +150,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
           onPress={() => {
             Alert.alert(
               "Chọn chuyến bay", 
-              `Bạn đã chọn chuyến bay ${chuyenBay.hangBay.tenHang} lúc ${formatTime(lich.thoiGianOsanBayDiUtc)}`,
+              `Bạn đã chọn chuyến bay ${chuyenBay.hangBay.tenHang} lúc ${formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi)}`,
               [
                 { text: "Hủy", style: "cancel" },
                 { text: "Xác nhận", onPress: () => {
@@ -174,8 +176,8 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
                       hangBay: chuyenBay.hangBay.tenHang,
                       sanBayDi: chuyenBay.sanBayDi.ten,
                       sanBayDen: chuyenBay.sanBayDen.ten,
-                      thoiGianDi: formatTime(lich.thoiGianOsanBayDiUtc),
-                      thoiGianDen: formatTime(lich.thoiGianOsanBayDenUtc),
+                      thoiGianDi: formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi),
+                      thoiGianDen: formatTime(lich.thoiGianOsanBayDenUtc, chuyenBay.sanBayDen.maSanBayDen),
                       maSanBayDi: chuyenBay.sanBayDi.maSanBayDi,
                       maSanBayDen: chuyenBay.sanBayDen.maSanBayDen,
                     }
@@ -187,14 +189,23 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
         >
           {/* Time row */}
           <View style={styles.timeRow}>
-            <Text style={styles.time}>{formatTime(lich.thoiGianOsanBayDiUtc)}</Text>
-            <Ionicons
-              name="airplane-outline"
-              size={20}
-              color="#3b82f6"
-              style={{ marginHorizontal: 10 }}
-            />
-            <Text style={styles.time}>{formatTime(lich.thoiGianOsanBayDenUtc)}</Text>
+            {(() => {
+              const timeDi = formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi);
+              const timeDen = formatTime(lich.thoiGianOsanBayDenUtc, chuyenBay.sanBayDen.maSanBayDen);
+              console.log(`🖥️ Rendering time Di: ${timeDi}, Den: ${timeDen} for ${chuyenBay.sanBayDi.maSanBayDi} -> ${chuyenBay.sanBayDen.maSanBayDen}`);
+              return (
+                <>
+                  <Text style={styles.time}>{timeDi}</Text>
+                  <Ionicons
+                    name="airplane-outline"
+                    size={20}
+                    color="#3b82f6"
+                    style={{ marginHorizontal: 10 }}
+                  />
+                  <Text style={styles.time}>{timeDen}</Text>
+                </>
+              );
+            })()}
           </View>
 
           {/* Airport row */}
