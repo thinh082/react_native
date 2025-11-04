@@ -16,6 +16,7 @@ import {
 import { ProfileStackParamList } from "../../Types/NavigationTypes";
 import { ChiTietDichVuHandle } from "../../services/dichvu";
 import { HuyDatVe } from "../../services/chuyenbay";
+import { formatTimeByAirport, getTimezoneByAirportCode } from "../../utils/timezoneConverter";
 
 export type ChiTietDichVuRouteProp = RouteProp<
   ProfileStackParamList,
@@ -40,6 +41,7 @@ const ChiTietDichVuScreen: React.FC = () => {
         setLoading(true);
         const response = await ChiTietDichVuHandle(idDichVu, loaiDichVu);
         if (response?.statusCode === 200) {
+          console.log("📦 ChiTietDichVu Data:", JSON.stringify(response.data, null, 2));
           setData(response.data);
         } else {
           setError(response.message || "Không thể tải chi tiết dịch vụ");
@@ -68,6 +70,43 @@ const ChiTietDichVuScreen: React.FC = () => {
       });
     } catch {
       return String(val);
+    }
+  };
+
+  // Format datetime (giờ + ngày) theo múi giờ của sân bay - format: "HH:mm, DD/MM/YYYY"
+  const formatDateTimeByAirport = (utcDateTimeString: string | null, maSanBay: string | null) => {
+    console.log("🔍 formatDateTimeByAirport called with:", { utcDateTimeString, maSanBay });
+    
+    if (!utcDateTimeString || !maSanBay) {
+      console.warn("⚠️ Missing data:", { utcDateTimeString, maSanBay });
+      return "-";
+    }
+    
+    try {
+      const date = new Date(utcDateTimeString);
+      if (isNaN(date.getTime())) {
+        console.error("❌ Invalid date:", utcDateTimeString);
+        return "-";
+      }
+      
+      // Format giờ theo múi giờ sân bay
+      const timeStr = formatTimeByAirport(utcDateTimeString, maSanBay);
+      
+      // Format ngày theo múi giờ sân bay
+      const timezone = getTimezoneByAirportCode(maSanBay);
+      const localDateStr = date.toLocaleDateString('vi-VN', {
+        timeZone: timezone,
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+      
+      const result = `${timeStr}, ${localDateStr}`;
+      console.log("✅ Format result:", result);
+      return result;
+    } catch (error) {
+      console.error("❌ Error formatting datetime:", error, { utcDateTimeString, maSanBay });
+      return "-";
     }
   };
 
@@ -225,14 +264,20 @@ const ChiTietDichVuScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Text style={styles.label}>Thời gian khởi hành:</Text>
               <Text style={styles.value}>
-                {formatDate(data.thoiGianBatDau)}
+                {formatDateTimeByAirport(
+                  data.thoiGianBatDau || (data as any).ThoiGianBatDau, 
+                  data.maSanBayDi || (data as any).MaSanBayDi
+                )}
               </Text>
             </View>
 
             <View style={styles.infoRow}>
               <Text style={styles.label}>Thời gian đến:</Text>
               <Text style={styles.value}>
-                {formatDate(data.thoiGianKetThuc)}
+                {formatDateTimeByAirport(
+                  data.thoiGianKetThuc || (data as any).ThoiGianKetThuc, 
+                  data.maSanBayDen || (data as any).MaSanBayDen
+                )}
               </Text>
             </View>
           </View>

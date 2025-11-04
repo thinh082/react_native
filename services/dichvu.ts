@@ -44,6 +44,8 @@ export interface ChiTietDichVuData {
     ngayDat: string;
     diemDi: string;
     diemDen: string;
+    maSanBayDi: string;
+    maSanBayDen: string;
     thoiGianBatDau: string | null;
     thoiGianKetThuc: string | null;
 }
