@@ -23,15 +23,15 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const rootNavigation = useNavigation();
   
   // Debug route params chi tiết
-  console.log("📋 Full route object:", route);
-  console.log("📋 route.params:", route.params);
-  console.log("📋 route.params?.idTuyenBay:", route.params?.idTuyenBay);
-  console.log("📋 typeof route.params?.idTuyenBay:", typeof route.params?.idTuyenBay);
+  // console.log("📋 Full route object:", route);
+  // console.log("📋 route.params:", route.params);
+  // console.log("📋 route.params?.idTuyenBay:", route.params?.idTuyenBay);
+  // console.log("📋 typeof route.params?.idTuyenBay:", typeof route.params?.idTuyenBay);
   
   const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {} };
   
-  // Debug route params sau khi destructure
-  console.log("📋 After destructure - idTuyenBay:", idTuyenBay, "idLichBay:", idLichBay, "idChuyenBay:", idChuyenBay);
+  // // Debug route params sau khi destructure
+  // console.log("📋 After destructure - idTuyenBay:", idTuyenBay, "idLichBay:", idLichBay, "idChuyenBay:", idChuyenBay);
   
   // Validate idTuyenBay
   if (!idTuyenBay || idTuyenBay <= 0) {
@@ -44,7 +44,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   
   // Validate idLichBay
   if (!idLichBay || idLichBay <= 0) {
-    console.error("❌ Invalid idLichBay:", idLichBay);
+    // console.error("❌ Invalid idLichBay:", idLichBay);
     Alert.alert("Lỗi", "Không tìm thấy thông tin lịch bay", [
       { text: "OK", onPress: () => navigation.goBack() }
     ]);
@@ -61,7 +61,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [settingSeat, setSettingSeat] = useState(false);
   
-  // State cho ghế người khác đang chọn (real-time)
+  // State cho ghế người khác đang chọn 
   const [lockedByOthers, setLockedByOthers] = useState<Set<number>>(new Set());
   
   // User ID hiện tại để filter SignalR updates
@@ -121,7 +121,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           Alert.alert("Lỗi", response.message || "Không thể bỏ chọn ghế");
         }
       } catch (error) {
-        console.error("❌ Error releasing seat:", error);
+        // console.error("Error releasing seat:", error);
         Alert.alert("Lỗi", "Không thể bỏ chọn ghế. Vui lòng thử lại.");
       } finally {
         setSettingSeat(false);
@@ -158,7 +158,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           Alert.alert("Lỗi", response.message || "Không thể chọn ghế");
         }
       } catch (error) {
-        console.error("❌ Error setting seat:", error);
+        // console.error("Error setting seat:", error);
         Alert.alert("Lỗi", "Không thể chọn ghế. Vui lòng thử lại.");
       } finally {
         setSettingSeat(false);
@@ -219,10 +219,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         const userInfo = await ThongTinCoBanHandle();
         if (userInfo?.statusCode === 200 && userInfo.data.idTaiKhoan) {
           setCurrentUserId(userInfo.data.idTaiKhoan);
-          console.log('✅ Đã lấy userId:', userInfo.data.idTaiKhoan);
+          // console.log('✅ Đã lấy userId:', userInfo.data.idTaiKhoan);
         }
       } catch (error) {
-        console.error('❌ Lỗi khi lấy userId:', error);
+        // console.error('❌ Lỗi khi lấy userId:', error);
       }
     };
     
@@ -233,11 +233,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   useEffect(() => {
     // ❌ Nếu chưa có userId, không setup SignalR
     if (!currentUserId) {
-      console.log('⏳ Đang chờ userId...');
+      // console.log('⏳ Đang chờ userId...');
       return;
     }
     
-    console.log('🚀 Setup SignalR với userId:', currentUserId);
+    // console.log('🚀 Setup SignalR với userId:', currentUserId);
     
     const setupSignalR = async () => {
       try {
@@ -247,17 +247,17 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         // Tham gia group cho chuyến bay này (theo idLichBay)
         const groupName = `Flight_${idLichBay}`;
         await signalRService.joinGroup(groupName);
-        console.log('✅ Joined group:', groupName);
+        // console.log('✅ Joined group:', groupName);
         
         // Lắng nghe updates từ server
         signalRService.onReceiveGheNgoiUpdate((data) => {
-          console.log('📡 Received SignalR update:', data);
+          // console.log('📡 Received SignalR update:', data);
           
           // ✅ QUAN TRỌNG: Chỉ hiển thị ghế của người khác chọn (không phải của mình)
           const updateUserId = data.userId || data.UserId;
           if (updateUserId === currentUserId) {
             // Đây là ghế của chính mình → BỎ QUA (không thêm vào lockedByOthers)
-            console.log('ℹ️ Ghế của chính mình, bỏ qua');
+            // console.log('ℹ️ Ghế của chính mình, bỏ qua');
             return;
           }
           
@@ -267,12 +267,12 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           
           if (seatIds && Array.isArray(seatIds)) {
             if (status === 2) {
-              // Ghế được lock bởi user KHÁC (không phải mình) → Màu xanh lục
-              console.log('🟢 Ghế bị khóa bởi người khác:', seatIds);
+              // Ghế được lock bởi user khác
+              // console.log('🟢 Ghế bị khóa bởi người khác:', seatIds);
               setLockedByOthers(prev => new Set([...prev, ...seatIds]));
             } else if (status === 1) {
               // Ghế được release → Xóa khỏi locked
-              console.log('🔓 Ghế được giải phóng:', seatIds);
+              // console.log('🔓 Ghế được giải phóng:', seatIds);
               setLockedByOthers(prev => {
                 const newSet = new Set(prev);
                 seatIds.forEach((id: number) => newSet.delete(id));
@@ -283,7 +283,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         });
         
       } catch (error) {
-        console.error('❌ SignalR setup failed:', error);
+        // console.error('❌ SignalR setup failed:', error);
       }
     };
 
@@ -291,7 +291,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
     // Cleanup khi component unmount hoặc dependencies thay đổi
     return () => {
-      console.log('🧹 Cleanup SignalR');
+      // console.log('🧹 Cleanup SignalR');
       const groupName = `Flight_${idLichBay}`;
       signalRService.leaveGroup(groupName);
       signalRService.offReceiveGheNgoiUpdate();
@@ -343,7 +343,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         setShowModal(true);
       }
     } catch (error: any) {
-      console.error("❌ Error calling middlewareCCCD:", error);
+      // console.error("❌ Error calling middlewareCCCD:", error);
       
       // Kiểm tra nếu error có response data (403, 401, etc.)
       if (error?.response?.data) {
@@ -433,11 +433,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           }
         } else {
           const errorMsg = response.message || "Có lỗi xảy ra khi tải danh sách ghế";
-          console.error("❌ API Error:", errorMsg, response);
+          // console.error("❌ API Error:", errorMsg, response);
           setError(errorMsg);
         }
       } catch (err: any) {
-        console.error("❌ Error fetching seats:", err);
+        // console.error("❌ Error fetching seats:", err);
         const errorMsg = err?.message || err?.response?.data?.message || "Không thể kết nối đến server";
         setError(errorMsg);
       } finally {
@@ -597,7 +597,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
                 
                 const numericIdLichBay = Number(idLichBay);
                 const numericIdTuyenBay = Number(idTuyenBay);
-                console.log("🚀 Retry fetching seats with idLichBay:", numericIdLichBay, "idTuyenBay:", numericIdTuyenBay);
+                // console.log("🚀 Retry fetching seats with idLichBay:", numericIdLichBay, "idTuyenBay:", numericIdTuyenBay);
                 const response = await LayDanhSachGheNgoi(numericIdLichBay, numericIdTuyenBay);
                 if (response.statusCode === 200) {
                   const data: any = response.data || {};
