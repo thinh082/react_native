@@ -5,47 +5,34 @@ interface AirportTimezone {
   ianaTimeZoneId: string;
 }
 
-/**
- * Lấy IANA timezone ID từ mã sân bay
- * @param maSanBay Mã sân bay (VD: "SGN", "HAN", "BKK")
- * @returns IANA timezone ID hoặc "Asia/Ho_Chi_Minh" nếu không tìm thấy
- */
 export function getTimezoneByAirportCode(maSanBay: string): string {
   const timezones = airportTimezones as AirportTimezone[];
   const airport = timezones.find(tz => tz.ma === maSanBay.toUpperCase());
-  return airport?.ianaTimeZoneId || "Asia/Ho_Chi_Minh"; // Default to Vietnam timezone
+  return airport?.ianaTimeZoneId || "Asia/Ho_Chi_Minh"; 
 }
 
-/**
- * Lookup table cho timezone offsets (giờ so với UTC)
- * Các giá trị này là cố định và không thay đổi theo DST
- */
 const TIMEZONE_OFFSETS: { [key: string]: number } = {
-  'Asia/Ho_Chi_Minh': 7,      // Vietnam (UTC+7)
-  'Asia/Bangkok': 7,          // Thailand (UTC+7)
-  'Asia/Hong_Kong': 8,        // Hong Kong (UTC+8)
-  'Asia/Tokyo': 9,            // Japan (UTC+9)
-  'Asia/Seoul': 9,            // South Korea (UTC+9)
-  'Asia/Kuala_Lumpur': 8,     // Malaysia (UTC+8)
-  'Asia/Singapore': 8,        // Singapore (UTC+8)
-  'Asia/Taipei': 8,           // Taiwan (UTC+8)
+  'Asia/Ho_Chi_Minh': 7,      
+  'Asia/Bangkok': 7,          
+  'Asia/Hong_Kong': 8,        
+  'Asia/Tokyo': 9,            
+  'Asia/Seoul': 9,            
+  'Asia/Kuala_Lumpur': 8,     
+  'Asia/Singapore': 8,        
+  'Asia/Taipei': 8,           
 };
 
-/**
- * Tính offset (giờ) của timezone so với UTC
- * @param timezone IANA timezone ID (VD: "Asia/Ho_Chi_Minh")
- * @returns Offset tính bằng giờ (VD: 7 cho UTC+7)
- */
+
 function getTimezoneOffset(timezone: string): number {
   // Nếu có trong lookup table, trả về ngay
   if (TIMEZONE_OFFSETS[timezone]) {
     return TIMEZONE_OFFSETS[timezone];
   }
   
-  // Nếu không có, thử tính toán động (có thể không chính xác 100% do DST)
+
   try {
-    const now = new Date();
-    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60 * 1000);
+    const now = new Date(); // này lấy ngày theo utc local á
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60 * 1000); // lấy giây từ 1-1-1990 + 
     const localTime = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
     const offsetMs = localTime.getTime() - utcTime;
     const offsetHours = offsetMs / (1000 * 60 * 60);
@@ -57,13 +44,6 @@ function getTimezoneOffset(timezone: string): number {
   }
 }
 
-/**
- * Format thời gian UTC sang múi giờ của sân bay
- * @param utcDateTimeString Chuỗi datetime UTC (VD: "2024-01-01T10:00:00Z")
- * @param maSanBay Mã sân bay
- * @param options Options cho format (locale, hour12, etc.)
- * @returns Chuỗi thời gian đã format theo timezone của sân bay
- */
 export function formatTimeByAirport(
   utcDateTimeString: string, 
   maSanBay: string,
@@ -92,13 +72,6 @@ export function formatTimeByAirport(
     
     const timezone = getTimezoneByAirportCode(maSanBay);
     
-    // Debug logging
-    console.log(`🕐 Format time for airport ${maSanBay}:`, {
-      originalString: utcDateTimeString,
-      normalizedString: utcString,
-      utcDate: utcDate.toISOString(),
-      timezone: timezone
-    });
     
     // Lấy UTC hours và minutes
     const utcHours = utcDate.getUTCHours();
@@ -124,7 +97,6 @@ export function formatTimeByAirport(
     
     const result = `${hour}:${minute}`;
     
-    console.log(`✅ Formatted time: ${result} (UTC ${utcHours}:${utcMinutes.toString().padStart(2, '0')} + ${offsetHours}h = ${result})`);
     
     return result;
   } catch (error) {

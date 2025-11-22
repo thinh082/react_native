@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
@@ -27,6 +28,8 @@ export default function ChuyenBayScreen() {
   const [showPickerDen, setShowPickerDen] = useState(false);
   const [hanhKhach, setHanhKhach] = useState("1 hành khách");
   const [hangBay, setHangBay] = useState("1"); // Mặc định chọn Vietnam Airlines
+  const [giaMin, setGiaMin] = useState(0);
+  const [giaMax, setGiaMax] = useState(10000000); // Giá max mặc định
 
   // Hàm đổi chỗ điểm đi và điểm đến
   const swapAirports = () => {
@@ -35,7 +38,6 @@ export default function ChuyenBayScreen() {
     setDiemDen(temp);
   };
 
-  // Hàm lấy tên sân bay từ mã
   const getAirportName = (code: string) => {
     const airport = SanBayData.find(item => item.Ma === code);
     return airport ? airport.Ten : code;
@@ -144,56 +146,51 @@ export default function ChuyenBayScreen() {
             </Picker>
           </View>
         </View>
+      </View>   
+
+      {/* Giá tối thiểu và tối đa */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Ionicons name="cash-outline" size={20} color="#10b981" />
+          <Text style={styles.cardLabel}>Khoảng giá (VNĐ)</Text>
+        </View>
+        <View style={styles.priceRow}>
+          <View style={styles.priceInputContainer}>
+            <Text style={styles.priceLabel}>Giá tối thiểu</Text>
+            <TextInput
+              style={styles.priceInput}
+              placeholder="0"
+              keyboardType="numeric"
+              value={giaMin.toString()}
+              onChangeText={(text) => {
+                const value = parseInt(text) || 0;
+                if (value >= 0) {
+                  setGiaMin(value);
+                } else {
+                  Alert.alert("Thông báo", "Giá tối thiểu phải lớn hơn hoặc bằng 0");
+                }
+              }}
+            />
+          </View>
+          <View style={styles.priceInputContainer}>
+            <Text style={styles.priceLabel}>Giá tối đa</Text>
+            <TextInput
+              style={styles.priceInput}
+              placeholder="50000000"
+              keyboardType="numeric"
+              value={giaMax.toString()}
+              onChangeText={(text) => {
+                const value = parseInt(text) || 50000000;
+                if (value <= 50000000) {
+                  setGiaMax(value);
+                } else {
+                  Alert.alert("Thông báo", "Giá tối đa không được vượt quá 50 triệu");
+                }
+              }}
+            />
+          </View>
+        </View>
       </View>
-
-      {/* Ngày đi / Ngày đến */}
-      {/* <View style={[styles.card, styles.rowBetween]}>
-        <TouchableOpacity
-          style={styles.dateBox}
-          onPress={() => setShowPickerDi(true)}
-        >
-          <Ionicons name="calendar-outline" size={20} color="#3b82f6" />
-          <Text style={styles.dateText}>
-            {formatDate(ngayDi)}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.dateBox}
-          onPress={() => setShowPickerDen(true)}
-        >
-          <Ionicons name="calendar-outline" size={20} color="#f97316" />
-          <Text style={styles.dateText}>
-            {formatDate(ngayDen)}
-          </Text>
-        </TouchableOpacity>
-      </View> */}
-
-      {/* DateTimePicker tạm thời comment theo yêu cầu */}
-      {/* {false && showPickerDi && (
-        <DateTimePicker
-          value={ngayDi}
-          mode="date"
-          display="default"
-          onChange={(e, selectedDate) => {
-            setShowPickerDi(false);
-            if (selectedDate) setNgayDi(selectedDate);
-          }}
-        />
-      )}
-      {false && showPickerDen && (
-        <DateTimePicker
-          value={ngayDen}
-          mode="date"
-          display="default"
-          onChange={(e, selectedDate) => {
-            setShowPickerDen(false);
-            if (selectedDate) setNgayDen(selectedDate);
-          }}
-        />
-      )} */}
-
-      {/* Input giá tạm thời xoá theo yêu cầu */}
 
       {/* Hành khách
       <View style={styles.card}>
@@ -218,13 +215,15 @@ export default function ChuyenBayScreen() {
         onPress={() => {
           // Chuyển đổi hạng vé thành IdLoaiVe
           const idLoaiVe = hangVe === "Phổ thông" ? 1 : hangVe === "Thương gia" ? 3 : 4;
-          
+
           navigation.navigate("Test2", {
             IdLoaiVe: idLoaiVe,
             IdHangBay: parseInt(hangBay),
             MaSanBayDi: diemDi,
             MaSanBayDen: diemDen,
-            NgayDi: formatDate(ngayDi)
+            NgayDi: formatDate(ngayDi),
+            GiaMin: giaMin,
+            GiaMax: giaMax
           });
         }}
       >
@@ -343,4 +342,29 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
   },
+  priceRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 15,
+  },
+  priceInputContainer: {
+    flex: 1,
+  },
+  priceLabel: {
+    fontSize: 12,
+    color: "#64748b",
+    marginBottom: 5,
+    fontWeight: "500",
+  },
+  priceInput: {
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    backgroundColor: "#f9fafb",
+    color: "#111827",
+  }
 });
+

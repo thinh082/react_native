@@ -21,21 +21,12 @@ type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
 export default function SeatSelectionScreen({ route, navigation }: Props) {
   const rootNavigation = useNavigation();
+
+
+  const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo, idLoaiVe } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {}, idLoaiVe: 1 };
   
-  // Debug route params chi tiết
-  // console.log("📋 Full route object:", route);
-  // console.log("📋 route.params:", route.params);
-  // console.log("📋 route.params?.idTuyenBay:", route.params?.idTuyenBay);
-  // console.log("📋 typeof route.params?.idTuyenBay:", typeof route.params?.idTuyenBay);
-  
-  const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {} };
-  
-  // // Debug route params sau khi destructure
-  // console.log("📋 After destructure - idTuyenBay:", idTuyenBay, "idLichBay:", idLichBay, "idChuyenBay:", idChuyenBay);
-  
-  // Validate idTuyenBay
+
   if (!idTuyenBay || idTuyenBay <= 0) {
-    console.error("❌ Invalid idTuyenBay:", idTuyenBay);
     Alert.alert("Lỗi", "Không tìm thấy thông tin tuyến bay", [
       { text: "OK", onPress: () => navigation.goBack() }
     ]);
@@ -168,7 +159,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
   // Hàm bắt đầu countdown
   const startCountdown = () => {
-    setCountdown(300); // 300 giây = 5 phút
+    setCountdown(300); 
     setShowCountdown(true);
     
     // Clear timer cũ nếu có
@@ -219,10 +210,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         const userInfo = await ThongTinCoBanHandle();
         if (userInfo?.statusCode === 200 && userInfo.data.idTaiKhoan) {
           setCurrentUserId(userInfo.data.idTaiKhoan);
-          // console.log('✅ Đã lấy userId:', userInfo.data.idTaiKhoan);
+
         }
       } catch (error) {
-        // console.error('❌ Lỗi khi lấy userId:', error);
+        console.error('Lỗi khi lấy userId:', error);
       }
     };
     
@@ -231,13 +222,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
   // Kết nối SignalR và lắng nghe real-time updates
   useEffect(() => {
-    // ❌ Nếu chưa có userId, không setup SignalR
     if (!currentUserId) {
-      // console.log('⏳ Đang chờ userId...');
       return;
     }
     
-    // console.log('🚀 Setup SignalR với userId:', currentUserId);
     
     const setupSignalR = async () => {
       try {
@@ -247,31 +235,25 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         // Tham gia group cho chuyến bay này (theo idLichBay)
         const groupName = `Flight_${idLichBay}`;
         await signalRService.joinGroup(groupName);
-        // console.log('✅ Joined group:', groupName);
         
         // Lắng nghe updates từ server
         signalRService.onReceiveGheNgoiUpdate((data) => {
-          // console.log('📡 Received SignalR update:', data);
           
-          // ✅ QUAN TRỌNG: Chỉ hiển thị ghế của người khác chọn (không phải của mình)
           const updateUserId = data.userId || data.UserId;
           if (updateUserId === currentUserId) {
-            // Đây là ghế của chính mình → BỎ QUA (không thêm vào lockedByOthers)
             // console.log('ℹ️ Ghế của chính mình, bỏ qua');
             return;
           }
           
-          // Cập nhật trạng thái ghế khi nhận được update
           const seatIds = data.seats || data.Seats;
           const status = data.idTrangThai || data.IdTrangThai;
           
           if (seatIds && Array.isArray(seatIds)) {
             if (status === 2) {
-              // Ghế được lock bởi user khác
               // console.log('🟢 Ghế bị khóa bởi người khác:', seatIds);
               setLockedByOthers(prev => new Set([...prev, ...seatIds]));
             } else if (status === 1) {
-              // Ghế được release → Xóa khỏi locked
+
               // console.log('🔓 Ghế được giải phóng:', seatIds);
               setLockedByOthers(prev => {
                 const newSet = new Set(prev);
@@ -283,7 +265,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         });
         
       } catch (error) {
-        // console.error('❌ SignalR setup failed:', error);
+        // console.error('SignalR setup failed:', error);
       }
     };
 
@@ -291,7 +273,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
     // Cleanup khi component unmount hoặc dependencies thay đổi
     return () => {
-      // console.log('🧹 Cleanup SignalR');
+      // console.log('Cleanup SignalR');
       const groupName = `Flight_${idLichBay}`;
       signalRService.leaveGroup(groupName);
       signalRService.offReceiveGheNgoiUpdate();
@@ -325,7 +307,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         // Chuyển sang màn hình thanh toán
         const selectedSeatsArray = danhSachGhe
           .filter(g => selectedGheIds.has(g.id))
-          .map(g => ({ id: g.id, soGhe: g.soGhe, gia: g.gia || 0 }));
+          .map(g => ({ id: g.id, soGhe: g.soGhe, gia: 0 })); // Giá sẽ được tính từ lichBay.gia * số lượng ghế
 
         navigation.navigate('ThanhToanFlight', {
           idChuyenBay: Number(idChuyenBay || idTuyenBay),
@@ -336,6 +318,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           thoiGianDi: chuyenBayInfo?.thoiGianDi || '',
           thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
           selectedSeats: selectedSeatsArray,
+          giaLichBay: chuyenBayInfo?.gia || 100000, // Lấy giá từ chuyenBayInfo
         });
       } else {
         // Hiển thị modal cảnh báo
@@ -343,7 +326,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         setShowModal(true);
       }
     } catch (error: any) {
-      // console.error("❌ Error calling middlewareCCCD:", error);
+      // console.error("Error calling middlewareCCCD:", error);
       
       // Kiểm tra nếu error có response data (403, 401, etc.)
       if (error?.response?.data) {
@@ -449,18 +432,18 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   }, [idLichBay, idTuyenBay]);
 
 
-  // Phân loại ghế theo yêu cầu API
-  const ghePhoThong = gheLoaiVe1; // LoaiVe1
-  const gheHangDacBiet = gheLoaiVe4; // LoaiVe4
-  const gheThuongGia = gheLoaiVe3; // LoaiVe3
+  // Phân loại ghế theo yêu cầu API và lọc theo idLoaiVe từ ChuyenBayScreen
+  const ghePhoThong = idLoaiVe === 1 ? gheLoaiVe1 : [];
+  const gheHangDacBiet = idLoaiVe === 4 ? gheLoaiVe4 : []; 
+  const gheThuongGia = idLoaiVe === 3 ? gheLoaiVe3 : []; 
 
   // Hàm render ghế đơn lẻ
   const renderSeat = (item: GheNgoiModel) => {
     const isSelected = selectedSeats.has(item.soGhe);
     const isLockedByOthers = lockedByOthers.has(item.id);
-    const isBooked = item.idTrangThai === 2; // Ghế đã được đặt rồi
+    const isBooked = item.idTrangThai === 2; 
     
-    // Xác định màu sắc theo trạng thái
+
     const seatStyle = [
       styles.seat,
       isBooked && styles.bookedSeat, // Xám nhạt - đã đặt
@@ -489,7 +472,6 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     return seats.find(seat => seat.soGhe.endsWith(column));
   };
 
-  // Hàm render layout Business Class (2-2: A,B,C,D)
   const renderBusinessClass = (seats: GheNgoiModel[]) => {
     // Nhóm ghế theo hàng
     const rows: { [key: string]: GheNgoiModel[] } = {};

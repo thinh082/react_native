@@ -32,6 +32,7 @@ type FlightPaymentParams = {
   thoiGianDi: string; // ISO or display string
   thoiGianDen: string; // ISO or display string
   selectedSeats: SeatItem[];
+  giaLichBay?: number;
 };
 
 type RouteParams = RouteProp<Record<string, FlightPaymentParams>, string>;
@@ -47,6 +48,7 @@ export default function ThanhToanScreen() {
     thoiGianDi = "",
     thoiGianDen = "",
     selectedSeats = [],
+    giaLichBay,
   } = (route.params || {}) as FlightPaymentParams;
 
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
@@ -58,8 +60,9 @@ export default function ThanhToanScreen() {
   const HUB_URL = "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
 
   const baseTotal = useMemo(() => {
-    return selectedSeats.reduce((sum, s) => sum + (s.gia || 0), 0);
-  }, [selectedSeats]);
+    // Giá = lichBay.gia * số lượng ghế đã chọn
+    return selectedSeats.length * (giaLichBay || 0);
+  }, [selectedSeats, giaLichBay]);
 
   const totalPrice = useMemo(() => {
     let tong = baseTotal;
@@ -195,16 +198,27 @@ export default function ThanhToanScreen() {
           {selectedSeats.length === 0 ? (
             <Text style={styles.emptyText}>Chưa có ghế nào được chọn</Text>
           ) : (
-            <View>
+            <View style={styles.seatsContainer}>
               {selectedSeats.map((item, idx) => (
                 <View key={`${item.id}-${idx}`} style={styles.seatItem}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.seatLabel}>Số ghế</Text>
-                    <Text style={styles.seatValue}>{item.soGhe}</Text>
+                  <View style={styles.seatInfo}>
+                    <Ionicons name="person-outline" size={20} color="#4A90E2" />
+                    <View style={styles.seatDetails}>
+                      <Text style={styles.seatLabel}>Ghế {item.soGhe}</Text>
+                      <Text style={styles.seatClass}>Hạng phổ thông</Text>
+                    </View>
                   </View>
-                  <Text style={styles.seatPrice}>{formatPrice(item.gia || 0)}</Text>
+                  <View style={styles.seatPriceContainer}>
+                    <Text style={styles.seatPrice}>{formatPrice(giaLichBay || 0)}</Text>
+                    <Text style={styles.seatPriceLabel}>/người</Text>
+                  </View>
                 </View>
               ))}
+              <View style={styles.seatsSummary}>
+                <Text style={styles.seatsSummaryText}>
+                  Tổng {selectedSeats.length} ghế • {formatPrice(selectedSeats.length * (giaLichBay || 0))}
+                </Text>
+              </View>
             </View>
           )}
         </View>
@@ -371,18 +385,68 @@ const styles = StyleSheet.create({
   value: { fontSize: 16, fontWeight: "700", color: "#333", marginTop: 4 },
 
   emptyText: { color: "#666", fontStyle: "italic" },
+  seatsContainer: {
+    backgroundColor: "#f8f9fa",
+    borderRadius: 12,
+    padding: 12,
+  },
   seatItem: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     backgroundColor: "#fff",
     borderRadius: 10,
     paddingVertical: 12,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
+    marginBottom: 8,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 2,
+    elevation: 1,
   },
-  separator: { height: 8 },
-  seatLabel: { fontSize: 12, color: "#666" },
-  seatValue: { fontSize: 16, fontWeight: "700", color: "#333", marginTop: 2 },
-  seatPrice: { fontSize: 16, fontWeight: "700", color: "#0a8f3f" },
+  seatInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  seatDetails: {
+    marginLeft: 12,
+  },
+  seatLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1e293b",
+  },
+  seatClass: {
+    fontSize: 12,
+    color: "#64748b",
+    marginTop: 2,
+  },
+  seatPriceContainer: {
+    alignItems: "flex-end",
+  },
+  seatPrice: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#059669",
+  },
+  seatPriceLabel: {
+    fontSize: 12,
+    color: "#6b7280",
+  },
+  seatsSummary: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#e5e7eb",
+    alignItems: "center",
+  },
+  seatsSummaryText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#374151",
+  },
 
   totalBox: {
     flexDirection: "row",

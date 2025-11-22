@@ -17,7 +17,7 @@ import { formatTimeByAirport } from "../../utils/timezoneConverter";
 type Props = NativeStackScreenProps<FlightStackParamList, "Test2">;
 
 export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
-  const { IdLoaiVe, IdHangBay, MaSanBayDi, MaSanBayDen, NgayDi } = route.params;
+  const { IdLoaiVe, IdHangBay, MaSanBayDi, MaSanBayDen, NgayDi, GiaMin, GiaMax } = route.params;
   
   // Debug params
   // console.log("📋 Route params:", route.params);
@@ -81,7 +81,9 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
         IdHangBay,
         MaSanBayDi,
         MaSanBayDen,
-        NgayDi: selectedDate, // Sử dụng selectedDate thay vì NgayDi từ params
+        NgayDi: selectedDate, 
+        GiaMin,
+        GiaMax
       };
 
       // console.log("🔍 Fetching flights with params:", searchParams);
@@ -94,19 +96,12 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
         // Log idTuyenBay từ mỗi lichBay để debug
         response.data.forEach((chuyenBay: ChuyenBayModel) => {
           chuyenBay.lichBay.forEach((lich, idx) => {
-            console.log(`📋 ChuyenBay ${chuyenBay.id} - LichBay ${idx}: idTuyenBay = ${lich.idTuyenBay}, id = ${lich.id}`);
           });
         });
       } else {
         setError(response.message || "Có lỗi xảy ra khi tải danh sách chuyến bay");
       }
     } catch (err: any) {
-      // console.error("❌ Error fetching flights:", err);
-      // console.error("❌ Error details:", {
-      //   message: err?.message,
-      //   status: err?.response?.status,
-      //   data: err?.response?.data
-      // });
       setError("Có lỗi xảy ra khi tải danh sách chuyến bay");
     } finally {
       setLoading(false);
@@ -154,12 +149,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
               [
                 { text: "Hủy", style: "cancel" },
                 { text: "Xác nhận", onPress: () => {
-                  console.log("📋 Selected flight lich object:", lich);
-                  console.log("🚀 Navigating to GheNgoi with params:", {
-                    idTuyenBay: lich.idTuyenBay,
-                    idChuyenBay: chuyenBay.id,
-                    idLichBay: lich.id
-                  });
+                  
                   
                   // Validate idTuyenBay trước khi navigate
                   if (!lich.idTuyenBay || lich.idTuyenBay <= 0) {
@@ -168,7 +158,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
                   }
                   
                   // Navigate to GheNgoi screen with idTuyenBay
-                  navigation.navigate("GheNgoi", { 
+                  navigation.navigate("GheNgoi", {
                     idTuyenBay: lich.idTuyenBay,
                     idChuyenBay: chuyenBay.id,
                     idLichBay: lich.id,
@@ -180,7 +170,9 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
                       thoiGianDen: formatTime(lich.thoiGianOsanBayDenUtc, chuyenBay.sanBayDen.maSanBayDen),
                       maSanBayDi: chuyenBay.sanBayDi.maSanBayDi,
                       maSanBayDen: chuyenBay.sanBayDen.maSanBayDen,
-                    }
+                      gia: lich.gia,
+                    },
+                    idLoaiVe: IdLoaiVe
                   });
                 }}
               ]
@@ -192,7 +184,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
             {(() => {
               const timeDi = formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi);
               const timeDen = formatTime(lich.thoiGianOsanBayDenUtc, chuyenBay.sanBayDen.maSanBayDen);
-              console.log(`🖥️ Rendering time Di: ${timeDi}, Den: ${timeDen} for ${chuyenBay.sanBayDi.maSanBayDi} -> ${chuyenBay.sanBayDen.maSanBayDen}`);
+              
               return (
                 <>
                   <Text style={styles.time}>{timeDi}</Text>
@@ -223,9 +215,9 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
               <Text style={styles.class}>Phổ thông</Text>
             </View>
             <View style={{ alignItems: "flex-end" }}>
-              <Text style={styles.price}>Liên hệ/người</Text>
+              <Text style={styles.price}>{lich.gia ? `${lich.gia.toLocaleString("vi-VN")} đ/người` : "Liên hệ/người"}</Text>
               <Text style={[styles.status, { color: "#16a34a" }]}>
-                Còn chỗ
+                Còn {lich.soLuongGhe || 0} chỗ
               </Text>
             </View>
           </View>

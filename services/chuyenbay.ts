@@ -7,6 +7,8 @@ export interface TimChuyenBayRequest {
     MaSanBayDi: string;
     MaSanBayDen: string;
     NgayDi: string;
+    GiaMin: number;
+    GiaMax: number;
 }
 
 export interface ChuyenBayResponse {
@@ -38,6 +40,8 @@ export interface LichBayModel {
     thoiGianOsanBayDiUtc: string;
     thoiGianOsanBayDenUtc: string;
     thoiGianBay: number;
+    gia: number;
+    soLuongGhe: number;
 }
 
 export interface GheNgoiModel {
@@ -46,7 +50,6 @@ export interface GheNgoiModel {
     idLoaiVe: number;
     soGhe: string;
     idTrangThai: number;
-    gia: number;
 }
 
 export interface DanhSachGheNgoiResponse {
