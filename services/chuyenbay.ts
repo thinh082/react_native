@@ -9,6 +9,7 @@ export interface TimChuyenBayRequest {
     NgayDi: string;
     GiaMin: number;
     GiaMax: number;
+    idTienNghi: string;
 }
 
 export interface ChuyenBayResponse {
@@ -42,6 +43,7 @@ export interface LichBayModel {
     thoiGianBay: number;
     gia: number;
     soLuongGhe: number;
+    tenTienIch?: string[];
 }
 
 export interface GheNgoiModel {

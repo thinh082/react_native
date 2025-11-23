@@ -58,6 +58,7 @@ export type FlightStackParamList = {
     NgayDi: string;
     GiaMin: number;
     GiaMax: number;
+    idTienNghi?: string;
   };
   Test3: undefined;
   GheNgoi: {

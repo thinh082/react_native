@@ -16,6 +16,7 @@ import { FlightStackParamList } from "../../Types/NavigationTypes";
 import { useNavigation } from "@react-navigation/native";
 import SanBayData from "../../data/SanBay.json";
 import HangBayData from "../../data/HangBay.json";
+import TienNghiData from "../../data/TienNghi.json";
 type LoginNavprop = NativeStackNavigationProp<FlightStackParamList, "Test">;
 export default function ChuyenBayScreen() {
   const navigation = useNavigation<LoginNavprop>();
@@ -30,6 +31,8 @@ export default function ChuyenBayScreen() {
   const [hangBay, setHangBay] = useState("1"); // Mặc định chọn Vietnam Airlines
   const [giaMin, setGiaMin] = useState(0);
   const [giaMax, setGiaMax] = useState(10000000); // Giá max mặc định
+  const [selectedTienNghi, setSelectedTienNghi] = useState<string[]>([]);
+  const [showTienNghiDropdown, setShowTienNghiDropdown] = useState(false);
 
   // Hàm đổi chỗ điểm đi và điểm đến
   const swapAirports = () => {
@@ -49,6 +52,22 @@ export default function ChuyenBayScreen() {
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${day}-${month}-${year}`;
+  };
+
+  // Hàm xử lý chọn/bỏ chọn tiện nghi
+  const toggleTienNghi = (id: string) => {
+    setSelectedTienNghi(prev => {
+      if (prev.includes(id)) {
+        return prev.filter(item => item !== id);
+      } else {
+        return [...prev, id];
+      }
+    });
+  };
+
+  // Hàm lấy chuỗi ID tiện nghi đã chọn
+  const getTienNghiString = () => {
+    return selectedTienNghi.length > 0 ? selectedTienNghi.join(',') : '';
   };
 
   return (
@@ -172,7 +191,7 @@ export default function ChuyenBayScreen() {
               }}
             />
           </View>
-          <View style={styles.priceInputContainer}>
+          <View style={[styles.priceInputContainer, styles.priceInputContainerLast]}>
             <Text style={styles.priceLabel}>Giá tối đa</Text>
             <TextInput
               style={styles.priceInput}
@@ -190,6 +209,58 @@ export default function ChuyenBayScreen() {
             />
           </View>
         </View>
+      </View>
+
+      {/* Tiện nghi */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Ionicons name="star-outline" size={20} color="#8b5cf6" />
+          <Text style={styles.cardLabel}>Tiện nghi</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.dropdownButton}
+          onPress={() => setShowTienNghiDropdown(!showTienNghiDropdown)}
+        >
+          <Text style={styles.dropdownButtonText}>
+            {selectedTienNghi.length > 0
+              ? `Đã chọn ${selectedTienNghi.length} tiện nghi`
+              : "Chọn tiện nghi"}
+          </Text>
+          <Ionicons
+            name={showTienNghiDropdown ? "chevron-up" : "chevron-down"}
+            size={20}
+            color="#64748b"
+          />
+        </TouchableOpacity>
+        {showTienNghiDropdown && (
+          <ScrollView 
+            style={styles.dropdownList}
+            nestedScrollEnabled={true}
+            showsVerticalScrollIndicator={false}
+          >
+            {TienNghiData.map((tienNghi) => (
+              <TouchableOpacity
+                key={tienNghi.id}
+                style={styles.dropdownItem}
+                onPress={() => toggleTienNghi(tienNghi.id)}
+              >
+                <View style={styles.checkboxContainer}>
+                  <View
+                    style={[
+                      styles.checkbox,
+                      selectedTienNghi.includes(tienNghi.id) && styles.checkboxChecked,
+                    ]}
+                  >
+                    {selectedTienNghi.includes(tienNghi.id) && (
+                      <Ionicons name="checkmark" size={16} color="#fff" />
+                    )}
+                  </View>
+                  <Text style={styles.dropdownItemText}>{tienNghi.ten}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )}
       </View>
 
       {/* Hành khách
@@ -215,6 +286,8 @@ export default function ChuyenBayScreen() {
         onPress={() => {
           // Chuyển đổi hạng vé thành IdLoaiVe
           const idLoaiVe = hangVe === "Phổ thông" ? 1 : hangVe === "Thương gia" ? 3 : 4;
+          // Lấy chuỗi ID tiện nghi đã chọn
+          const idTienNghiString = getTienNghiString();
 
           navigation.navigate("Test2", {
             IdLoaiVe: idLoaiVe,
@@ -223,7 +296,8 @@ export default function ChuyenBayScreen() {
             MaSanBayDen: diemDen,
             NgayDi: formatDate(ngayDi),
             GiaMin: giaMin,
-            GiaMax: giaMax
+            GiaMax: giaMax,
+            idTienNghi: idTienNghiString
           });
         }}
       >
@@ -345,10 +419,14 @@ const styles = StyleSheet.create({
   priceRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 15,
   },
   priceInputContainer: {
     flex: 1,
+    marginRight: 7.5,
+  },
+  priceInputContainerLast: {
+    marginRight: 0,
+    marginLeft: 7.5,
   },
   priceLabel: {
     fontSize: 12,
@@ -365,6 +443,61 @@ const styles = StyleSheet.create({
     fontSize: 14,
     backgroundColor: "#f9fafb",
     color: "#111827",
+  },
+  dropdownButton: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    backgroundColor: "#f9fafb",
+    marginTop: 10,
+  },
+  dropdownButtonText: {
+    fontSize: 14,
+    color: "#374151",
+    fontWeight: "500",
+  },
+  dropdownList: {
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    backgroundColor: "#fff",
+    maxHeight: 200,
+    overflow: "hidden",
+  },
+  dropdownItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  checkboxContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 2,
+    borderColor: "#d1d5db",
+    borderRadius: 4,
+    marginRight: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
+  },
+  checkboxChecked: {
+    backgroundColor: "#3b82f6",
+    borderColor: "#3b82f6",
+  },
+  dropdownItemText: {
+    fontSize: 14,
+    color: "#374151",
   }
 });
 
