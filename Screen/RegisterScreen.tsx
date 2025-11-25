@@ -98,6 +98,9 @@ const RegisterScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
+      <View style={styles.topHalfCircle} />
+      
       <Text style={styles.title}>Đăng Ký Tài Khoản</Text>
       <Image
         style={styles.logo}
@@ -227,9 +230,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
+    position: "relative",
   },
-  title: { fontSize: 22, fontWeight: "bold", marginBottom: 10 },
-  logo: { width: 140, height: 140 },
+  topHalfCircle: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 150,
+    backgroundColor: "#e0f2fe",
+    borderBottomLeftRadius: 100,
+    borderBottomRightRadius: 100,
+    zIndex: 0,
+  },
+  title: { fontSize: 22, fontWeight: "bold", marginBottom: 10, zIndex: 1 },
+  logo: { width: 140, height: 140, zIndex: 1 },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",

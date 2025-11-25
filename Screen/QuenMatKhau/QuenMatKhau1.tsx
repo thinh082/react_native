@@ -52,6 +52,9 @@ const QuenMatKhau1: React.FC = () => {
 
   return (
     <View style={style.container}>
+      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
+      <View style={style.topHalfCircle} />
+      
       <Text style={style.title}>Quên Mật khẩu</Text>
       <Text style={style.subtitle}>
         Đặt lại mật khẩu tài khoản của bạn. Vui lòng nhập Email và số CCCD để
@@ -145,12 +148,25 @@ const style = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
+    position: "relative",
+  },
+  topHalfCircle: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 150,
+    backgroundColor: "#e0f2fe",
+    borderBottomLeftRadius: 100,
+    borderBottomRightRadius: 100,
+    zIndex: 0,
   },
   title: {
     fontSize: 26,
     fontWeight: "bold",
     marginBottom: 12,
     color: "#212529",
+    zIndex: 1,
   },
   subtitle: {
     fontSize: 15,

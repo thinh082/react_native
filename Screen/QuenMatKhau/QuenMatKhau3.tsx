@@ -72,6 +72,9 @@ const LoginScreen: React.FC = () => {
 
   return (
     <View style={style.container}>
+      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
+      <View style={style.topHalfCircle} />
+      
       <Text style={style.tittle}>Quên Mật khẩu</Text>
       <View style={style.inputContainer}>
         <Ionicons
@@ -145,11 +148,24 @@ const style = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
+    position: "relative",
+  },
+  topHalfCircle: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 150,
+    backgroundColor: "#e0f2fe",
+    borderBottomLeftRadius: 100,
+    borderBottomRightRadius: 100,
+    zIndex: 0,
   },
   tittle: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 30,
+    zIndex: 1,
   },
   logo: {
     width: 150,

@@ -66,6 +66,9 @@ const QuenMatKhau2: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
+      <View style={styles.topHalfCircle} />
+      
       <Text style={styles.title}>Quên Mật Khẩu</Text>
       <Text style={styles.subtitle}>Vui lòng nhập mã OTP để xác thực</Text>
 
@@ -115,11 +118,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 20,
+    position: "relative",
+  },
+  topHalfCircle: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 150,
+    backgroundColor: "#e0f2fe",
+    borderBottomLeftRadius: 100,
+    borderBottomRightRadius: 100,
+    zIndex: 0,
   },
   title: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 12,
+    zIndex: 1,
   },
   subtitle: {
     fontSize: 15,

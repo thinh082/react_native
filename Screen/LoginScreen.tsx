@@ -203,6 +203,9 @@ const LoginScreen: React.FC = () => {
 
   return (
     <View style={style.container}>
+      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
+      <View style={style.topHalfCircle} />
+      
       {/* Tiêu đề */}
       <Text style={style.title}>Chào mừng đăng nhập</Text>
 
@@ -282,13 +285,16 @@ const LoginScreen: React.FC = () => {
       <TouchableOpacity
         style={style.socialButtonGoogle}
         onPress={openGoogleLogin}
+        activeOpacity={0.8}
       >
-        <FontAwesome
-          name="google"
-          size={22}
-          color="#DB4437"
-          style={style.socialIcon}
-        />
+        <View style={style.googleIconWrapper}>
+          <FontAwesome
+            name="google"
+            size={18}
+            color="#4285F4"
+            style={style.googleIcon}
+          />
+        </View>
         <Text style={style.socialTextGoogle}>Đăng nhập với Google</Text>
       </TouchableOpacity>
 
@@ -337,14 +343,27 @@ const style = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#f8f9fa",
     paddingHorizontal: 20,
+    position: "relative",
+  },
+  topHalfCircle: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 150,
+    backgroundColor: "#e0f2fe",
+    borderBottomLeftRadius: 100,
+    borderBottomRightRadius: 100,
+    zIndex: 0,
   },
   title: {
     fontSize: 22,
     fontWeight: "600",
     marginBottom: 15,
     color: "#333",
+    zIndex: 1,
   },
-  logo: { width: 180, height: 100, marginBottom: 20 },
+  logo: { width: 180, height: 100, marginBottom: 20, zIndex: 1 },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -385,17 +404,18 @@ const style = StyleSheet.create({
   button_text: { color: "#fff", fontWeight: "bold", fontSize: 15 },
   forgotText: { color: "#007bff", fontWeight: "500", fontSize: 15 },
 
-  // 🟥 Nút Google
+  // 🟥 Nút Google - Giống Google thật
   socialButtonGoogle: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
-    backgroundColor: "#fff",
-    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 4,
     paddingVertical: 12,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: "#dadce0",
     marginTop: 20,
     shadowColor: "#000",
     shadowOpacity: 0.05,
@@ -403,10 +423,21 @@ const style = StyleSheet.create({
     shadowRadius: 2,
     elevation: 1,
   },
+  googleIconWrapper: {
+    width: 20,
+    height: 20,
+    marginRight: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  googleIcon: {
+    // FontAwesome Google icon
+  },
   socialTextGoogle: {
-    color: "#333",
-    fontSize: 16,
+    color: "#3c4043",
+    fontSize: 14,
     fontWeight: "500",
+    letterSpacing: 0.25,
   },
 
   // 🟦 Nút Facebook
