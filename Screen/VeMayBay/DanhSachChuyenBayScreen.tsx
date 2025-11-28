@@ -12,17 +12,30 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
-import { LayDanhSachChuyenBay, ChuyenBayModel, TimChuyenBayRequest } from "../../services/chuyenbay";
+import {
+  LayDanhSachChuyenBay,
+  ChuyenBayModel,
+  TimChuyenBayRequest,
+} from "../../services/chuyenbay";
 import { formatTimeByAirport } from "../../utils/timezoneConverter";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "Test2">;
 
 export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
-  const { IdLoaiVe, IdHangBay, MaSanBayDi, MaSanBayDen, NgayDi, GiaMin, GiaMax, idTienNghi } = route.params;
-  
+  const {
+    IdLoaiVe,
+    IdHangBay,
+    MaSanBayDi,
+    MaSanBayDen,
+    NgayDi,
+    GiaMin,
+    GiaMax,
+    idTienNghi,
+  } = route.params;
+
   // Debug params
   // console.log("📋 Route params:", route.params);
-  
+
   const [chuyenBayList, setChuyenBayList] = useState<ChuyenBayModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,14 +50,14 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
 
   // Helper functions - phải định nghĩa trước khi sử dụng
   const formatDateToDDMMYYYY = (date: Date) => {
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
     const year = date.getFullYear();
     return `${day}-${month}-${year}`;
   };
 
   const getDayName = (date: Date) => {
-    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
     return days[date.getDay()];
   };
 
@@ -60,7 +73,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
   const generateDateOptions = () => {
     const dates = [];
     const today = new Date();
-    
+
     for (let i = 0; i < 7; i++) {
       const date = new Date(today);
       date.setDate(today.getDate() + i);
@@ -68,7 +81,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
         date: date,
         dateString: formatDateToDDMMYYYY(date),
         dayName: getDayName(date),
-        dayNumber: date.getDate().toString().padStart(2, '0')
+        dayNumber: date.getDate().toString().padStart(2, "0"),
       });
     }
     return dates;
@@ -80,7 +93,6 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
     fetchChuyenBay();
   }, [selectedDate]);
 
-  
   useEffect(() => {
     Animated.parallel([
       Animated.timing(routeBoxOpacity, {
@@ -95,7 +107,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
       }),
     ]).start();
 
-    // Date container 动画
+    // Date container
     Animated.parallel([
       Animated.timing(dateContainerOpacity, {
         toValue: 1,
@@ -115,11 +127,10 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
   useEffect(() => {
     if (chuyenBayList.length > 0 && !loading) {
       cardAnimations.length = 0;
-      
+
       chuyenBayList.forEach((_, index) => {
         cardAnimations[index] = new Animated.Value(0);
       });
-
 
       cardAnimations.forEach((anim, index) => {
         Animated.timing(anim, {
@@ -136,67 +147,55 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Xử lý trường hợp idTienNghi có thể là undefined hoặc chuỗi rỗng
       // Backend mong đợi string, không phải string[]
-      const idTienNghiString: string = (idTienNghi && typeof idTienNghi === 'string') 
-        ? idTienNghi 
-        : '';
+      const idTienNghiString: string =
+        idTienNghi && typeof idTienNghi === "string" ? idTienNghi : "";
 
       const searchParams: TimChuyenBayRequest = {
         IdLoaiVe,
         IdHangBay,
         MaSanBayDi,
         MaSanBayDen,
-        NgayDi: selectedDate, 
+        NgayDi: selectedDate,
         GiaMin,
         GiaMax,
-        idTienNghi: idTienNghiString
+        idTienNghi: idTienNghiString,
       };
 
       console.log("🔍 Fetching flights with params:", searchParams);
       const response = await LayDanhSachChuyenBay(searchParams);
       console.log("✅ Flights API Response:", response);
-      
+
       if (response.statusCode === 200) {
         setChuyenBayList(response.data);
         console.log("📊 Flights data:", response.data);
       } else {
-        setError(response.message || "Có lỗi xảy ra khi tải danh sách chuyến bay");
+        setError(
+          response.message || "Có lỗi xảy ra khi tải danh sách chuyến bay"
+        );
       }
     } catch (err: any) {
       console.error("❌ Error fetching flights:", err);
-      const errorMessage = err?.response?.data?.message || err?.message || "Có lỗi xảy ra khi tải danh sách chuyến bay";
+      const errorMessage =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Có lỗi xảy ra khi tải danh sách chuyến bay";
       setError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-
   // Format thời gian theo múi giờ của sân bay
   const formatTime = (dateTimeString: string, maSanBay: string) => {
     return formatTimeByAirport(dateTimeString, maSanBay, {
-      locale: 'vi-VN',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
+      locale: "vi-VN",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
     });
-  };
-
-  const formatDate = (dateTimeString: string) => {
-    const date = new Date(dateTimeString);
-    return date.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  };
-
-  const formatDuration = (minutes: number) => {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return `${hours}h ${mins}m`;
   };
 
   const renderChuyenBayItem = (chuyenBay: ChuyenBayModel, index: number) => {
@@ -218,122 +217,152 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
     };
 
     return (
-    <Animated.View style={[styles.flightCard, cardAnimatedStyle]}>
-      {/* Lịch bay */}
-      {chuyenBay.lichBay.map((lich, index) => (
-        <TouchableOpacity 
-          key={`${chuyenBay.id}-${lich.id}-${index}`} 
-          style={styles.lichBayItem}
-          activeOpacity={0.7}
-          onPress={() => {
-            Alert.alert(
-              "Chọn chuyến bay", 
-              `Bạn đã chọn chuyến bay ${chuyenBay.hangBay.tenHang} lúc ${formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi)}`,
-              [
-                { text: "Hủy", style: "cancel" },
-                { text: "Xác nhận", onPress: () => {
-                  
-                  
-                  // Validate idTuyenBay trước khi navigate
-                  if (!lich.idTuyenBay || lich.idTuyenBay <= 0) {
-                    Alert.alert("Lỗi", "Thông tin tuyến bay không hợp lệ. Vui lòng thử lại.");
-                    return;
-                  }
-                  
-                  // Navigate to GheNgoi screen with idTuyenBay
-                  navigation.navigate("GheNgoi", {
-                    idTuyenBay: lich.idTuyenBay,
-                    idChuyenBay: chuyenBay.id,
-                    idLichBay: lich.id,
-                    chuyenBayInfo: {
-                      hangBay: chuyenBay.hangBay.tenHang,
-                      sanBayDi: chuyenBay.sanBayDi.ten,
-                      sanBayDen: chuyenBay.sanBayDen.ten,
-                      thoiGianDi: formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi),
-                      thoiGianDen: formatTime(lich.thoiGianOsanBayDenUtc, chuyenBay.sanBayDen.maSanBayDen),
-                      maSanBayDi: chuyenBay.sanBayDi.maSanBayDi,
-                      maSanBayDen: chuyenBay.sanBayDen.maSanBayDen,
-                      gia: lich.gia,
+      <Animated.View style={[styles.flightCard, cardAnimatedStyle]}>
+        {/* Lịch bay */}
+        {chuyenBay.lichBay.map((lich, index) => (
+          <TouchableOpacity
+            key={`${chuyenBay.id}-${lich.id}-${index}`}
+            style={styles.lichBayItem}
+            activeOpacity={0.7}
+            onPress={() => {
+              Alert.alert(
+                "Chọn chuyến bay",
+                `Bạn đã chọn chuyến bay ${
+                  chuyenBay.hangBay.tenHang
+                } lúc ${formatTime(
+                  lich.thoiGianOsanBayDiUtc,
+                  chuyenBay.sanBayDi.maSanBayDi
+                )}`,
+                [
+                  { text: "Hủy", style: "cancel" },
+                  {
+                    text: "Xác nhận",
+                    onPress: () => {
+                      // Validate idTuyenBay trước khi navigate
+                      if (!lich.idTuyenBay || lich.idTuyenBay <= 0) {
+                        Alert.alert(
+                          "Lỗi",
+                          "Thông tin tuyến bay không hợp lệ. Vui lòng thử lại."
+                        );
+                        return;
+                      }
+
+                      // Navigate to GheNgoi screen with idTuyenBay
+                      navigation.navigate("GheNgoi", {
+                        idTuyenBay: lich.idTuyenBay,
+                        idChuyenBay: chuyenBay.id,
+                        idLichBay: lich.id,
+                        chuyenBayInfo: {
+                          hangBay: chuyenBay.hangBay.tenHang,
+                          sanBayDi: chuyenBay.sanBayDi.ten,
+                          sanBayDen: chuyenBay.sanBayDen.ten,
+                          thoiGianDi: formatTime(
+                            lich.thoiGianOsanBayDiUtc,
+                            chuyenBay.sanBayDi.maSanBayDi
+                          ),
+                          thoiGianDen: formatTime(
+                            lich.thoiGianOsanBayDenUtc,
+                            chuyenBay.sanBayDen.maSanBayDen
+                          ),
+                          maSanBayDi: chuyenBay.sanBayDi.maSanBayDi,
+                          maSanBayDen: chuyenBay.sanBayDen.maSanBayDen,
+                          gia: lich.gia,
+                        },
+                        idLoaiVe: IdLoaiVe,
+                      });
                     },
-                    idLoaiVe: IdLoaiVe
-                  });
-                }}
-              ]
-            );
-          }}
-        >
-          {/* Time row */}
-          <View style={styles.timeRow}>
-            {(() => {
-              const timeDi = formatTime(lich.thoiGianOsanBayDiUtc, chuyenBay.sanBayDi.maSanBayDi);
-              const timeDen = formatTime(lich.thoiGianOsanBayDenUtc, chuyenBay.sanBayDen.maSanBayDen);
-              
-              return (
-                <>
-                  <Text style={styles.time}>{timeDi}</Text>
-                  <Ionicons
-                    name="airplane-outline"
-                    size={20}
-                    color="#3b82f6"
-                    style={{ marginHorizontal: 10 }}
-                  />
-                  <Text style={styles.time}>{timeDen}</Text>
-                </>
+                  },
+                ]
               );
-            })()}
-          </View>
+            }}
+          >
+            {/* Time row */}
+            <View style={styles.timeRow}>
+              {(() => {
+                const timeDi = formatTime(
+                  lich.thoiGianOsanBayDiUtc,
+                  chuyenBay.sanBayDi.maSanBayDi
+                );
+                const timeDen = formatTime(
+                  lich.thoiGianOsanBayDenUtc,
+                  chuyenBay.sanBayDen.maSanBayDen
+                );
 
-          {/* Airport row */}
-          <View style={styles.airportRow}>
-            <Text style={styles.airport}>{chuyenBay.sanBayDi.ten}</Text>
-            <Text style={styles.airport}>{chuyenBay.sanBayDen.ten}</Text>
-          </View>
-
-          <View style={styles.line} />
-
-          {/* Info row */}
-          <View style={styles.infoRow}>
-            <View>
-              <Text style={styles.airline}>{chuyenBay.hangBay.tenHang}</Text>
-              <Text style={styles.class}>Phổ thông</Text>
+                return (
+                  <>
+                    <Text style={styles.time}>{timeDi}</Text>
+                    <Ionicons
+                      name="airplane-outline"
+                      size={20}
+                      color="#3b82f6"
+                      style={{ marginHorizontal: 10 }}
+                    />
+                    <Text style={styles.time}>{timeDen}</Text>
+                  </>
+                );
+              })()}
             </View>
-            <View style={{ alignItems: "flex-end" }}>
-              <Text style={styles.price}>{lich.gia ? `${lich.gia.toLocaleString("vi-VN")} đ/người` : "Liên hệ/người"}</Text>
-              <Text style={[styles.status, { color: "#16a34a" }]}>
-                Còn {lich.soLuongGhe || 0} chỗ
-              </Text>
-            </View>
-          </View>
 
-          {/* Tiện nghi */}
-          {lich.tenTienIch && lich.tenTienIch.length > 0 && (
-            <Animated.View 
-              style={[
-                styles.tienNghiContainer,
-                {
-                  opacity: cardAnim.interpolate({
-                    inputRange: [0, 0.5, 1],
-                    outputRange: [0, 0, 1],
-                  }),
-                },
-              ]}
-            >
-              <Ionicons name="star" size={14} color="#f59e0b" style={styles.tienNghiIcon} />
-              <View style={styles.tienNghiList}>
-                {lich.tenTienIch.map((tienIch, idx) => (
-                  <View key={idx} style={styles.tienNghiItem}>
-                    <Text style={styles.tienNghiText}>{tienIch}</Text>
-                    {idx < lich.tenTienIch!.length - 1 && (
-                      <Text style={styles.tienNghiSeparator}> • </Text>
-                    )}
-                  </View>
-                ))}
+            {/* Airport row */}
+            <View style={styles.airportRow}>
+              <Text style={styles.airport}>{chuyenBay.sanBayDi.ten}</Text>
+              <Text style={styles.airport}>{chuyenBay.sanBayDen.ten}</Text>
+            </View>
+
+            <View style={styles.line} />
+
+            {/* Info row */}
+            <View style={styles.infoRow}>
+              <View>
+                <Text style={styles.airline}>{chuyenBay.hangBay.tenHang}</Text>
+                <Text style={styles.class}>Phổ thông</Text>
               </View>
-            </Animated.View>
-          )}
-        </TouchableOpacity>
-      ))}
-    </Animated.View>
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={styles.price}>
+                  {lich.gia
+                    ? `${lich.gia.toLocaleString("vi-VN")} đ/người`
+                    : "Liên hệ/người"}
+                </Text>
+                <Text style={[styles.status, { color: "#16a34a" }]}>
+                  Còn {lich.soLuongGhe || 0} chỗ
+                </Text>
+              </View>
+            </View>
+
+            {/* Tiện nghi */}
+            {lich.tenTienIch && lich.tenTienIch.length > 0 && (
+              <Animated.View
+                style={[
+                  styles.tienNghiContainer,
+                  {
+                    opacity: cardAnim.interpolate({
+                      inputRange: [0, 0.5, 1],
+                      outputRange: [0, 0, 1],
+                    }),
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="star"
+                  size={14}
+                  color="#f59e0b"
+                  style={styles.tienNghiIcon}
+                />
+                <View style={styles.tienNghiList}>
+                  {lich.tenTienIch.map((tienIch, idx) => (
+                    <View key={idx} style={styles.tienNghiItem}>
+                      <Text style={styles.tienNghiText}>{tienIch}</Text>
+                      {idx < lich.tenTienIch!.length - 1 && (
+                        <Text style={styles.tienNghiSeparator}> • </Text>
+                      )}
+                    </View>
+                  ))}
+                </View>
+              </Animated.View>
+            )}
+          </TouchableOpacity>
+        ))}
+      </Animated.View>
     );
   };
 
@@ -370,7 +399,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
       </View>
 
       {/* Route Info */}
-      <Animated.View 
+      <Animated.View
         style={[
           styles.routeBox,
           {
@@ -390,7 +419,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
       </Animated.View>
 
       {/* Date Selector */}
-      <Animated.View 
+      <Animated.View
         style={[
           styles.dateContainer,
           {
@@ -403,7 +432,7 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
           if (!dateItemScales[index]) {
             dateItemScales[index] = new Animated.Value(1);
           }
-          
+
           const handleDatePress = () => {
             // 点击动画
             Animated.sequence([
@@ -418,51 +447,58 @@ export default function DanhSachChuyenBayScreen({ route, navigation }: Props) {
                 useNativeDriver: true,
               }),
             ]).start();
-            
+
             setSelectedDate(dateOption.dateString);
           };
 
           return (
-          <Animated.View
-            key={index}
-            style={[
-              styles.dateItem,
-              selectedDate === dateOption.dateString && styles.dateItemActive,
-              { transform: [{ scale: dateItemScales[index] }] },
-            ]}
-          >
-          <TouchableOpacity
-            onPress={handleDatePress}
-            style={{ width: '100%', alignItems: 'center' }}
-          >
-            <Text
+            <Animated.View
+              key={index}
               style={[
-                styles.dateDay,
-                selectedDate === dateOption.dateString && styles.dateDayActive,
+                styles.dateItem,
+                selectedDate === dateOption.dateString && styles.dateItemActive,
+                { transform: [{ scale: dateItemScales[index] }] },
               ]}
             >
-              {dateOption.dayName}
-            </Text>
-            <Text
-              style={[
-                styles.dateNumber,
-                selectedDate === dateOption.dateString && styles.dateNumberActive,
-              ]}
-            >
-              {dateOption.dayNumber}
-            </Text>
-          </TouchableOpacity>
-          </Animated.View>
+              <TouchableOpacity
+                onPress={handleDatePress}
+                style={{ width: "100%", alignItems: "center" }}
+              >
+                <Text
+                  style={[
+                    styles.dateDay,
+                    selectedDate === dateOption.dateString &&
+                      styles.dateDayActive,
+                  ]}
+                >
+                  {dateOption.dayName}
+                </Text>
+                <Text
+                  style={[
+                    styles.dateNumber,
+                    selectedDate === dateOption.dateString &&
+                      styles.dateNumberActive,
+                  ]}
+                >
+                  {dateOption.dayNumber}
+                </Text>
+              </TouchableOpacity>
+            </Animated.View>
           );
         })}
       </Animated.View>
 
       {/* Danh sách chuyến bay */}
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
         {chuyenBayList.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Ionicons name="airplane-outline" size={64} color="#9ca3af" />
-            <Text style={styles.emptyText}>Không tìm thấy chuyến bay phù hợp</Text>
+            <Text style={styles.emptyText}>
+              Không tìm thấy chuyến bay phù hợp
+            </Text>
             <Text style={styles.emptySubtext}>
               Vui lòng thử lại với thông tin khác
             </Text>

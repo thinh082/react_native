@@ -63,6 +63,20 @@ const AdminScreen: React.FC = () => {
           </TouchableOpacity>
 
           <TouchableOpacity
+            style={[styles.card, styles.cardQR]}
+            onPress={() => navigation.navigate("QuanLyDoanhThu")}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.cardIconContainer, { backgroundColor: "#EDE9FE" }]}>
+              <Ionicons name="qr-code" size={24} color="#7c3aed" />
+            </View>
+            <Text style={styles.cardTitle}>Quản lý doanh thu</Text>
+            <Text style={styles.cardDesc}>Ngày/Tháng/Năm</Text>
+            <View style={styles.cardArrow}>
+              <Ionicons name="chevron-forward" size={20} color="#7c3aed" />
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.card, styles.cardAccount]}
             onPress={() => navigation.navigate("QuanLyPhieuGiamGia")}
             activeOpacity={0.8}
@@ -79,13 +93,13 @@ const AdminScreen: React.FC = () => {
 
           <TouchableOpacity
             style={[styles.card, styles.cardFlight]}
-            onPress={() => navigation.navigate("QuanLyPhieuGiamGia")}
+            onPress={() => navigation.navigate("QuanLyChuyenBay")}
             activeOpacity={0.8}
           >
             <View style={[styles.cardIconContainer, { backgroundColor: "#DCFCE7" }]}>
               <Ionicons name="airplane" size={24} color="#16a34a" />
             </View>
-            <Text style={styles.cardTitle}>Quản lý Lịch bay</Text>
+            <Text style={styles.cardTitle}>Quản lý chuyến Bay</Text>
             <Text style={styles.cardDesc}>Tạo/sửa/xem danh chuyển bay</Text>
             <View style={styles.cardArrow}>
               <Ionicons name="chevron-forward" size={20} color="#16a34a" />

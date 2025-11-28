@@ -18,7 +18,7 @@ export default function QRScannerScreen() {
   const [isCheckingIn, setIsCheckingIn] = useState(false);
 
   const handleScanQR = async () => {
-    // Kiểm tra quyền truy cập camera
+
     if (!permission) {
       // Chưa có quyền, yêu cầu quyền
       const result = await requestPermission();

@@ -10,7 +10,10 @@ import {
   FlatList,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LayDanhSachChiTietPhieuGiamGia, ChiTietPhieuGiamGiaModel } from "../../services/phieugiamgia";
+import {
+  LayDanhSachChiTietPhieuGiamGia,
+  ChiTietPhieuGiamGiaModel,
+} from "../../services/phieugiamgia";
 import { useRoute, RouteProp } from "@react-navigation/native";
 import { Linking } from "react-native";
 import * as signalR from "@microsoft/signalr";
@@ -54,10 +57,14 @@ export default function ThanhToanScreen() {
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [voucherModalVisible, setVoucherModalVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [listVoucher, setListVoucher] = useState<ChiTietPhieuGiamGiaModel[]>([]);
-  const [selectedVoucher, setSelectedVoucher] = useState<ChiTietPhieuGiamGiaModel | null>(null);
+  const [listVoucher, setListVoucher] = useState<ChiTietPhieuGiamGiaModel[]>(
+    []
+  );
+  const [selectedVoucher, setSelectedVoucher] =
+    useState<ChiTietPhieuGiamGiaModel | null>(null);
   const [modalThanhToan, setModalThanhToan] = useState(false);
-  const HUB_URL = "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
+  const HUB_URL =
+    "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify";
 
   const baseTotal = useMemo(() => {
     // Giá = lichBay.gia * số lượng ghế đã chọn
@@ -114,7 +121,7 @@ export default function ThanhToanScreen() {
         IdChuyenBay: idChuyenBay ?? 0,
         IdTuyenBay: idTuyenBay ?? 0,
         IdLichBay: idLichBay ?? 0,
-        IdGheNgois: selectedSeats.map(s => s.id),
+        IdGheNgois: selectedSeats.map((s) => s.id),
         IdChiTietPhieuGiamGia: selectedVoucher?.id,
         Gia: totalPrice,
         SelectedPayment: selectedPayment,
@@ -127,7 +134,10 @@ export default function ThanhToanScreen() {
       } else if (res.statusCode === 201 || res.statusCode === 202) {
         // Tạo kết nối SignalR và join group theo state
         const conn = new signalR.HubConnectionBuilder()
-          .withUrl(HUB_URL, { skipNegotiation: true, transport: signalR.HttpTransportType.WebSockets })
+          .withUrl(HUB_URL, {
+            skipNegotiation: true,
+            transport: signalR.HttpTransportType.WebSockets,
+          })
           .withAutomaticReconnect()
           .build();
 
@@ -152,8 +162,12 @@ export default function ThanhToanScreen() {
         conn
           .start()
           .then(async () => {
-            try { await conn.invoke("JoinGroup", (res as any).state); } catch {}
-            if (res.url) { Linking.openURL(res.url); }
+            try {
+              await conn.invoke("JoinGroup", (res as any).state);
+            } catch {}
+            if (res.url) {
+              Linking.openURL(res.url);
+            }
           })
           .catch(() => {});
       } else {
@@ -209,14 +223,17 @@ export default function ThanhToanScreen() {
                     </View>
                   </View>
                   <View style={styles.seatPriceContainer}>
-                    <Text style={styles.seatPrice}>{formatPrice(giaLichBay || 0)}</Text>
+                    <Text style={styles.seatPrice}>
+                      {formatPrice(giaLichBay || 0)}
+                    </Text>
                     <Text style={styles.seatPriceLabel}>/người</Text>
                   </View>
                 </View>
               ))}
               <View style={styles.seatsSummary}>
                 <Text style={styles.seatsSummaryText}>
-                  Tổng {selectedSeats.length} ghế • {formatPrice(selectedSeats.length * (giaLichBay || 0))}
+                  Tổng {selectedSeats.length} ghế •{" "}
+                  {formatPrice(selectedSeats.length * (giaLichBay || 0))}
                 </Text>
               </View>
             </View>
@@ -232,7 +249,9 @@ export default function ThanhToanScreen() {
         >
           <Ionicons name="pricetags-outline" size={20} color="#fff" />
           <Text style={styles.voucherText}>
-            {selectedVoucher ? `Đã chọn: ${selectedVoucher.maGiamGia}` : "Chọn phiếu giảm giá"}
+            {selectedVoucher
+              ? `Đã chọn: ${selectedVoucher.maGiamGia}`
+              : "Chọn phiếu giảm giá"}
           </Text>
         </TouchableOpacity>
 
@@ -250,7 +269,9 @@ export default function ThanhToanScreen() {
           disabled={submitting}
         >
           <Ionicons name="checkmark-circle-outline" size={22} color="#fff" />
-          <Text style={styles.buttonText}>{submitting ? "Đang xử lý..." : "Xác nhận & Thanh toán"}</Text>
+          <Text style={styles.buttonText}>
+            {submitting ? "Đang xử lý..." : "Xác nhận & Thanh toán"}
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -307,7 +328,9 @@ export default function ThanhToanScreen() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Chọn phiếu giảm giá</Text>
             {listVoucher.length === 0 ? (
-              <Text style={{ textAlign: "center", color: "#666" }}>Không có phiếu giảm giá khả dụng</Text>
+              <Text style={{ textAlign: "center", color: "#666" }}>
+                Không có phiếu giảm giá khả dụng
+              </Text>
             ) : (
               <ScrollView style={{ maxHeight: 360 }}>
                 {listVoucher.map((item) => (
@@ -315,7 +338,10 @@ export default function ThanhToanScreen() {
                     key={item.id}
                     style={[
                       styles.voucherItem,
-                      selectedVoucher?.id === item.id && { borderColor: "#28a745", borderWidth: 2 },
+                      selectedVoucher?.id === item.id && {
+                        borderColor: "#28a745",
+                        borderWidth: 2,
+                      },
                     ]}
                     onPress={() => {
                       setSelectedVoucher(item);
@@ -333,7 +359,10 @@ export default function ThanhToanScreen() {
                 ))}
               </ScrollView>
             )}
-            <TouchableOpacity style={styles.closeBtn} onPress={() => setVoucherModalVisible(false)}>
+            <TouchableOpacity
+              style={styles.closeBtn}
+              onPress={() => setVoucherModalVisible(false)}
+            >
               <Text style={{ color: "#fff", fontWeight: "600" }}>Đóng</Text>
             </TouchableOpacity>
           </View>
@@ -351,8 +380,13 @@ export default function ThanhToanScreen() {
           <View style={styles.successBox}>
             <Text style={styles.successIcon}>🎉</Text>
             <Text style={styles.successTitle}>Thanh toán thành công!</Text>
-            <Text style={styles.successMessage}>Cảm ơn bạn đã thanh toán. Đơn hàng của bạn đang được xử lý.</Text>
-            <TouchableOpacity style={styles.successBtn} onPress={() => setModalThanhToan(false)}>
+            <Text style={styles.successMessage}>
+              Cảm ơn bạn đã thanh toán. Đơn hàng của bạn đang được xử lý.
+            </Text>
+            <TouchableOpacity
+              style={styles.successBtn}
+              onPress={() => setModalThanhToan(false)}
+            >
               <Text style={styles.successBtnText}>Đóng</Text>
             </TouchableOpacity>
           </View>
@@ -366,7 +400,12 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   contentContainer: { flex: 1 },
   section: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#222", marginBottom: 10 },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#222",
+    marginBottom: 10,
+  },
 
   flightRow: {
     flexDirection: "row",
@@ -543,10 +582,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   successIcon: { fontSize: 48, marginBottom: 8 },
-  successTitle: { fontSize: 20, fontWeight: "700", color: "#28a745", marginBottom: 6 },
-  successMessage: { fontSize: 14, color: "#555", textAlign: "center", marginBottom: 14 },
-  successBtn: { backgroundColor: "#28a745", paddingVertical: 10, paddingHorizontal: 24, borderRadius: 8 },
+  successTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#28a745",
+    marginBottom: 6,
+  },
+  successMessage: {
+    fontSize: 14,
+    color: "#555",
+    textAlign: "center",
+    marginBottom: 14,
+  },
+  successBtn: {
+    backgroundColor: "#28a745",
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
   successBtnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
-
-

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react"; 
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -13,35 +13,51 @@ import {
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useNavigation, CommonActions } from "@react-navigation/native";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
-import { LayDanhSachGheNgoi, GheNgoiModel, SetGheNgoi, SetGheNgoiRequest, ReleaseSeat, ReleaseSeatRequest, DanhSachGheNgoiGroupedResponse } from "../../services/chuyenbay";
+import {
+  LayDanhSachGheNgoi,
+  GheNgoiModel,
+  SetGheNgoi,
+  SetGheNgoiRequest,
+  ReleaseSeat,
+  ReleaseSeatRequest,
+  DanhSachGheNgoiGroupedResponse,
+} from "../../services/chuyenbay";
 import { signalRService } from "../../services/signalr";
-import { ThongTinCoBanHandle, MiddlewareCCCDHandle } from "../../services/thongtin";
+import {
+  ThongTinCoBanHandle,
+  MiddlewareCCCDHandle,
+} from "../../services/thongtin";
 
 type Props = NativeStackScreenProps<FlightStackParamList, "GheNgoi">;
 
 export default function SeatSelectionScreen({ route, navigation }: Props) {
   const rootNavigation = useNavigation();
 
-
-  const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo, idLoaiVe } = route.params || { idTuyenBay: 0, idChuyenBay: 0, idLichBay: 0, chuyenBayInfo: {}, idLoaiVe: 1 };
-  
+  const { idTuyenBay, idChuyenBay, idLichBay, chuyenBayInfo, idLoaiVe } =
+    route.params || {
+      idTuyenBay: 0,
+      idChuyenBay: 0,
+      idLichBay: 0,
+      chuyenBayInfo: {},
+      idLoaiVe: 1,
+    };
 
   if (!idTuyenBay || idTuyenBay <= 0) {
     Alert.alert("Lỗi", "Không tìm thấy thông tin tuyến bay", [
-      { text: "OK", onPress: () => navigation.goBack() }
+      { text: "OK", onPress: () => navigation.goBack() },
     ]);
     return null;
   }
-  
+
   // Validate idLichBay
   if (!idLichBay || idLichBay <= 0) {
     // console.error("❌ Invalid idLichBay:", idLichBay);
     Alert.alert("Lỗi", "Không tìm thấy thông tin lịch bay", [
-      { text: "OK", onPress: () => navigation.goBack() }
+      { text: "OK", onPress: () => navigation.goBack() },
     ]);
     return null;
   }
-  
+
   const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
   const [selectedGheIds, setSelectedGheIds] = useState<Set<number>>(new Set());
   const [danhSachGhe, setDanhSachGhe] = useState<GheNgoiModel[]>([]);
@@ -51,10 +67,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [settingSeat, setSettingSeat] = useState(false);
-  
-  // State cho ghế người khác đang chọn 
+
+  // State cho ghế người khác đang chọn
   const [lockedByOthers, setLockedByOthers] = useState<Set<number>>(new Set());
-  
+
   // User ID hiện tại để filter SignalR updates
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
@@ -62,7 +78,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const [countdown, setCountdown] = useState<number>(0);
   const [showCountdown, setShowCountdown] = useState<boolean>(false);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   // Modal state
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
@@ -72,38 +88,38 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     const isSelected = selectedSeats.has(ghe.soGhe);
     const isLockedByOthers = lockedByOthers.has(ghe.id);
     const isBooked = ghe.idTrangThai === 2;
-    
+
     // Không cho phép chọn ghế đã được đặt hoặc đang được user khác giữ
     if (isBooked || isLockedByOthers) {
       Alert.alert("Thông báo", "Ghế này không khả dụng");
       return;
     }
-    
+
     if (isSelected) {
       // Bỏ chọn ghế - gọi ReleaseSeat
       try {
         setSettingSeat(true);
-        
+
         const request: ReleaseSeatRequest = {
           idGheNgoi: [ghe.id],
-          idLichBay: Number(idLichBay), // sửa ở đây
+          idLichBay: Number(idLichBay),
         };
-        
+
         const response = await ReleaseSeat(request);
-        
+
         if (response.statusCode === 200) {
           // Cập nhật local state
-          setSelectedSeats(prev => {
+          setSelectedSeats((prev) => {
             const newSet = new Set(prev);
             newSet.delete(ghe.soGhe);
             return newSet;
           });
-          setSelectedGheIds(prev => {
+          setSelectedGheIds((prev) => {
             const newSet = new Set(prev);
             newSet.delete(ghe.id);
             return newSet;
           });
-          
+
           // Nếu không còn ghế nào được chọn, stop countdown
           if (selectedSeats.size <= 1) {
             stopCountdown();
@@ -121,30 +137,33 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
       // Chọn ghế - gọi SetGheNgoi
       try {
         setSettingSeat(true);
-        
+
         const request: SetGheNgoiRequest = {
           idGheNgoi: [ghe.id],
           idLichBay: Number(idLichBay), // sửa ở đây
         };
-        
+
         const response = await SetGheNgoi(request);
-        
+
         if (response.statusCode === 200) {
           // Cập nhật local state
-          setSelectedSeats(prev => {
+          setSelectedSeats((prev) => {
             const newSet = new Set([...prev, ghe.soGhe]);
-            
+
             // Bắt đầu countdown nếu đây là ghế đầu tiên được chọn
             if (prev.size === 0) {
               startCountdown();
             }
-            
+
             return newSet;
           });
-          setSelectedGheIds(prev => new Set([...prev, ghe.id]));
+          setSelectedGheIds((prev) => new Set([...prev, ghe.id]));
         } else if (response.statusCode === 409) {
           // Ghế đã bị user khác chọn
-          Alert.alert("Thông báo", response.message || "Ghế này đã được người khác chọn");
+          Alert.alert(
+            "Thông báo",
+            response.message || "Ghế này đã được người khác chọn"
+          );
         } else {
           Alert.alert("Lỗi", response.message || "Không thể chọn ghế");
         }
@@ -159,17 +178,17 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
   // Hàm bắt đầu countdown
   const startCountdown = () => {
-    setCountdown(300); 
+    setCountdown(300);
     setShowCountdown(true);
-    
+
     // Clear timer cũ nếu có
     if (countdownRef.current) {
       clearInterval(countdownRef.current);
     }
-    
+
     // Tạo timer mới
     countdownRef.current = setInterval(() => {
-      setCountdown(prev => {
+      setCountdown((prev) => {
         if (prev <= 1) {
           // Hết thời gian, reset countdown
           setShowCountdown(false);
@@ -210,13 +229,12 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         const userInfo = await ThongTinCoBanHandle();
         if (userInfo?.statusCode === 200 && userInfo.data.idTaiKhoan) {
           setCurrentUserId(userInfo.data.idTaiKhoan);
-
         }
       } catch (error) {
-        console.error('Lỗi khi lấy userId:', error);
+        console.error("Lỗi khi lấy userId:", error);
       }
     };
-    
+
     fetchCurrentUserId();
   }, []);
 
@@ -225,37 +243,36 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     if (!currentUserId) {
       return;
     }
-    
-    
+
     const setupSignalR = async () => {
       try {
         // Kết nối đến SignalR hub
-        await signalRService.connect('https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify');
-        
+        await signalRService.connect(
+          "https://audrina-subultimate-ghostily.ngrok-free.dev/hubs/notify"
+        );
+
         // Tham gia group cho chuyến bay này (theo idLichBay)
         const groupName = `Flight_${idLichBay}`;
         await signalRService.joinGroup(groupName);
-        
+
         // Lắng nghe updates từ server
         signalRService.onReceiveGheNgoiUpdate((data) => {
-          
           const updateUserId = data.userId || data.UserId;
           if (updateUserId === currentUserId) {
             // console.log('ℹ️ Ghế của chính mình, bỏ qua');
             return;
           }
-          
+
           const seatIds = data.seats || data.Seats;
           const status = data.idTrangThai || data.IdTrangThai;
-          
+
           if (seatIds && Array.isArray(seatIds)) {
             if (status === 2) {
               // console.log('🟢 Ghế bị khóa bởi người khác:', seatIds);
-              setLockedByOthers(prev => new Set([...prev, ...seatIds]));
+              setLockedByOthers((prev) => new Set([...prev, ...seatIds]));
             } else if (status === 1) {
-
               // console.log('🔓 Ghế được giải phóng:', seatIds);
-              setLockedByOthers(prev => {
+              setLockedByOthers((prev) => {
                 const newSet = new Set(prev);
                 seatIds.forEach((id: number) => newSet.delete(id));
                 return newSet;
@@ -263,7 +280,6 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             }
           }
         });
-        
       } catch (error) {
         // console.error('SignalR setup failed:', error);
       }
@@ -281,14 +297,14 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     };
   }, [idLichBay, currentUserId]);
 
-
   // Format thời gian countdown
   const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
+      .toString()
+      .padStart(2, "0")}`;
   };
-
 
   // Hàm xử lý xác nhận ghế (chuyển sang màn hình thanh toán)
   const handleConfirmSeats = async () => {
@@ -306,32 +322,39 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
         // Chuyển sang màn hình thanh toán
         const selectedSeatsArray = danhSachGhe
-          .filter(g => selectedGheIds.has(g.id))
-          .map(g => ({ id: g.id, soGhe: g.soGhe, gia: 0 })); // Giá sẽ được tính từ lichBay.gia * số lượng ghế
+          .filter((g) => selectedGheIds.has(g.id))
+          .map((g) => ({ id: g.id, soGhe: g.soGhe, gia: 0 })); // Giá sẽ được tính từ lichBay.gia * số lượng ghế
 
-        navigation.navigate('ThanhToanFlight', {
+        navigation.navigate("ThanhToanFlight", {
           idChuyenBay: Number(idChuyenBay || idTuyenBay),
           idTuyenBay: Number(idTuyenBay),
           idLichBay: Number(idLichBay || 0),
-          maSanBayDi: chuyenBayInfo?.maSanBayDi || chuyenBayInfo?.sanBayDi || '',
-          maSanBayDen: chuyenBayInfo?.maSanBayDen || chuyenBayInfo?.sanBayDen || '',
-          thoiGianDi: chuyenBayInfo?.thoiGianDi || '',
-          thoiGianDen: chuyenBayInfo?.thoiGianDen || '',
+          maSanBayDi:
+            chuyenBayInfo?.maSanBayDi || chuyenBayInfo?.sanBayDi || "",
+          maSanBayDen:
+            chuyenBayInfo?.maSanBayDen || chuyenBayInfo?.sanBayDen || "",
+          thoiGianDi: chuyenBayInfo?.thoiGianDi || "",
+          thoiGianDen: chuyenBayInfo?.thoiGianDen || "",
           selectedSeats: selectedSeatsArray,
           giaLichBay: chuyenBayInfo?.gia || 100000, // Lấy giá từ chuyenBayInfo
         });
       } else {
         // Hiển thị modal cảnh báo
-        setModalMessage(res.message || "Bạn cần cập nhật thông tin trước khi tiếp tục");
+        setModalMessage(
+          res.message || "Bạn cần cập nhật thông tin trước khi tiếp tục"
+        );
         setShowModal(true);
       }
     } catch (error: any) {
       // console.error("Error calling middlewareCCCD:", error);
-      
+
       // Kiểm tra nếu error có response data (403, 401, etc.)
       if (error?.response?.data) {
         const errorData = error.response.data;
-        const errorMessage = errorData.message || errorData.Message || "Bạn cần cập nhật thông tin trước khi tiếp tục";
+        const errorMessage =
+          errorData.message ||
+          errorData.Message ||
+          "Bạn cần cập nhật thông tin trước khi tiếp tục";
         setModalMessage(errorMessage);
         setShowModal(true);
       } else {
@@ -369,7 +392,7 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
       try {
         setLoading(true);
         setError(null);
-        
+
         // Validate params
         if (!idLichBay || idLichBay <= 0) {
           setError("Thông tin lịch bay không hợp lệ");
@@ -379,13 +402,21 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           setError("Thông tin tuyến bay không hợp lệ");
           return;
         }
-        
+
         const numericIdLichBay = Number(idLichBay);
         const numericIdTuyenBay = Number(idTuyenBay);
-        
-        console.log("🚀 Fetching seats with idLichBay:", numericIdLichBay, "idTuyenBay:", numericIdTuyenBay);
-        const response = await LayDanhSachGheNgoi(numericIdLichBay, numericIdTuyenBay);
-        
+
+        console.log(
+          "🚀 Fetching seats with idLichBay:",
+          numericIdLichBay,
+          "idTuyenBay:",
+          numericIdTuyenBay
+        );
+        const response = await LayDanhSachGheNgoi(
+          numericIdLichBay,
+          numericIdTuyenBay
+        );
+
         if (response.statusCode === 200) {
           const data: any = response.data || {};
           // Hỗ trợ cả lowercase (loaiVe1/3/4) và uppercase (LoaiVe1/3/4)
@@ -393,7 +424,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
           const loai3 = data.LoaiVe3 ?? data.loaiVe3 ?? [];
           const loai4 = data.LoaiVe4 ?? data.loaiVe4 ?? [];
 
-          if (Array.isArray(loai1) || Array.isArray(loai3) || Array.isArray(loai4)) {
+          if (
+            Array.isArray(loai1) ||
+            Array.isArray(loai3) ||
+            Array.isArray(loai4)
+          ) {
             setGheLoaiVe1(Array.isArray(loai1) ? loai1 : []);
             setGheLoaiVe3(Array.isArray(loai3) ? loai3 : []);
             setGheLoaiVe4(Array.isArray(loai4) ? loai4 : []);
@@ -415,13 +450,17 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             setError("Cấu trúc dữ liệu không hợp lệ");
           }
         } else {
-          const errorMsg = response.message || "Có lỗi xảy ra khi tải danh sách ghế";
+          const errorMsg =
+            response.message || "Có lỗi xảy ra khi tải danh sách ghế";
           // console.error("❌ API Error:", errorMsg, response);
           setError(errorMsg);
         }
       } catch (err: any) {
         // console.error("❌ Error fetching seats:", err);
-        const errorMsg = err?.message || err?.response?.data?.message || "Không thể kết nối đến server";
+        const errorMsg =
+          err?.message ||
+          err?.response?.data?.message ||
+          "Không thể kết nối đến server";
         setError(errorMsg);
       } finally {
         setLoading(false);
@@ -431,18 +470,16 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     fetchDanhSachGhe();
   }, [idLichBay, idTuyenBay]);
 
-
   // Phân loại ghế theo yêu cầu API và lọc theo idLoaiVe từ ChuyenBayScreen
   const ghePhoThong = idLoaiVe === 1 ? gheLoaiVe1 : [];
-  const gheHangDacBiet = idLoaiVe === 4 ? gheLoaiVe4 : []; 
-  const gheThuongGia = idLoaiVe === 3 ? gheLoaiVe3 : []; 
+  const gheHangDacBiet = idLoaiVe === 4 ? gheLoaiVe4 : [];
+  const gheThuongGia = idLoaiVe === 3 ? gheLoaiVe3 : [];
 
   // Hàm render ghế đơn lẻ
   const renderSeat = (item: GheNgoiModel) => {
     const isSelected = selectedSeats.has(item.soGhe);
     const isLockedByOthers = lockedByOthers.has(item.id);
-    const isBooked = item.idTrangThai === 2; 
-    
+    const isBooked = item.idTrangThai === 2;
 
     const seatStyle = [
       styles.seat,
@@ -461,7 +498,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
       >
         <Text style={styles.seatText}>{item.soGhe}</Text>
         {settingSeat && isSelected && (
-          <ActivityIndicator size="small" color="#fff" style={styles.seatLoading} />
+          <ActivityIndicator
+            size="small"
+            color="#fff"
+            style={styles.seatLoading}
+          />
         )}
       </TouchableOpacity>
     );
@@ -469,14 +510,14 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
   // Helper function để tìm ghế theo cột
   const findSeatByColumn = (seats: GheNgoiModel[], column: string) => {
-    return seats.find(seat => seat.soGhe.endsWith(column));
+    return seats.find((seat) => seat.soGhe.endsWith(column));
   };
 
   const renderBusinessClass = (seats: GheNgoiModel[]) => {
     // Nhóm ghế theo hàng
     const rows: { [key: string]: GheNgoiModel[] } = {};
-    seats.forEach(seat => {
-      const rowNumber = seat.soGhe.replace(/[A-D]/g, '');
+    seats.forEach((seat) => {
+      const rowNumber = seat.soGhe.replace(/[A-D]/g, "");
       if (!rows[rowNumber]) {
         rows[rowNumber] = [];
       }
@@ -485,27 +526,33 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
     return (
       <View style={styles.seatMap}>
-        {Object.keys(rows).sort((a, b) => parseInt(a) - parseInt(b)).map(rowNumber => {
-          const rowSeats = rows[rowNumber];
-          return (
-            <View key={rowNumber} style={styles.seatRow}>
-              {/* Cột A, B */}
-              <View style={styles.seatGroup}>
-                {findSeatByColumn(rowSeats, 'A') && renderSeat(findSeatByColumn(rowSeats, 'A')!)}
-                {findSeatByColumn(rowSeats, 'B') && renderSeat(findSeatByColumn(rowSeats, 'B')!)}
+        {Object.keys(rows)
+          .sort((a, b) => parseInt(a) - parseInt(b))
+          .map((rowNumber) => {
+            const rowSeats = rows[rowNumber];
+            return (
+              <View key={rowNumber} style={styles.seatRow}>
+                {/* Cột A, B */}
+                <View style={styles.seatGroup}>
+                  {findSeatByColumn(rowSeats, "A") &&
+                    renderSeat(findSeatByColumn(rowSeats, "A")!)}
+                  {findSeatByColumn(rowSeats, "B") &&
+                    renderSeat(findSeatByColumn(rowSeats, "B")!)}
+                </View>
+
+                {/* Aisle */}
+                <View style={styles.aisle} />
+
+                {/* Cột C, D */}
+                <View style={styles.seatGroup}>
+                  {findSeatByColumn(rowSeats, "C") &&
+                    renderSeat(findSeatByColumn(rowSeats, "C")!)}
+                  {findSeatByColumn(rowSeats, "D") &&
+                    renderSeat(findSeatByColumn(rowSeats, "D")!)}
+                </View>
               </View>
-              
-              {/* Aisle */}
-              <View style={styles.aisle} />
-              
-              {/* Cột C, D */}
-              <View style={styles.seatGroup}>
-                {findSeatByColumn(rowSeats, 'C') && renderSeat(findSeatByColumn(rowSeats, 'C')!)}
-                {findSeatByColumn(rowSeats, 'D') && renderSeat(findSeatByColumn(rowSeats, 'D')!)}
-              </View>
-            </View>
-          );
-        })}
+            );
+          })}
       </View>
     );
   };
@@ -514,8 +561,8 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   const renderEconomyClass = (seats: GheNgoiModel[]) => {
     // Nhóm ghế theo hàng
     const rows: { [key: string]: GheNgoiModel[] } = {};
-    seats.forEach(seat => {
-      const rowNumber = seat.soGhe.replace(/[A-D]/g, '');
+    seats.forEach((seat) => {
+      const rowNumber = seat.soGhe.replace(/[A-D]/g, "");
       if (!rows[rowNumber]) {
         rows[rowNumber] = [];
       }
@@ -524,27 +571,33 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
     return (
       <View style={styles.seatMap}>
-        {Object.keys(rows).sort((a, b) => parseInt(a) - parseInt(b)).map(rowNumber => {
-          const rowSeats = rows[rowNumber];
-          return (
-            <View key={rowNumber} style={styles.seatRow}>
-              {/* Cột A, B */}
-              <View style={styles.seatGroup}>
-                {findSeatByColumn(rowSeats, 'A') && renderSeat(findSeatByColumn(rowSeats, 'A')!)}
-                {findSeatByColumn(rowSeats, 'B') && renderSeat(findSeatByColumn(rowSeats, 'B')!)}
+        {Object.keys(rows)
+          .sort((a, b) => parseInt(a) - parseInt(b))
+          .map((rowNumber) => {
+            const rowSeats = rows[rowNumber];
+            return (
+              <View key={rowNumber} style={styles.seatRow}>
+                {/* Cột A, B */}
+                <View style={styles.seatGroup}>
+                  {findSeatByColumn(rowSeats, "A") &&
+                    renderSeat(findSeatByColumn(rowSeats, "A")!)}
+                  {findSeatByColumn(rowSeats, "B") &&
+                    renderSeat(findSeatByColumn(rowSeats, "B")!)}
+                </View>
+
+                {/* Aisle */}
+                <View style={styles.aisle} />
+
+                {/* Cột C, D */}
+                <View style={styles.seatGroup}>
+                  {findSeatByColumn(rowSeats, "C") &&
+                    renderSeat(findSeatByColumn(rowSeats, "C")!)}
+                  {findSeatByColumn(rowSeats, "D") &&
+                    renderSeat(findSeatByColumn(rowSeats, "D")!)}
+                </View>
               </View>
-              
-              {/* Aisle */}
-              <View style={styles.aisle} />
-              
-              {/* Cột C, D */}
-              <View style={styles.seatGroup}>
-                {findSeatByColumn(rowSeats, 'C') && renderSeat(findSeatByColumn(rowSeats, 'C')!)}
-                {findSeatByColumn(rowSeats, 'D') && renderSeat(findSeatByColumn(rowSeats, 'D')!)}
-              </View>
-            </View>
-          );
-        })}
+            );
+          })}
       </View>
     );
   };
@@ -572,21 +625,33 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             const fetchDanhSachGhe = async () => {
               try {
                 // Validate params
-                if (!idLichBay || idLichBay <= 0 || !idTuyenBay || idTuyenBay <= 0) {
+                if (
+                  !idLichBay ||
+                  idLichBay <= 0 ||
+                  !idTuyenBay ||
+                  idTuyenBay <= 0
+                ) {
                   setError("Thông tin tuyến bay không hợp lệ");
                   return;
                 }
-                
+
                 const numericIdLichBay = Number(idLichBay);
                 const numericIdTuyenBay = Number(idTuyenBay);
                 // console.log("🚀 Retry fetching seats with idLichBay:", numericIdLichBay, "idTuyenBay:", numericIdTuyenBay);
-                const response = await LayDanhSachGheNgoi(numericIdLichBay, numericIdTuyenBay);
+                const response = await LayDanhSachGheNgoi(
+                  numericIdLichBay,
+                  numericIdTuyenBay
+                );
                 if (response.statusCode === 200) {
                   const data: any = response.data || {};
                   const loai1 = data.LoaiVe1 ?? data.loaiVe1 ?? [];
                   const loai3 = data.LoaiVe3 ?? data.loaiVe3 ?? [];
                   const loai4 = data.LoaiVe4 ?? data.loaiVe4 ?? [];
-                  if (Array.isArray(loai1) || Array.isArray(loai3) || Array.isArray(loai4)) {
+                  if (
+                    Array.isArray(loai1) ||
+                    Array.isArray(loai3) ||
+                    Array.isArray(loai4)
+                  ) {
                     setGheLoaiVe1(Array.isArray(loai1) ? loai1 : []);
                     setGheLoaiVe3(Array.isArray(loai3) ? loai3 : []);
                     setGheLoaiVe4(Array.isArray(loai4) ? loai4 : []);
@@ -598,18 +663,26 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
                   } else if (Array.isArray(response.data)) {
                     const dataArray = response.data as GheNgoiModel[];
                     setDanhSachGhe(dataArray);
-                    const l1 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 1);
-                    const l3 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 3);
-                    const l4 = dataArray.filter((g: GheNgoiModel) => g.idLoaiVe === 4);
+                    const l1 = dataArray.filter(
+                      (g: GheNgoiModel) => g.idLoaiVe === 1
+                    );
+                    const l3 = dataArray.filter(
+                      (g: GheNgoiModel) => g.idLoaiVe === 3
+                    );
+                    const l4 = dataArray.filter(
+                      (g: GheNgoiModel) => g.idLoaiVe === 4
+                    );
                     setGheLoaiVe1(l1);
                     setGheLoaiVe3(l3);
                     setGheLoaiVe4(l4);
                   }
                 } else {
-                  setError(response.message || "Có lỗi xảy ra khi tải danh sách ghế");
+                  setError(
+                    response.message || "Có lỗi xảy ra khi tải danh sách ghế"
+                  );
                 }
               } catch (err: any) {
-                setError('Không thể kết nối đến server');
+                setError("Không thể kết nối đến server");
               } finally {
                 setLoading(false);
               }
@@ -627,39 +700,31 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+        ></TouchableOpacity>
         <Text style={styles.headerText}>Chọn ghế ngồi</Text>
         <View style={{ width: 80 }} />
       </View>
 
-        <View style={styles.legend}>
-          <View style={styles.legendItem}>
-            <View
-              style={[styles.legendColor, { backgroundColor: "#D1D5DB" }]}
-            />
-            <Text style={styles.legendLabel}>Đã đặt</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View
-              style={[styles.legendColor, { backgroundColor: "#10B981" }]}
-            />
-            <Text style={styles.legendLabel}>Người khác chọn</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View
-              style={[styles.legendColor, { backgroundColor: "#FF9800" }]}
-            />
-            <Text style={styles.legendLabel}>Bạn đã chọn</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View
-              style={[styles.legendColor, { backgroundColor: "#4A90E2" }]}
-            />
-            <Text style={styles.legendLabel}>Còn trống</Text>
-          </View>
+      <View style={styles.legend}>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendColor, { backgroundColor: "#D1D5DB" }]} />
+          <Text style={styles.legendLabel}>Đã đặt</Text>
         </View>
-
+        <View style={styles.legendItem}>
+          <View style={[styles.legendColor, { backgroundColor: "#10B981" }]} />
+          <Text style={styles.legendLabel}>Người khác chọn</Text>
+        </View>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendColor, { backgroundColor: "#FF9800" }]} />
+          <Text style={styles.legendLabel}>Bạn đã chọn</Text>
+        </View>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendColor, { backgroundColor: "#4A90E2" }]} />
+          <Text style={styles.legendLabel}>Còn trống</Text>
+        </View>
+      </View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
@@ -696,10 +761,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
               <View style={styles.selectedSeatsColumn}>
                 <Text style={styles.selectedSeatsTitle}>Ghế đã chọn:</Text>
                 <Text style={styles.selectedSeatsList}>
-                  {Array.from(selectedSeats).join(', ')}
+                  {Array.from(selectedSeats).join(", ")}
                 </Text>
               </View>
-              
+
               {/* Countdown component */}
               <View style={styles.countdownContainer}>
                 <Text style={styles.countdownLabel}>Thời gian giữ ghế:</Text>
@@ -717,12 +782,22 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         <View style={styles.buttonWrapper}>
           <TouchableOpacity
             activeOpacity={0.8}
-            style={[styles.confirmButton, selectedSeats.size === 0 && styles.confirmButtonDisabled]}
+            style={[
+              styles.confirmButton,
+              selectedSeats.size === 0 && styles.confirmButtonDisabled,
+            ]}
             disabled={selectedSeats.size === 0}
             onPress={handleConfirmSeats}
           >
-            <Text style={[styles.confirmText, selectedSeats.size === 0 && styles.confirmTextDisabled]}>
-              {selectedSeats.size > 0 ? `Xác nhận ${selectedSeats.size} ghế` : "Chọn ghế để tiếp tục"}
+            <Text
+              style={[
+                styles.confirmText,
+                selectedSeats.size === 0 && styles.confirmTextDisabled,
+              ]}
+            >
+              {selectedSeats.size > 0
+                ? `Xác nhận ${selectedSeats.size} ghế`
+                : "Chọn ghế để tiếp tục"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -918,68 +993,68 @@ const styles = StyleSheet.create({
     backgroundColor: "#9CA3AF",
     borderColor: "#D1D5DB",
   },
-   confirmTextDisabled: {
-     color: "#F3F4F6",
-   },
-   selectedSeatsInfo: {
-     backgroundColor: "#fff",
-     marginHorizontal: 20,
-     marginBottom: 15,
-     padding: 15,
-     borderRadius: 10,
-     shadowColor: "#000",
-     shadowOpacity: 0.1,
-     shadowOffset: { width: 0, height: 2 },
-     shadowRadius: 4,
-     elevation: 2,
-   },
-   selectedSeatsRow: {
-     flexDirection: "row",
-     justifyContent: "space-between",
-     alignItems: "flex-start",
-   },
-   selectedSeatsColumn: {
-     flex: 1,
-   },
-   selectedSeatsTitle: {
-     fontSize: 14,
-     fontWeight: "600",
-     color: "#1e293b",
-     marginBottom: 5,
-   },
-   selectedSeatsList: {
-     fontSize: 16,
-     color: "#2563eb",
-     fontWeight: "500",
-   },
-   countdownContainer: {
-     alignItems: "center",
-     marginLeft: 15,
-   },
-   countdownLabel: {
-     fontSize: 12,
-     fontWeight: "500",
-     color: "#64748b",
-     marginBottom: 5,
-   },
-   countdownBox: {
-     backgroundColor: "#FF6B6B",
-     paddingHorizontal: 12,
-     paddingVertical: 6,
-     borderRadius: 8,
-     minWidth: 70,
-     alignItems: "center",
-   },
-   countdownText: {
-     fontSize: 16,
-     fontWeight: "700",
-     color: "#fff",
-     fontFamily: "monospace",
-   },
-   centerContent: {
-     justifyContent: "center",
-     alignItems: "center",
-   },
+  confirmTextDisabled: {
+    color: "#F3F4F6",
+  },
+  selectedSeatsInfo: {
+    backgroundColor: "#fff",
+    marginHorizontal: 20,
+    marginBottom: 15,
+    padding: 15,
+    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  selectedSeatsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  selectedSeatsColumn: {
+    flex: 1,
+  },
+  selectedSeatsTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1e293b",
+    marginBottom: 5,
+  },
+  selectedSeatsList: {
+    fontSize: 16,
+    color: "#2563eb",
+    fontWeight: "500",
+  },
+  countdownContainer: {
+    alignItems: "center",
+    marginLeft: 15,
+  },
+  countdownLabel: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#64748b",
+    marginBottom: 5,
+  },
+  countdownBox: {
+    backgroundColor: "#FF6B6B",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    minWidth: 70,
+    alignItems: "center",
+  },
+  countdownText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#fff",
+    fontFamily: "monospace",
+  },
+  centerContent: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
@@ -1067,4 +1142,3 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 });
-
