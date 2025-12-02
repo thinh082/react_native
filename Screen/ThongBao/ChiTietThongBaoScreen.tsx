@@ -8,9 +8,13 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
+  Platform,
+  StatusBar,
 } from "react-native";
 import { ThongBaoStackParamList } from "../../Types/NavigationTypes";
 import { ChiTietThongBaoHandle } from "../../services/thongbao";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 export type ChiTietThongBaoRouteProp = RouteProp<
   ThongBaoStackParamList,
@@ -47,19 +51,10 @@ const ThongBaoChiTietScreen: React.FC = () => {
     fetchData();
   }, [id]);
 
-  if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#00bcd4" />
-      </View>
-    );
-  }
-
   const formatDate = (d: string) => {
-    // nếu API trả dạng "2025-09-25 10:30:00"
     const iso = d.includes("T") ? d : d.replace(" ", "T");
     const dateObj = new Date(iso);
-    if (isNaN(dateObj.getTime())) return d; // fallback nếu format sai
+    if (isNaN(dateObj.getTime())) return d;
     return dateObj.toLocaleString("vi-VN", {
       day: "2-digit",
       month: "2-digit",
@@ -69,34 +64,61 @@ const ThongBaoChiTietScreen: React.FC = () => {
     });
   };
 
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#4c669f" />
+      </View>
+    );
+  }
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {/* Tiêu đề */}
-      <Text style={styles.title}>{tieude || "Không có tiêu đề"}</Text>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
 
-      {/* Ngày tạo */}
-      {ngaytao ? <Text style={styles.date}>{formatDate(ngaytao)}</Text> : null}
+      {/* Header Gradient */}
+      <View style={styles.headerContainer}>
+        <LinearGradient
+          colors={["#4c669f", "#3b5998", "#192f6a"]}
+          style={styles.headerGradient}
+        >
+          <View style={styles.headerRow}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Chi tiết thông báo</Text>
+            <View style={{ width: 24 }} />
+          </View>
+        </LinearGradient>
+      </View>
 
-      {/* Ảnh */}
-      {hinhanh ? (
-        <Image
-          source={{ uri: hinhanh }}
-          style={styles.image}
-          resizeMode="contain"
-        />
-      ) : null}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.card}>
+          {/* Tiêu đề */}
+          <Text style={styles.title}>{tieude || "Không có tiêu đề"}</Text>
 
-      {/* Nội dung */}
-      <Text style={styles.content}>{noidung || "Không có nội dung"}</Text>
+          {/* Ngày tạo */}
+          {ngaytao ? (
+            <View style={styles.dateRow}>
+              <Ionicons name="time-outline" size={14} color="#666" />
+              <Text style={styles.date}>{formatDate(ngaytao)}</Text>
+            </View>
+          ) : null}
 
-      {/* Nút hành động */}
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.goBack()}
-      >
-        <Text style={styles.buttonText}>Quay về thông báo</Text>
-      </TouchableOpacity>
-    </ScrollView>
+          {/* Ảnh */}
+          {hinhanh ? (
+            <Image
+              source={{ uri: hinhanh }}
+              style={styles.image}
+              resizeMode="cover"
+            />
+          ) : null}
+
+          {/* Nội dung */}
+          <Text style={styles.content}>{noidung || "Không có nội dung"}</Text>
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 
@@ -108,48 +130,82 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   container: {
-    flexGrow: 1,
+    flex: 1,
+    backgroundColor: "#f8f9fa",
+  },
+  headerContainer: {
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: "hidden",
     backgroundColor: "#fff",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    zIndex: 10,
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 10 : 50,
     paddingHorizontal: 20,
-    paddingVertical: 24,
+    paddingBottom: 20,
+  },
+  headerRow: {
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+  },
+  backButton: {
+    padding: 5,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  scrollContent: {
+    padding: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 20,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   title: {
-    fontSize: 24, // tăng cỡ chữ
+    fontSize: 20,
     fontWeight: "bold",
-    color: "#222", // màu đậm hơn
-    marginBottom: 8,
+    color: "#333",
+    marginBottom: 10,
     textAlign: "center",
+  },
+  dateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+    gap: 5,
   },
   date: {
-    fontSize: 15,
+    fontSize: 14,
     color: "#666",
-    marginBottom: 20,
-    textAlign: "center",
   },
   image: {
-    width: "95%",
-    aspectRatio: 3 / 4,
+    width: "100%",
+    height: 200,
     borderRadius: 12,
-    marginBottom: 20, // tăng khoảng cách
+    marginBottom: 20,
+    backgroundColor: "#f1f3f5",
   },
   content: {
     fontSize: 16,
-    lineHeight: 24,
+    lineHeight: 26,
     color: "#444",
-    textAlign: "center",
-    marginBottom: 30, // thêm khoảng trống trước nút
-  },
-  button: {
-    backgroundColor: "#00bcd4",
-    borderRadius: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+    textAlign: "justify",
   },
 });
 

@@ -6,6 +6,8 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  Platform,
+  StatusBar,
 } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
@@ -17,6 +19,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ThongBaoStackParamList } from "../../Types/NavigationTypes";
 import { Ionicons } from "@expo/vector-icons";
 import { ShowToast } from "../../utils/ToastMessage";
+import { LinearGradient } from "expo-linear-gradient";
 
 type ThongBaoNavProp = NativeStackNavigationProp<
   ThongBaoStackParamList,
@@ -75,18 +78,35 @@ const ThongBaoScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Thông Báo</Text>
+      <StatusBar barStyle="light-content" />
+      {/* Header Gradient */}
+      <View style={styles.headerContainer}>
+        <LinearGradient
+          colors={["#4c669f", "#3b5998", "#192f6a"]}
+          style={styles.headerGradient}
+        >
+          <Text style={styles.headerTitle}>Thông Báo</Text>
+          <Text style={styles.headerSubtitle}>Cập nhật tin tức mới nhất</Text>
+        </LinearGradient>
+      </View>
 
-      {/* HEADER */}
-      <View style={styles.subHeaderRow}>
-        <Text style={styles.subHeader}>Previously</Text>
-        <TouchableOpacity onPress={() => setShowTrashMode(!showTrashMode)}>
-          <Ionicons name="trash-outline" size={24} color={"red"} />
+      {/* Sub Header & Actions */}
+      <View style={styles.actionRow}>
+        <Text style={styles.sectionTitle}>Danh sách thông báo</Text>
+        <TouchableOpacity
+          onPress={() => setShowTrashMode(!showTrashMode)}
+          style={[styles.trashBtn, showTrashMode && styles.trashBtnActive]}
+        >
+          <Ionicons
+            name={showTrashMode ? "trash" : "trash-outline"}
+            size={20}
+            color={showTrashMode ? "#fff" : "red"}
+          />
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#5DB4FF" />
+        <ActivityIndicator size="large" color="#4c669f" style={{ marginTop: 20 }} />
       ) : (
         <FlatList
           data={notifications}
@@ -106,11 +126,13 @@ const ThongBaoScreen: React.FC = () => {
             />
           )}
           ListEmptyComponent={
-            <Text style={{ textAlign: "center", marginTop: 20 }}>
-              Không có thông báo nào
-            </Text>
+            <View style={styles.emptyContainer}>
+              <Ionicons name="notifications-off-outline" size={50} color="#ccc" />
+              <Text style={styles.emptyText}>Không có thông báo nào</Text>
+            </View>
           }
-          contentContainerStyle={{ paddingBottom: 20 }}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
         />
       )}
     </View>
@@ -136,85 +158,172 @@ const NotificationItem = ({
   showTrash: boolean;
   onDelete: (id: number) => void;
 }) => (
-  <TouchableOpacity onPress={() => onPress(id)} disabled={showTrash}>
-    <View style={styles.card}>
+  <TouchableOpacity onPress={() => onPress(id)} disabled={showTrash} activeOpacity={0.7}>
+    <View style={[styles.card, !isread && styles.cardUnread]}>
       <View style={styles.cardLeft}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>V.</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <View style={styles.row}>
-            <Text style={styles.title} numberOfLines={1}>
-              {title}
-            </Text>
-            <Text style={styles.date}>{date}</Text>
-          </View>
-          <Text style={styles.message}>{message}</Text>
+        <View style={[styles.avatar, !isread && styles.avatarUnread]}>
+          <Ionicons name="notifications" size={20} color="#fff" />
         </View>
       </View>
 
+      <View style={styles.cardContent}>
+        <View style={styles.row}>
+          <Text style={[styles.title, !isread && styles.titleUnread]} numberOfLines={1}>
+            {title}
+          </Text>
+          <Text style={styles.date}>{date}</Text>
+        </View>
+        <Text style={styles.message} numberOfLines={2}>{message}</Text>
+      </View>
+
       {showTrash ? (
-        <TouchableOpacity onPress={() => onDelete(id)}>
+        <TouchableOpacity onPress={() => onDelete(id)} style={styles.deleteBtn}>
           <Ionicons name="trash" size={20} color="red" />
         </TouchableOpacity>
       ) : (
-        !isread && <View style={styles.dot}></View>
+        !isread && <View style={styles.dot} />
       )}
     </View>
   </TouchableOpacity>
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", padding: 16 },
-  header: {
-    marginTop: 20,
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 12,
+  container: {
+    flex: 1,
+    backgroundColor: "#f8f9fa",
   },
-  subHeader: { fontSize: 16, fontWeight: "600" },
+  headerContainer: {
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: "hidden",
+    backgroundColor: "#fff",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    zIndex: 10,
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 20 : 60,
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+    alignItems: "center",
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#fff",
+    marginBottom: 5,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: "#e0e0e0",
+  },
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    marginTop: 20,
+    marginBottom: 10,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#333",
+  },
+  trashBtn: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: "#fee2e2",
+  },
+  trashBtnActive: {
+    backgroundColor: "red",
+  },
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  emptyContainer: {
+    alignItems: "center",
+    marginTop: 50,
+  },
+  emptyText: {
+    marginTop: 10,
+    color: "#999",
+    fontSize: 16,
+  },
   card: {
-    backgroundColor: "#f9f9f9",
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 16,
     marginBottom: 12,
     flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
+    alignItems: "center",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
   },
-  cardLeft: { flex: 1, flexDirection: "row" },
+  cardUnread: {
+    backgroundColor: "#f0f9ff",
+    borderLeftWidth: 4,
+    borderLeftColor: "#4c669f",
+  },
+  cardLeft: {
+    marginRight: 12,
+  },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#F3B6C0",
+    backgroundColor: "#ccc",
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 12,
   },
-  avatarText: { fontWeight: "700", color: "#333" },
+  avatarUnread: {
+    backgroundColor: "#4c669f",
+  },
+  cardContent: {
+    flex: 1,
+  },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 4,
   },
-  title: { fontWeight: "600", flex: 1, marginRight: 6 },
-  date: { color: "#666", fontSize: 12 },
-  message: { color: "#444", fontSize: 13, lineHeight: 18 },
+  title: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#333",
+    flex: 1,
+    marginRight: 8,
+  },
+  titleUnread: {
+    color: "#000",
+    fontWeight: "700",
+  },
+  date: {
+    fontSize: 12,
+    color: "#888",
+  },
+  message: {
+    fontSize: 13,
+    color: "#666",
+    lineHeight: 18,
+  },
+  deleteBtn: {
+    padding: 8,
+  },
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#4DA3FF",
-    marginLeft: 6,
-    marginTop: 4,
-  },
-  subHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
+    backgroundColor: "#4c669f",
+    marginLeft: 8,
   },
 });
 

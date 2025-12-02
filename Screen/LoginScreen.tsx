@@ -8,6 +8,9 @@ import {
   TouchableOpacity,
   Alert,
   Linking,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
 } from "react-native";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -25,6 +28,7 @@ import {
   RootStackParamList,
 } from "../Types/NavigationTypes";
 import * as signalR from "@microsoft/signalr";
+import { LinearGradient } from "expo-linear-gradient";
 
 type LoginNavprop = NativeStackNavigationProp<AuthStackParamList, "DangNhap">;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
@@ -203,133 +207,169 @@ const LoginScreen: React.FC = () => {
 
   return (
     <View style={style.container}>
-      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
-      <View style={style.topHalfCircle} />
-      
-      {/* Tiêu đề */}
-      <Text style={style.title}>Chào mừng đăng nhập</Text>
-
-      {/* Logo */}
-      <Image
-        style={style.logo}
-        resizeMode="contain"
-        source={require("../assets/logo-khong-background2.png")}
-      />
-
-      {/* Email */}
-      <View style={style.inputContainer}>
-        <Ionicons name="mail-outline" size={22} color="#6c757d" />
-        <TextInput
-          placeholder="Email"
-          keyboardType="email-address"
-          placeholderTextColor="#9CA3AF"
-          style={style.input}
-          value={email}
-          onChangeText={setEmail}
-        />
-      </View>
-
-      {/* Mật khẩu */}
-      <View style={style.inputContainer}>
-        <Ionicons name="lock-closed-outline" size={22} color="#6c757d" />
-        <TextInput
-          style={style.input}
-          placeholder="Mật khẩu"
-          secureTextEntry={!showPassword}
-          value={password}
-          placeholderTextColor="#9CA3AF"
-          onChangeText={setPassword}
-        />
-        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-          <Ionicons
-            name={showPassword ? "eye-off-outline" : "eye-outline"}
-            size={22}
-            color="#6c757d"
-          />
-        </TouchableOpacity>
-      </View>
-
-      {/* Checkbox ghi nhớ */}
-      <View style={style.rememberContainer}>
-        <TouchableOpacity
-          style={style.checkbox}
-          onPress={() => setRemember(!remember)}
-        >
-          <Ionicons
-            name={remember ? "checkbox-outline" : "square-outline"}
-            size={22}
-            color="#007bff"
-          />
-        </TouchableOpacity>
-        <Text style={style.rememberText}>Ghi nhớ tài khoản</Text>
-      </View>
-
-      {/* Hàng ngang: Đăng nhập + Quên mật khẩu */}
-      <View style={style.rowButtons}>
-        <TouchableOpacity
-          style={[style.button, style.button_login]}
-          onPress={handleLogin}
-        >
-          <Text style={style.button_text}>Đăng Nhập</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[style.button, style.button_forgot]}
-          onPress={() => navigation.navigate("QuenMatKhau")}
-        >
-          <Text style={style.forgotText}>Quên mật khẩu?</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* --- Đăng nhập Google --- */}
-      <TouchableOpacity
-        style={style.socialButtonGoogle}
-        onPress={openGoogleLogin}
-        activeOpacity={0.8}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
       >
-        <View style={style.googleIconWrapper}>
-          <FontAwesome
-            name="google"
-            size={18}
-            color="#4285F4"
-            style={style.googleIcon}
-          />
-        </View>
-        <Text style={style.socialTextGoogle}>Đăng nhập với Google</Text>
-      </TouchableOpacity>
+        <ScrollView
+          contentContainerStyle={style.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Header Gradient */}
+          <View style={style.headerContainer}>
+            <LinearGradient
+              colors={["#4c669f", "#3b5998", "#192f6a"]}
+              style={style.headerGradient}
+            >
+              <View style={style.logoContainer}>
+                <Image
+                  style={style.logo}
+                  resizeMode="contain"
+                  source={require("../assets/logo-khong-background2.png")}
+                />
+              </View>
+              <Text style={style.headerTitle}>Chào mừng trở lại!</Text>
+              <Text style={style.headerSubtitle}>
+                Đăng nhập để tiếp tục trải nghiệm
+              </Text>
+            </LinearGradient>
+            <View style={style.headerCurve} />
+          </View>
 
-      {/* --- Đăng nhập Facebook --- */}
-      <TouchableOpacity
-        style={style.socialButtonFacebook}
-        onPress={openFacebookLogin}
-      >
-        <FontAwesome
-          name="facebook"
-          size={22}
-          color="#fff"
-          style={style.socialIcon}
-        />
-        <Text style={style.socialTextFacebook}>Đăng nhập với Facebook</Text>
-      </TouchableOpacity>
+          {/* Form Container */}
+          <View style={style.formContainer}>
+            {/* Email */}
+            <View style={style.inputWrapper}>
+              <Text style={style.label}>Email</Text>
+              <View style={style.inputContainer}>
+                <Ionicons
+                  name="mail-outline"
+                  size={20}
+                  color="#6c757d"
+                  style={style.icon}
+                />
+                <TextInput
+                  placeholder="nhapemail@example.com"
+                  keyboardType="email-address"
+                  placeholderTextColor="#9CA3AF"
+                  style={style.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                />
+              </View>
+            </View>
 
-      {/* --- Đăng nhập Zalo --- */}
-      <TouchableOpacity style={style.button_zalo} onPress={openZaloLogin}>
-        <View style={style.content_zalo}>
-          <Image
-            source={require("../assets/zalo_icon.png")}
-            style={style.logo_zalo}
-          />
-          <Text style={style.text_zalo}>Đăng nhập qua ứng dụng Zalo</Text>
-        </View>
-      </TouchableOpacity>
+            {/* Mật khẩu */}
+            <View style={style.inputWrapper}>
+              <Text style={style.label}>Mật khẩu</Text>
+              <View style={style.inputContainer}>
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={20}
+                  color="#6c757d"
+                  style={style.icon}
+                />
+                <TextInput
+                  style={style.input}
+                  placeholder="Nhập mật khẩu"
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  placeholderTextColor="#9CA3AF"
+                  onChangeText={setPassword}
+                />
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                  <Ionicons
+                    name={showPassword ? "eye-off-outline" : "eye-outline"}
+                    size={20}
+                    color="#6c757d"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
 
-      {/* Đăng ký */}
-      <View style={style.footerText}>
-        <Text>Bạn chưa có tài khoản? </Text>
-        <TouchableOpacity onPress={() => navigation.navigate("DangKy")}>
-          <Text style={style.registerText}>Đăng ký</Text>
-        </TouchableOpacity>
-      </View>
+            {/* Checkbox ghi nhớ & Quên mật khẩu */}
+            <View style={style.optionsContainer}>
+              <View style={style.rememberContainer}>
+                <TouchableOpacity
+                  style={style.checkbox}
+                  onPress={() => setRemember(!remember)}
+                >
+                  <Ionicons
+                    name={remember ? "checkbox-outline" : "square-outline"}
+                    size={20}
+                    color="#007bff"
+                  />
+                </TouchableOpacity>
+                <Text style={style.rememberText}>Ghi nhớ</Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => navigation.navigate("QuenMatKhau")}
+              >
+                <Text style={style.forgotText}>Quên mật khẩu?</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Nút Đăng Nhập */}
+            <TouchableOpacity
+              onPress={handleLogin}
+              style={style.loginButtonWrapper}
+            >
+              <LinearGradient
+                colors={["#4c669f", "#3b5998"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={style.buttonLogin}
+              >
+                <Text style={style.buttonText}>Đăng Nhập</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={style.dividerContainer}>
+              <View style={style.dividerLine} />
+              <Text style={style.dividerText}>Hoặc đăng nhập với</Text>
+              <View style={style.dividerLine} />
+            </View>
+
+            {/* Social Buttons */}
+            <View style={style.socialContainer}>
+              {/* Google */}
+              <TouchableOpacity
+                style={style.socialButton}
+                onPress={openGoogleLogin}
+              >
+                <FontAwesome name="google" size={20} color="#DB4437" />
+              </TouchableOpacity>
+
+              {/* Facebook */}
+              <TouchableOpacity
+                style={style.socialButton}
+                onPress={openFacebookLogin}
+              >
+                <FontAwesome name="facebook" size={20} color="#4267B2" />
+              </TouchableOpacity>
+
+              {/* Zalo */}
+              <TouchableOpacity style={style.socialButton} onPress={openZaloLogin}>
+                <Image
+                  source={require("../assets/zalo_icon.png")}
+                  style={style.zaloIcon}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Đăng ký */}
+            <View style={style.footerText}>
+              <Text style={style.footerTextContent}>Bạn chưa có tài khoản? </Text>
+              <TouchableOpacity onPress={() => navigation.navigate("DangKy")}>
+                <Text style={style.registerText}>Đăng ký ngay</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 };
@@ -339,169 +379,194 @@ export default LoginScreen;
 const style = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: "#f8f9fa",
-    paddingHorizontal: 20,
-    position: "relative",
   },
-  topHalfCircle: {
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+  },
+  headerContainer: {
+    position: "relative",
+    marginBottom: 20,
+  },
+  headerGradient: {
+    paddingTop: 60,
+    paddingBottom: 50,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+  },
+  headerCurve: {
     position: "absolute",
-    top: 0,
+    bottom: -20,
     left: 0,
     right: 0,
-    height: 150,
-    backgroundColor: "#e0f2fe",
-    borderBottomLeftRadius: 100,
-    borderBottomRightRadius: 100,
-    zIndex: 0,
+    height: 40,
+    backgroundColor: "transparent",
+    zIndex: -1,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: "600",
+  logoContainer: {
+    backgroundColor: "white",
+    borderRadius: 50,
+    padding: 5,
     marginBottom: 15,
-    color: "#333",
-    zIndex: 1,
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
   },
-  logo: { width: 180, height: 100, marginBottom: 20, zIndex: 1 },
+  logo: {
+    width: 80,
+    height: 80,
+  },
+  headerTitle: {
+    fontSize: 26,
+    fontWeight: "bold",
+    color: "#fff",
+    marginBottom: 5,
+  },
+  headerSubtitle: {
+    fontSize: 16,
+    color: "#e0e0e0",
+  },
+  formContainer: {
+    backgroundColor: "#fff",
+    marginHorizontal: 20,
+    borderRadius: 20,
+    padding: 20,
+    marginTop: -30,
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  inputWrapper: {
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#343a40",
+    marginBottom: 6,
+    marginLeft: 4,
+  },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    borderColor: "#ccc",
+    backgroundColor: "#f1f3f5",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 50,
     borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    marginVertical: 6,
-    width: "100%",
-    backgroundColor: "#fff",
+    borderColor: "transparent",
   },
-  input: { flex: 1, padding: 10 },
+  input: {
+    flex: 1,
+    height: "100%",
+    marginLeft: 10,
+    fontSize: 16,
+    color: "#495057",
+  },
+  icon: {
+    marginRight: 4,
+  },
+  optionsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+  },
   rememberContainer: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
-    marginTop: 5,
   },
-  checkbox: { marginRight: 6 },
-  rememberText: { fontSize: 14, color: "#333" },
-  rowButtons: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    marginTop: 15,
+  checkbox: {
+    marginRight: 6,
   },
-  button: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    marginHorizontal: 5,
-  },
-  button_login: { backgroundColor: "#007bff" },
-  button_forgot: {
-    backgroundColor: "#e9ecef",
-  },
-  button_text: { color: "#fff", fontWeight: "bold", fontSize: 15 },
-  forgotText: { color: "#007bff", fontWeight: "500", fontSize: 15 },
-
-  // 🟥 Nút Google - Giống Google thật
-  socialButtonGoogle: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "100%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 4,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: "#dadce0",
-    marginTop: 20,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  googleIconWrapper: {
-    width: 20,
-    height: 20,
-    marginRight: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  googleIcon: {
-    // FontAwesome Google icon
-  },
-  socialTextGoogle: {
-    color: "#3c4043",
+  rememberText: {
     fontSize: 14,
-    fontWeight: "500",
-    letterSpacing: 0.25,
+    color: "#6c757d",
   },
-
-  // 🟦 Nút Facebook
-  socialButtonFacebook: {
-    flexDirection: "row",
+  forgotText: {
+    color: "#007bff",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  loginButtonWrapper: {
+    borderRadius: 12,
+    overflow: "hidden",
+    elevation: 3,
+    shadowColor: "#4c669f",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+  },
+  buttonLogin: {
+    paddingVertical: 15,
     alignItems: "center",
     justifyContent: "center",
-    width: "100%",
-    backgroundColor: "#1877F2",
-    borderRadius: 10,
-    paddingVertical: 12,
-    marginTop: 12,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 3,
-    elevation: 2,
   },
-  socialTextFacebook: {
+  buttonText: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 18,
+    fontWeight: "bold",
   },
-
-  // Icon chung
-  socialIcon: {
-    marginRight: 10,
+  dividerContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 20,
   },
-
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#dee2e6",
+  },
+  dividerText: {
+    marginHorizontal: 10,
+    color: "#adb5bd",
+    fontSize: 14,
+  },
+  socialContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 20,
+    marginBottom: 20,
+  },
+  socialButton: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    borderWidth: 1,
+    borderColor: "#f1f3f5",
+  },
+  zaloIcon: {
+    width: 24,
+    height: 24,
+    resizeMode: "contain",
+  },
   footerText: {
     flexDirection: "row",
-    marginTop: 25,
-  },
-  registerText: { color: "#007bff", fontWeight: "600" },
-  button_zalo: {
-    flexDirection: "row",
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "#ddd",
-    marginTop: 20,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 2,
-    elevation: 1,
-    backgroundColor: "#4DA3FF", // màu Zalo
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    alignItems: "center",
     justifyContent: "center",
+    marginTop: 10,
   },
-  content_zalo: {
-    flexDirection: "row",
-    alignItems: "center",
+  footerTextContent: {
+    color: "#6c757d",
+    fontSize: 15,
   },
-  logo_zalo: {
-    width: 22,
-    height: 22,
-    marginRight: 8,
-  },
-  text_zalo: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+  registerText: {
+    color: "#007bff",
+    fontWeight: "bold",
+    fontSize: 15,
   },
 });

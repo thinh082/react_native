@@ -7,6 +7,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  Platform,
+  StatusBar,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -26,9 +28,11 @@ import {
 } from "../../services/thongtin";
 import { ShowToast } from "../../utils/ToastMessage";
 import { removeToken } from "../../utils/secureStorage";
-import DichVuScreen from "./DichVuScreen";
+import { LinearGradient } from "expo-linear-gradient";
+
 type ThongTinCaNhanNavProp = NativeStackNavigationProp<ProfileStackParamList>;
 type RootNavprop = NativeStackNavigationProp<RootStackParamList>;
+
 const ThongTinCaNhan: React.FC = () => {
   const rootNavigation = useNavigation<RootNavprop>();
   const [tenkh, setTenKh] = useState("");
@@ -48,12 +52,8 @@ const ThongTinCaNhan: React.FC = () => {
 
           if (isActive && res.statusCode === 200) {
             setTenKh(res.data.tenKh);
-            console.log(res.data.tenKh);
             setEmail(res.data.email);
             setAvatarUri(res.data.hinhAnh || "https://i.pravatar.cc/150");
-          } else if (isActive) {
-            // Có lỗi từ API
-            console.log("API Error:", res.message);
           }
         } catch (error) {
           console.log("Fetch error:", error);
@@ -81,7 +81,7 @@ const ThongTinCaNhan: React.FC = () => {
     });
 
     if (!result.canceled) {
-      const image = result.assets[0]; // object đầy đủ {uri, type, fileName...}
+      const image = result.assets[0];
       setAvatarUri(image.uri);
 
       try {
@@ -92,20 +92,11 @@ const ThongTinCaNhan: React.FC = () => {
           ShowToast(res.statusCode, res.message);
         }
       } catch (err: any) {
-        if (err?.response) {
-          console.log(
-            "Upload error response:",
-            err.response.status,
-            err.response.data
-          );
-        } else if (err?.request) {
-          console.log("Upload error request (no response):", err.message);
-        } else {
-          console.log("Upload error message:", err?.message || err);
-        }
+        console.log("Upload error:", err);
       }
     }
   };
+
   const Logout = async () => {
     await removeToken();
 
@@ -124,81 +115,106 @@ const ThongTinCaNhan: React.FC = () => {
       })
     );
   };
+
   return (
-    <ScrollView style={styles.container}>
-      {/* Header */}
-      <Text style={styles.title}>THÔNG TIN CÁ NHÂN</Text>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
 
-      {/* User Info */}
-      <View style={styles.userBox}>
-        <Image
-          style={styles.avatar}
-          source={{
-            uri:
-              avatarUri ||
-              "https://www.freepik.com/free-vector/hand-drawn-asian-face-cartoon-illustration_45200005.htm#fromView=keyword&page=1&position=3&uuid=541f2776-3bc2-4a65-b8ab-d8652ff19eef&query=Avatar+cartoon",
-          }}
-        />
-        {/* Nút chọn ảnh avatar */}
-        <TouchableOpacity style={styles.cameraBtn} onPress={() => PickImage()}>
-          <Ionicons name="camera" size={18} color="#fff" />
-        </TouchableOpacity>
-        <View>
-          <Text style={styles.userName}>{tenkh ? tenkh : "UserABC"}</Text>
-          <Text style={styles.userEmail}>{email}</Text>
-        </View>
-      </View>
-
-      {/* General Section */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Thông tin chung</Text>
-
-        <MenuItem
-          icon="person-outline"
-          title="Cập nhật thông tin cá nhân & giấy tờ"
-          subtitle="Thay đổi email, số điện thoại,..."
-          onPress={() => navigation.navigate("CapNhatThongTinMenu")}
-        />
-        <MenuItem
-          icon="lock-closed-outline"
-          title="Đổi mật khẩu"
-          subtitle="Tăng cường bảo mật tài khoản!"
-        />
-        <MenuItem
-          icon="bus"
-          title="Chuyến đi của bạn"
-          subtitle="Lưu trữ các dịch vụ của bạn!"
-          onPress={() => navigation.navigate("DichVu")}
-        />
-        <MenuItem
-          icon="cash-outline"
-          title="Lịch sử thanh toán"
-          subtitle="Lưu trữ các dịch vụ mà bạn đã thanh toan!"
-          onPress={() => navigation.navigate("ThanhToan")}
-        />
-      </View>
-
-      {/* Preferences */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Tùy chọn</Text>
-        <View style={styles.itemRow}>
-          <View style={styles.itemLeft}>
-            <Ionicons name="notifications-outline" size={22} color="#444" />
-            <Text style={styles.itemTitle}>Thông báo</Text>
-          </View>
-          <Switch value={true} onValueChange={() => {}} />
-        </View>
-        <TouchableOpacity
-          style={[styles.itemRow, { marginTop: 10 }]}
-          onPress={() => Logout()}
+      {/* Header Gradient */}
+      <View style={styles.headerContainer}>
+        <LinearGradient
+          colors={["#4c669f", "#3b5998", "#192f6a"]}
+          style={styles.headerGradient}
         >
-          <View style={styles.itemLeft}>
-            <Ionicons name="log-out-outline" size={22} color="red" />
-            <Text style={[styles.itemTitle, { color: "red" }]}>Đăng xuất</Text>
-          </View>
-        </TouchableOpacity>
+          <Text style={styles.headerTitle}>Hồ sơ cá nhân</Text>
+        </LinearGradient>
       </View>
-    </ScrollView>
+
+      <ScrollView style={styles.contentContainer} showsVerticalScrollIndicator={false}>
+        {/* User Info Card - Moved here to prevent clipping */}
+        <View style={styles.userCard}>
+          <View style={styles.avatarContainer}>
+            <Image
+              style={styles.avatar}
+              source={{
+                uri:
+                  avatarUri ||
+                  "https://www.freepik.com/free-vector/hand-drawn-asian-face-cartoon-illustration_45200005.htm",
+              }}
+            />
+            <TouchableOpacity style={styles.cameraBtn} onPress={() => PickImage()}>
+              <Ionicons name="camera" size={16} color="#4c669f" />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.userInfo}>
+            <Text style={styles.userName}>{tenkh ? tenkh : "Đang tải..."}</Text>
+            <Text style={styles.userEmail}>{email}</Text>
+          </View>
+        </View>
+
+        {/* General Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Thông tin chung</Text>
+
+          <MenuItem
+            icon="person-outline"
+            title="Cập nhật thông tin"
+            subtitle="Thay đổi email, số điện thoại..."
+            onPress={() => navigation.navigate("CapNhatThongTinMenu")}
+            color="#3b82f6"
+          />
+          <MenuItem
+            icon="lock-closed-outline"
+            title="Đổi mật khẩu"
+            subtitle="Tăng cường bảo mật tài khoản"
+            color="#f97316"
+          />
+          <MenuItem
+            icon="bus-outline"
+            title="Chuyến đi của bạn"
+            subtitle="Lịch sử đặt vé và dịch vụ"
+            onPress={() => navigation.navigate("DichVu")}
+            color="#10b981"
+          />
+          <MenuItem
+            icon="card-outline"
+            title="Lịch sử thanh toán"
+            subtitle="Xem lại các giao dịch đã thực hiện"
+            onPress={() => navigation.navigate("ThanhToan")}
+            color="#8b5cf6"
+          />
+        </View>
+
+        {/* Preferences */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Cài đặt</Text>
+          <View style={styles.itemRow}>
+            <View style={styles.itemLeft}>
+              <View style={[styles.iconBox, { backgroundColor: "#f1f5f9" }]}>
+                <Ionicons name="notifications-outline" size={20} color="#64748b" />
+              </View>
+              <Text style={styles.itemTitle}>Thông báo</Text>
+            </View>
+            <Switch
+              value={true}
+              onValueChange={() => { }}
+              trackColor={{ false: "#767577", true: "#4c669f" }}
+              thumbColor={"#f4f3f4"}
+            />
+          </View>
+
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={() => Logout()}
+          >
+            <Ionicons name="log-out-outline" size={20} color="#ef4444" />
+            <Text style={styles.logoutText}>Đăng xuất</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </View>
   );
 };
 
@@ -207,74 +223,178 @@ const MenuItem = ({
   title,
   subtitle,
   onPress,
+  color = "#444",
 }: {
   icon: any;
   title: string;
   subtitle?: string;
   onPress?: () => void;
+  color?: string;
 }) => (
   <TouchableOpacity style={styles.itemRow} onPress={onPress}>
     <View style={styles.itemLeft}>
-      <Ionicons name={icon} size={22} color="#444" />
-      <View style={{ marginLeft: 10 }}>
+      <View style={[styles.iconBox, { backgroundColor: `${color}15` }]}>
+        <Ionicons name={icon} size={20} color={color} />
+      </View>
+      <View style={styles.textContainer}>
         <Text style={styles.itemTitle}>{title}</Text>
         {subtitle ? <Text style={styles.itemSub}>{subtitle}</Text> : null}
       </View>
     </View>
-    <Ionicons name="chevron-forward" size={20} color="#999" />
+    <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
   </TouchableOpacity>
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f7f7f7", padding: 16 },
-  title: {
-    fontSize: 18,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 20,
+  container: {
+    flex: 1,
+    backgroundColor: "#f8f9fa",
   },
-  userBox: {
+  headerContainer: {
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: "hidden",
+    backgroundColor: "#fff",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    zIndex: 0, // Removed zIndex to allow card to overlap
+    // Removed marginBottom
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 20 : 80,
+    paddingHorizontal: 20,
+    paddingBottom: 60, // Adjusted padding
+    alignItems: "center",
+    position: "relative",
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#fff",
+    marginBottom: 10,
+  },
+  userCard: {
+    marginTop: -50, // Pull up to overlap header
+    marginBottom: 20,
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 20,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 20,
+    elevation: 8, // Higher elevation than header
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    zIndex: 20, // Ensure it's on top
   },
-  avatar: { width: 60, height: 60, borderRadius: 30, marginRight: 16 },
-  userName: { fontSize: 16, fontWeight: "600" },
-  userEmail: { fontSize: 14, color: "#666" },
+  avatarContainer: {
+    position: "relative",
+    marginRight: 15,
+  },
+  avatar: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "#f1f5f9",
+  },
+  cameraBtn: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#fff",
+    borderRadius: 15,
+    width: 24,
+    height: 24,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+  },
+  userInfo: {
+    flex: 1,
+  },
+  userName: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#333",
+    marginBottom: 4,
+  },
+  userEmail: {
+    fontSize: 14,
+    color: "#64748b",
+  },
+  contentContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    overflow: 'visible', // Allow shadow to show if needed
+  },
   section: {
     backgroundColor: "#fff",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 20,
+    padding: 20,
     marginBottom: 20,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#444",
-    marginBottom: 10,
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#333",
+    marginBottom: 15,
   },
   itemRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: "#eee",
+    marginBottom: 20,
   },
-  itemLeft: { flexDirection: "row", alignItems: "center" },
-  itemTitle: { fontSize: 15, fontWeight: "500", marginLeft: 10 },
-  itemSub: { fontSize: 13, color: "#666", marginLeft: 10 },
-  cameraBtn: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-    backgroundColor: "#007AFF",
-    borderRadius: 20,
-    padding: 6,
+  itemLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 15,
+  },
+  textContainer: {
+    flex: 1,
+  },
+  itemTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#333",
+  },
+  itemSub: {
+    fontSize: 12,
+    color: "#94a3b8",
+    marginTop: 2,
+  },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 15,
+    backgroundColor: "#fee2e2",
+    borderRadius: 12,
+    marginTop: 10,
+  },
+  logoutText: {
+    color: "#ef4444",
+    fontWeight: "bold",
+    marginLeft: 8,
+    fontSize: 16,
   },
 });
 

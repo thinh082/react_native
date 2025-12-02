@@ -8,13 +8,17 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
+  StatusBar,
+  Platform,
+  Image,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import {
   LayDanhSachChiTietPhieuGiamGia,
   ChiTietPhieuGiamGiaModel,
 } from "../../services/phieugiamgia";
-import { useRoute, RouteProp } from "@react-navigation/native";
+import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { Linking } from "react-native";
 import * as signalR from "@microsoft/signalr";
 import { DatVe as DatVeApi, DatVeRequest } from "../../services/chuyenbay";
@@ -41,6 +45,7 @@ type FlightPaymentParams = {
 type RouteParams = RouteProp<Record<string, FlightPaymentParams>, string>;
 
 export default function ThanhToanScreen() {
+  const navigation = useNavigation();
   const route = useRoute<RouteParams>();
   const {
     idChuyenBay = 0,
@@ -111,7 +116,7 @@ export default function ThanhToanScreen() {
       if (res.statusCode === 200) {
         setListVoucher(res.data2 || []);
       }
-    } catch {}
+    } catch { }
   };
 
   const confirmBooking = async (selectedPayment: number) => {
@@ -164,12 +169,12 @@ export default function ThanhToanScreen() {
           .then(async () => {
             try {
               await conn.invoke("JoinGroup", (res as any).state);
-            } catch {}
+            } catch { }
             if (res.url) {
               Linking.openURL(res.url);
             }
           })
-          .catch(() => {});
+          .catch(() => { });
       } else {
         ShowToast(500, res.message || "Đặt vé thất bại!");
       }
@@ -181,97 +186,152 @@ export default function ThanhToanScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.contentContainer}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Thông tin chuyến bay</Text>
-          <View style={styles.flightRow}>
-            <View style={styles.flightCell}>
-              <Text style={styles.label}>Mã sân bay đi</Text>
-              <Text style={styles.value}>{maSanBayDi}</Text>
-            </View>
-            <View style={styles.flightCell}>
-              <Text style={styles.label}>Mã sân bay đến</Text>
-              <Text style={styles.value}>{maSanBayDen}</Text>
-            </View>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
+
+      {/* Header Gradient */}
+      <LinearGradient
+        colors={["#4c669f", "#3b5998", "#192f6a"]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerRow}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Thanh toán</Text>
+          <View style={{ width: 24 }} />
+        </View>
+      </LinearGradient>
+
+      <ScrollView
+        style={styles.contentContainer}
+        contentContainerStyle={{ paddingBottom: 100 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Flight Info Card */}
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Ionicons name="airplane" size={20} color="#4c669f" style={{ marginRight: 8 }} />
+            <Text style={styles.cardTitle}>Thông tin chuyến bay</Text>
           </View>
-          <View style={styles.flightRow}>
-            <View style={styles.flightCell}>
-              <Text style={styles.label}>Thời gian đi</Text>
-              <Text style={styles.value}>{thoiGianDi}</Text>
+
+          <View style={styles.flightInfoRow}>
+            <View style={styles.flightInfoItem}>
+              <Text style={styles.flightLabel}>Từ</Text>
+              <Text style={styles.flightValue}>{maSanBayDi}</Text>
+              <Text style={styles.flightTime}>{thoiGianDi ? new Date(thoiGianDi).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}</Text>
+              <Text style={styles.flightDate}>{thoiGianDi ? new Date(thoiGianDi).toLocaleDateString('vi-VN') : ""}</Text>
             </View>
-            <View style={styles.flightCell}>
-              <Text style={styles.label}>Thời gian đến</Text>
-              <Text style={styles.value}>{thoiGianDen}</Text>
+
+            <View style={styles.flightArrow}>
+              <Ionicons name="arrow-forward" size={20} color="#cbd5e1" />
+            </View>
+
+            <View style={styles.flightInfoItem}>
+              <Text style={styles.flightLabel}>Đến</Text>
+              <Text style={styles.flightValue}>{maSanBayDen}</Text>
+              <Text style={styles.flightTime}>{thoiGianDen ? new Date(thoiGianDen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}</Text>
+              <Text style={styles.flightDate}>{thoiGianDen ? new Date(thoiGianDen).toLocaleDateString('vi-VN') : ""}</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Danh sách ghế đã chọn</Text>
+        {/* Selected Seats Card */}
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Ionicons name="people" size={20} color="#4c669f" style={{ marginRight: 8 }} />
+            <Text style={styles.cardTitle}>Ghế đã chọn</Text>
+          </View>
+
           {selectedSeats.length === 0 ? (
             <Text style={styles.emptyText}>Chưa có ghế nào được chọn</Text>
           ) : (
-            <View style={styles.seatsContainer}>
+            <View>
               {selectedSeats.map((item, idx) => (
                 <View key={`${item.id}-${idx}`} style={styles.seatItem}>
-                  <View style={styles.seatInfo}>
-                    <Ionicons name="person-outline" size={20} color="#4A90E2" />
-                    <View style={styles.seatDetails}>
-                      <Text style={styles.seatLabel}>Ghế {item.soGhe}</Text>
-                      <Text style={styles.seatClass}>Hạng phổ thông</Text>
-                    </View>
+                  <View style={styles.seatIcon}>
+                    <Ionicons name="person" size={16} color="#fff" />
                   </View>
-                  <View style={styles.seatPriceContainer}>
-                    <Text style={styles.seatPrice}>
-                      {formatPrice(giaLichBay || 0)}
-                    </Text>
-                    <Text style={styles.seatPriceLabel}>/người</Text>
+                  <View style={styles.seatDetails}>
+                    <Text style={styles.seatLabel}>Ghế {item.soGhe}</Text>
+                    <Text style={styles.seatClass}>Hạng phổ thông</Text>
                   </View>
+                  <Text style={styles.seatPrice}>{formatPrice(giaLichBay || 0)}</Text>
                 </View>
               ))}
-              <View style={styles.seatsSummary}>
-                <Text style={styles.seatsSummaryText}>
-                  Tổng {selectedSeats.length} ghế •{" "}
-                  {formatPrice(selectedSeats.length * (giaLichBay || 0))}
-                </Text>
+              <View style={styles.divider} />
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Tổng {selectedSeats.length} ghế</Text>
+                <Text style={styles.summaryValue}>{formatPrice(selectedSeats.length * (giaLichBay || 0))}</Text>
               </View>
             </View>
           )}
         </View>
 
+        {/* Voucher Selection */}
         <TouchableOpacity
-          style={styles.voucherBtn}
+          style={styles.voucherCard}
+          activeOpacity={0.8}
           onPress={() => {
             setVoucherModalVisible(true);
             loadVoucher();
           }}
         >
-          <Ionicons name="pricetags-outline" size={20} color="#fff" />
-          <Text style={styles.voucherText}>
-            {selectedVoucher
-              ? `Đã chọn: ${selectedVoucher.maGiamGia}`
-              : "Chọn phiếu giảm giá"}
-          </Text>
+          <View style={styles.voucherLeft}>
+            <View style={styles.voucherIcon}>
+              <Ionicons name="pricetag" size={20} color="#fff" />
+            </View>
+            <View>
+              <Text style={styles.voucherTitle}>Phiếu giảm giá</Text>
+              <Text style={styles.voucherSubtitle}>
+                {selectedVoucher ? selectedVoucher.maGiamGia : "Chọn mã giảm giá"}
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
         </TouchableOpacity>
 
-        <View style={styles.totalBox}>
-          <Text style={styles.totalLabel}>Tổng tiền</Text>
-          <Text style={styles.totalValue}>{formatPrice(totalPrice)}</Text>
+        {/* Total Price Card */}
+        <View style={styles.totalCard}>
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>Tạm tính</Text>
+            <Text style={styles.totalValueSmall}>{formatPrice(baseTotal)}</Text>
+          </View>
+          {selectedVoucher && (
+            <View style={styles.totalRow}>
+              <Text style={styles.discountLabel}>Giảm giá</Text>
+              <Text style={styles.discountValue}>- {formatPrice(baseTotal - totalPrice)}</Text>
+            </View>
+          )}
+          <View style={styles.divider} />
+          <View style={styles.totalRowMain}>
+            <Text style={styles.totalLabelMain}>Tổng thanh toán</Text>
+            <Text style={styles.totalValueMain}>{formatPrice(totalPrice)}</Text>
+          </View>
         </View>
       </ScrollView>
 
+      {/* Footer */}
       <View style={styles.footer}>
         <TouchableOpacity
           activeOpacity={0.8}
-          style={[styles.button, submitting && { opacity: 0.6 }]}
+          style={styles.payButton}
           onPress={() => setPaymentModalVisible(true)}
           disabled={submitting}
         >
-          <Ionicons name="checkmark-circle-outline" size={22} color="#fff" />
-          <Text style={styles.buttonText}>
-            {submitting ? "Đang xử lý..." : "Xác nhận & Thanh toán"}
-          </Text>
+          <LinearGradient
+            colors={["#4c669f", "#3b5998"]}
+            style={styles.payGradient}
+          >
+            {submitting ? (
+              <Text style={styles.payText}>Đang xử lý...</Text>
+            ) : (
+              <>
+                <Text style={styles.payText}>Thanh toán ngay</Text>
+                <Ionicons name="arrow-forward" size={20} color="#fff" />
+              </>
+            )}
+          </LinearGradient>
         </TouchableOpacity>
       </View>
 
@@ -284,34 +344,44 @@ export default function ThanhToanScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Chọn phương thức thanh toán</Text>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Phương thức thanh toán</Text>
+              <TouchableOpacity onPress={() => setPaymentModalVisible(false)}>
+                <Ionicons name="close" size={24} color="#64748b" />
+              </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
-              style={styles.paymentItem}
+              style={styles.paymentOption}
               onPress={() => handleSelectPayment("Thanh toán tại quầy")}
             >
-              <Text style={styles.paymentText}>🏨 Thanh toán tại quầy</Text>
+              <View style={[styles.paymentIcon, { backgroundColor: "#e2e8f0" }]}>
+                <Ionicons name="business" size={24} color="#475569" />
+              </View>
+              <Text style={styles.paymentText}>Thanh toán tại quầy</Text>
+              <Ionicons name="chevron-forward" size={20} color="#cbd5e1" />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.paymentItem}
+              style={styles.paymentOption}
               onPress={() => handleSelectPayment("Thanh toán VNPAY")}
             >
-              <Text style={styles.paymentText}>💳 Thanh toán VNPAY</Text>
+              <View style={[styles.paymentIcon, { backgroundColor: "#e0f2fe" }]}>
+                <Ionicons name="card" size={24} color="#0ea5e9" />
+              </View>
+              <Text style={styles.paymentText}>Thanh toán VNPAY</Text>
+              <Ionicons name="chevron-forward" size={20} color="#cbd5e1" />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.paymentItem}
+              style={styles.paymentOption}
               onPress={() => handleSelectPayment("Thanh toán PayPal")}
             >
-              <Text style={styles.paymentText}>💰 Thanh toán PayPal</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={() => setPaymentModalVisible(false)}
-            >
-              <Text style={{ color: "#fff", fontWeight: "600" }}>Đóng</Text>
+              <View style={[styles.paymentIcon, { backgroundColor: "#fef3c7" }]}>
+                <Ionicons name="logo-paypal" size={24} color="#d97706" />
+              </View>
+              <Text style={styles.paymentText}>Thanh toán PayPal</Text>
+              <Ionicons name="chevron-forward" size={20} color="#cbd5e1" />
             </TouchableOpacity>
           </View>
         </View>
@@ -320,51 +390,59 @@ export default function ThanhToanScreen() {
       {/* Modal danh sách voucher */}
       <Modal
         visible={voucherModalVisible}
-        animationType="fade"
+        animationType="slide"
         transparent
         onRequestClose={() => setVoucherModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Chọn phiếu giảm giá</Text>
+          <View style={[styles.modalContent, { height: '70%', marginTop: 'auto', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }]}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Chọn phiếu giảm giá</Text>
+              <TouchableOpacity onPress={() => setVoucherModalVisible(false)}>
+                <Ionicons name="close" size={24} color="#64748b" />
+              </TouchableOpacity>
+            </View>
+
             {listVoucher.length === 0 ? (
-              <Text style={{ textAlign: "center", color: "#666" }}>
-                Không có phiếu giảm giá khả dụng
-              </Text>
+              <View style={styles.emptyState}>
+                <Ionicons name="ticket-outline" size={48} color="#cbd5e1" />
+                <Text style={styles.emptyText}>Không có phiếu giảm giá khả dụng</Text>
+              </View>
             ) : (
-              <ScrollView style={{ maxHeight: 360 }}>
+              <ScrollView showsVerticalScrollIndicator={false}>
                 {listVoucher.map((item) => (
                   <TouchableOpacity
                     key={item.id}
                     style={[
                       styles.voucherItem,
-                      selectedVoucher?.id === item.id && {
-                        borderColor: "#28a745",
-                        borderWidth: 2,
-                      },
+                      selectedVoucher?.id === item.id && styles.voucherItemSelected
                     ]}
                     onPress={() => {
                       setSelectedVoucher(item);
                       setVoucherModalVisible(false);
                     }}
                   >
-                    <Text style={styles.voucherCode}>{item.maGiamGia}</Text>
-                    <Text style={styles.voucherDesc}>{item.noiDung}</Text>
-                    <Text style={styles.voucherValue}>
-                      {item.idLoaiGiamGia === 1
-                        ? `Giảm ${Number(item.giaTriGiam)}%`
-                        : `Giảm ${formatPrice(Number(item.giaTriGiam))}`}
-                    </Text>
+                    <View style={styles.voucherLeftCol}>
+                      <View style={styles.voucherIconSmall}>
+                        <Ionicons name="gift" size={16} color="#fff" />
+                      </View>
+                    </View>
+                    <View style={styles.voucherRightCol}>
+                      <Text style={styles.voucherCode}>{item.maGiamGia}</Text>
+                      <Text style={styles.voucherDesc}>{item.noiDung}</Text>
+                      <Text style={styles.voucherValue}>
+                        {item.idLoaiGiamGia === 1
+                          ? `Giảm ${Number(item.giaTriGiam)}%`
+                          : `Giảm ${formatPrice(Number(item.giaTriGiam))}`}
+                      </Text>
+                    </View>
+                    {selectedVoucher?.id === item.id && (
+                      <Ionicons name="checkmark-circle" size={24} color="#3b82f6" />
+                    )}
                   </TouchableOpacity>
                 ))}
               </ScrollView>
             )}
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={() => setVoucherModalVisible(false)}
-            >
-              <Text style={{ color: "#fff", fontWeight: "600" }}>Đóng</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -378,10 +456,12 @@ export default function ThanhToanScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.successBox}>
-            <Text style={styles.successIcon}>🎉</Text>
+            <View style={styles.successIconContainer}>
+              <Ionicons name="checkmark" size={40} color="#fff" />
+            </View>
             <Text style={styles.successTitle}>Thanh toán thành công!</Text>
             <Text style={styles.successMessage}>
-              Cảm ơn bạn đã thanh toán. Đơn hàng của bạn đang được xử lý.
+              Cảm ơn bạn đã đặt vé. Đơn hàng của bạn đang được xử lý.
             </Text>
             <TouchableOpacity
               style={styles.successBtn}
@@ -392,213 +472,439 @@ export default function ThanhToanScreen() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  contentContainer: { flex: 1 },
-  section: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#222",
-    marginBottom: 10,
-  },
-
-  flightRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 12,
-  },
-  flightCell: {
+  container: {
     flex: 1,
-    backgroundColor: "#f7f7f7",
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#eee",
+    backgroundColor: "#f8fafc",
   },
-  label: { fontSize: 12, color: "#666" },
-  value: { fontSize: 16, fontWeight: "700", color: "#333", marginTop: 4 },
-
-  emptyText: { color: "#666", fontStyle: "italic" },
-  seatsContainer: {
-    backgroundColor: "#f8f9fa",
-    borderRadius: 12,
-    padding: 12,
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 10 : 50,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    zIndex: 1,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  backButton: {
+    padding: 5,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  contentContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 15,
+    marginBottom: 15,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+    paddingBottom: 10,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#334155",
+  },
+  flightInfoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  flightInfoItem: {
+    flex: 1,
+    alignItems: "center",
+  },
+  flightArrow: {
+    paddingHorizontal: 10,
+  },
+  flightLabel: {
+    fontSize: 12,
+    color: "#64748b",
+    marginBottom: 4,
+  },
+  flightValue: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#0f172a",
+    marginBottom: 4,
+  },
+  flightTime: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#334155",
+  },
+  flightDate: {
+    fontSize: 12,
+    color: "#94a3b8",
+  },
+  emptyText: {
+    textAlign: "center",
+    color: "#94a3b8",
+    fontStyle: "italic",
+    padding: 20,
   },
   seatItem: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
-    borderRadius: 10,
     paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginBottom: 8,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 2,
-    elevation: 1,
   },
-  seatInfo: {
-    flexDirection: "row",
+  seatIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#3b82f6",
+    justifyContent: "center",
     alignItems: "center",
-    flex: 1,
   },
   seatDetails: {
+    flex: 1,
     marginLeft: 12,
   },
   seatLabel: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "bold",
     color: "#1e293b",
   },
   seatClass: {
     fontSize: 12,
     color: "#64748b",
-    marginTop: 2,
-  },
-  seatPriceContainer: {
-    alignItems: "flex-end",
   },
   seatPrice: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#059669",
-  },
-  seatPriceLabel: {
-    fontSize: 12,
-    color: "#6b7280",
-  },
-  seatsSummary: {
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: "#e5e7eb",
-    alignItems: "center",
-  },
-  seatsSummaryText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "600",
-    color: "#374151",
+    color: "#0f172a",
   },
-
-  totalBox: {
+  divider: {
+    height: 1,
+    backgroundColor: "#f1f5f9",
+    marginVertical: 10,
+  },
+  summaryRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderTopWidth: 8,
-    borderTopColor: "#f5f5f5",
-  },
-  totalLabel: { fontSize: 16, fontWeight: "600", color: "#333" },
-  totalValue: { fontSize: 18, fontWeight: "700", color: "#d9534f" },
-
-  footer: {
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#eee",
-    backgroundColor: "#fff",
-  },
-  button: {
-    flexDirection: "row",
-    backgroundColor: "#28a745",
-    paddingVertical: 14,
-    borderRadius: 10,
     alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
+    marginTop: 5,
   },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
+  summaryLabel: {
+    fontSize: 14,
+    color: "#64748b",
+  },
+  summaryValue: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  voucherCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 15,
+    marginBottom: 15,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  voucherLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  voucherIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#f59e0b",
     justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  voucherTitle: {
+    fontSize: 14,
+    color: "#64748b",
+    marginBottom: 2,
+  },
+  voucherSubtitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  totalCard: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
     padding: 20,
+    marginBottom: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  modalContent: {
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    padding: 16,
-    maxHeight: "80%",
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 12,
-    color: "#222",
-    textAlign: "center",
-  },
-  voucherBtn: {
+  totalRow: {
     flexDirection: "row",
-    backgroundColor: "#007bff",
-    padding: 12,
-    borderRadius: 8,
-    marginHorizontal: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
-    gap: 8,
-  },
-  voucherText: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  voucherItem: {
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#ccc",
+    justifyContent: "space-between",
     marginBottom: 10,
   },
-  voucherCode: { fontWeight: "700", fontSize: 16, color: "#333" },
-  voucherDesc: { fontSize: 13, color: "#666", marginVertical: 4 },
-  voucherValue: { fontSize: 14, fontWeight: "600", color: "#28a745" },
-  paymentItem: {
-    padding: 14,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    marginBottom: 12,
+  totalLabel: {
+    fontSize: 14,
+    color: "#64748b",
+  },
+  totalValueSmall: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1e293b",
+  },
+  discountLabel: {
+    fontSize: 14,
+    color: "#10b981",
+  },
+  discountValue: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#10b981",
+  },
+  totalRowMain: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 5,
+  },
+  totalLabelMain: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  totalValueMain: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#ef4444",
+  },
+  footer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#fff",
+    padding: 20,
+    paddingBottom: Platform.OS === "ios" ? 30 : 20,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 10,
+  },
+  payButton: {
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowColor: "#4c669f",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  payGradient: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 16,
+  },
+  payText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+    marginRight: 8,
+  },
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalContent: {
+    width: "90%",
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  paymentOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  paymentIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 16,
   },
   paymentText: {
+    flex: 1,
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#334155",
   },
-  closeBtn: {
-    marginTop: 10,
-    padding: 12,
-    backgroundColor: "#333",
-    borderRadius: 8,
+  // Voucher Modal
+  emptyState: {
     alignItems: "center",
+    justifyContent: "center",
+    padding: 40,
   },
-  successBox: {
+  voucherItem: {
+    flexDirection: "row",
     backgroundColor: "#fff",
     borderRadius: 12,
-    padding: 24,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    overflow: "hidden",
+  },
+  voucherItemSelected: {
+    borderColor: "#3b82f6",
+    backgroundColor: "#eff6ff",
+  },
+  voucherLeftCol: {
+    width: 50,
+    backgroundColor: "#3b82f6",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#e2e8f0",
+    borderStyle: "dashed",
+  },
+  voucherIconSmall: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    justifyContent: "center",
     alignItems: "center",
   },
-  successIcon: { fontSize: 48, marginBottom: 8 },
+  voucherRightCol: {
+    flex: 1,
+    padding: 12,
+  },
+  voucherCode: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+    marginBottom: 4,
+  },
+  voucherDesc: {
+    fontSize: 12,
+    color: "#64748b",
+    marginBottom: 4,
+  },
+  voucherValue: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#10b981",
+  },
+  // Success Modal
+  successBox: {
+    width: "85%",
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    padding: 30,
+    alignItems: "center",
+    elevation: 10,
+  },
+  successIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: "#10b981",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+    shadowColor: "#10b981",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
   successTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#28a745",
-    marginBottom: 6,
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#0f172a",
+    marginBottom: 10,
+    textAlign: "center",
   },
   successMessage: {
-    fontSize: 14,
-    color: "#555",
+    fontSize: 16,
+    color: "#64748b",
     textAlign: "center",
-    marginBottom: 14,
+    marginBottom: 24,
+    lineHeight: 24,
   },
   successBtn: {
-    backgroundColor: "#28a745",
-    paddingVertical: 10,
-    paddingHorizontal: 24,
-    borderRadius: 8,
+    backgroundColor: "#10b981",
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 12,
+    width: "100%",
+    alignItems: "center",
+    shadowColor: "#10b981",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
-  successBtnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  successBtnText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
 });
+

@@ -12,11 +12,14 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  StatusBar,
 } from "react-native";
 import { ProfileStackParamList } from "../../Types/NavigationTypes";
 import { ChiTietDichVuHandle } from "../../services/dichvu";
 import { HuyDatVe } from "../../services/chuyenbay";
 import { formatTimeByAirport, getTimezoneByAirportCode } from "../../utils/timezoneConverter";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 
 export type ChiTietDichVuRouteProp = RouteProp<
   ProfileStackParamList,
@@ -41,7 +44,6 @@ const ChiTietDichVuScreen: React.FC = () => {
         setLoading(true);
         const response = await ChiTietDichVuHandle(idDichVu, loaiDichVu);
         if (response?.statusCode === 200) {
-          console.log("📦 ChiTietDichVu Data:", JSON.stringify(response.data, null, 2));
           setData(response.data);
         } else {
           setError(response.message || "Không thể tải chi tiết dịch vụ");
@@ -73,26 +75,14 @@ const ChiTietDichVuScreen: React.FC = () => {
     }
   };
 
-  // Format datetime (giờ + ngày) theo múi giờ của sân bay - format: "HH:mm, DD/MM/YYYY"
   const formatDateTimeByAirport = (utcDateTimeString: string | null, maSanBay: string | null) => {
-    console.log("🔍 formatDateTimeByAirport called with:", { utcDateTimeString, maSanBay });
-    
-    if (!utcDateTimeString || !maSanBay) {
-      console.warn("⚠️ Missing data:", { utcDateTimeString, maSanBay });
-      return "-";
-    }
-    
+    if (!utcDateTimeString || !maSanBay) return "-";
     try {
       const date = new Date(utcDateTimeString);
-      if (isNaN(date.getTime())) {
-        console.error("❌ Invalid date:", utcDateTimeString);
-        return "-";
-      }
-      
-      // Format giờ theo múi giờ sân bay
+      if (isNaN(date.getTime())) return "-";
+
       const timeStr = formatTimeByAirport(utcDateTimeString, maSanBay);
-      
-      // Format ngày theo múi giờ sân bay
+
       const timezone = getTimezoneByAirportCode(maSanBay);
       const localDateStr = date.toLocaleDateString('vi-VN', {
         timeZone: timezone,
@@ -100,17 +90,13 @@ const ChiTietDichVuScreen: React.FC = () => {
         month: '2-digit',
         year: 'numeric'
       });
-      
-      const result = `${timeStr}, ${localDateStr}`;
-      console.log("✅ Format result:", result);
-      return result;
+
+      return `${timeStr}, ${localDateStr}`;
     } catch (error) {
-      console.error("❌ Error formatting datetime:", error, { utcDateTimeString, maSanBay });
       return "-";
     }
   };
 
-  // Kiểm tra xem thời gian khởi hành đã qua chưa
   const isFlightDeparted = (): boolean => {
     if (!data?.thoiGianBatDau) return false;
     try {
@@ -123,9 +109,7 @@ const ChiTietDichVuScreen: React.FC = () => {
   };
 
   const canCancel = (): boolean => {
-    // Chỉ cho phép hủy vé máy bay
     if (loaiDichVu !== 1) return false;
-    // Không cho phép hủy nếu chuyến bay đã khởi hành
     if (isFlightDeparted()) return false;
     return true;
   };
@@ -137,21 +121,16 @@ const ChiTietDichVuScreen: React.FC = () => {
     }
 
     setIsCancelling(true);
-    
+
     try {
-      // Chỉ hủy vé máy bay (loaiDichVu === 1)
       if (loaiDichVu !== 1) {
-        Alert.alert(
-          "Thông báo",
-          "Chức năng hủy chỉ áp dụng cho vé máy bay",
-          [{ text: "OK" }]
-        );
+        Alert.alert("Thông báo", "Chức năng hủy chỉ áp dụng cho vé máy bay");
         setIsCancelling(false);
         return;
       }
 
       const response = await HuyDatVe(idDichVu, cancelReason.trim());
-      
+
       if (response.statusCode === 200) {
         Alert.alert(
           "Thành công",
@@ -168,20 +147,11 @@ const ChiTietDichVuScreen: React.FC = () => {
           ]
         );
       } else {
-        Alert.alert(
-          "Thông báo",
-          response.message || "Không thể hủy vé. Vui lòng thử lại sau.",
-          [{ text: "OK" }]
-        );
+        Alert.alert("Thông báo", response.message || "Không thể hủy vé. Vui lòng thử lại sau.");
       }
     } catch (error: any) {
-      console.error("❌ Lỗi khi hủy vé:", error);
       const errorMessage = error?.response?.data?.message || error?.message || "Đã xảy ra lỗi khi hủy vé";
-      Alert.alert(
-        "Lỗi",
-        errorMessage,
-        [{ text: "OK" }]
-      );
+      Alert.alert("Lỗi", errorMessage);
     } finally {
       setIsCancelling(false);
     }
@@ -189,31 +159,17 @@ const ChiTietDichVuScreen: React.FC = () => {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4A90E2" />
-        <Text style={styles.loadingText}>Đang tải thông tin...</Text>
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#4c669f" />
       </View>
     );
   }
 
-  if (error) {
+  if (error || !data) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity
-          style={styles.retryButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.retryButtonText}>Quay lại</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  if (!data) {
-    return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Không có dữ liệu</Text>
+      <View style={styles.center}>
+        <Ionicons name="alert-circle-outline" size={48} color="#ef4444" />
+        <Text style={styles.errorText}>{error || "Không có dữ liệu"}</Text>
         <TouchableOpacity
           style={styles.retryButton}
           onPress={() => navigation.goBack()}
@@ -225,92 +181,104 @@ const ChiTietDichVuScreen: React.FC = () => {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Chi tiết dịch vụ</Text>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
+
+      {/* Header Gradient */}
+      <View style={styles.headerContainer}>
+        <LinearGradient
+          colors={["#4c669f", "#3b5998", "#192f6a"]}
+          style={styles.headerGradient}
+        >
+          <View style={styles.headerRow}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Chi tiết dịch vụ</Text>
+            <View style={{ width: 24 }} />
+          </View>
+        </LinearGradient>
       </View>
 
-      <View style={styles.content}>
-        {/* Thông tin cơ bản */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Thông tin đặt chỗ</Text>
-          
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Mã đặt chỗ:</Text>
-            <Text style={styles.value}>{data.id || "-"}</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.card}>
+          {/* Thông tin cơ bản */}
+          <View style={styles.sectionHeader}>
+            <Ionicons name="receipt-outline" size={20} color="#4c669f" />
+            <Text style={styles.sectionTitle}>Thông tin đặt chỗ</Text>
           </View>
 
           <View style={styles.infoRow}>
-            <Text style={styles.label}>Ngày đặt:</Text>
+            <Text style={styles.label}>Mã đặt chỗ</Text>
+            <Text style={styles.valueHighlight}>{data.id || "-"}</Text>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Ngày đặt</Text>
             <Text style={styles.value}>{formatDate(data.ngayDat)}</Text>
           </View>
+
+          {/* Thông tin chuyến bay */}
+          {loaiDichVu === 1 && (
+            <>
+              <View style={styles.sectionHeader}>
+                <Ionicons name="airplane-outline" size={20} color="#4c669f" />
+                <Text style={styles.sectionTitle}>Thông tin chuyến bay</Text>
+              </View>
+
+              <View style={styles.flightRoute}>
+                <View style={styles.airportContainer}>
+                  <Text style={styles.airportCode}>{data.diemDi || "-"}</Text>
+                  <Text style={styles.airportTime}>
+                    {formatDateTimeByAirport(
+                      data.thoiGianBatDau || (data as any).ThoiGianBatDau,
+                      data.maSanBayDi || (data as any).MaSanBayDi
+                    )}
+                  </Text>
+                </View>
+
+                <View style={styles.flightIcon}>
+                  <Ionicons name="airplane" size={24} color="#4c669f" />
+                  <View style={styles.dottedLine} />
+                </View>
+
+                <View style={styles.airportContainer}>
+                  <Text style={[styles.airportCode, { textAlign: 'right' }]}>{data.diemDen || "-"}</Text>
+                  <Text style={[styles.airportTime, { textAlign: 'right' }]}>
+                    {formatDateTimeByAirport(
+                      data.thoiGianKetThuc || (data as any).ThoiGianKetThuc,
+                      data.maSanBayDen || (data as any).MaSanBayDen
+                    )}
+                  </Text>
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
-        {/* Thông tin chuyến bay */}
-        {loaiDichVu === 1 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Thông tin chuyến bay</Text>
-            
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>Điểm đi:</Text>
-              <Text style={styles.value}>{data.diemDi || "-"}</Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>Điểm đến:</Text>
-              <Text style={styles.value}>{data.diemDen || "-"}</Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>Thời gian khởi hành:</Text>
-              <Text style={styles.value}>
-                {formatDateTimeByAirport(
-                  data.thoiGianBatDau || (data as any).ThoiGianBatDau, 
-                  data.maSanBayDi || (data as any).MaSanBayDi
-                )}
-              </Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>Thời gian đến:</Text>
-              <Text style={styles.value}>
-                {formatDateTimeByAirport(
-                  data.thoiGianKetThuc || (data as any).ThoiGianKetThuc, 
-                  data.maSanBayDen || (data as any).MaSanBayDen
-                )}
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* Nút hành động - nằm ngang */}
-        <View style={styles.buttonRow}>
-          <TouchableOpacity
-            style={[styles.button, styles.buttonSecondary, { marginRight: 6 }]}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.buttonSecondaryText}>Quay lại</Text>
-          </TouchableOpacity>
-
+        {/* Nút hành động */}
+        <View style={styles.buttonContainer}>
           <TouchableOpacity
             style={[
-              styles.button, 
-              styles.buttonDanger, 
-              { marginLeft: 6 },
+              styles.actionButton,
+              styles.cancelButton,
               (!canCancel() || isCancelling) && styles.buttonDisabled
             ]}
             onPress={() => setShowCancelModal(true)}
             disabled={!canCancel() || isCancelling}
           >
+            <Ionicons name="close-circle-outline" size={20} color={(!canCancel() || isCancelling) ? "#94a3b8" : "#fff"} />
             <Text style={[
-              styles.buttonText,
+              styles.actionButtonText,
               (!canCancel() || isCancelling) && styles.buttonTextDisabled
             ]}>
               Hủy vé
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScrollView>
 
       {/* Modal hủy vé */}
       <Modal
@@ -324,16 +292,21 @@ const ChiTietDichVuScreen: React.FC = () => {
           style={styles.modalOverlay}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Xác nhận hủy vé</Text>
-            
+            <View style={styles.modalHeader}>
+              <View style={styles.warningIcon}>
+                <Ionicons name="warning-outline" size={32} color="#ef4444" />
+              </View>
+              <Text style={styles.modalTitle}>Xác nhận hủy vé</Text>
+            </View>
+
             <Text style={styles.modalSubtitle}>
-              Vui lòng nhập lý do hủy vé của bạn
+              Hành động này không thể hoàn tác. Vui lòng nhập lý do hủy vé của bạn.
             </Text>
 
             <TextInput
               style={styles.reasonInput}
               placeholder="Nhập lý do hủy vé..."
-              placeholderTextColor="#999"
+              placeholderTextColor="#94a3b8"
               multiline
               numberOfLines={4}
               value={cancelReason}
@@ -343,7 +316,7 @@ const ChiTietDichVuScreen: React.FC = () => {
 
             <View style={styles.modalButtonRow}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCancel, { marginRight: 6 }]}
+                style={[styles.modalButton, styles.modalButtonCancel]}
                 onPress={() => {
                   setShowCancelModal(false);
                   setCancelReason("");
@@ -357,7 +330,6 @@ const ChiTietDichVuScreen: React.FC = () => {
                 style={[
                   styles.modalButton,
                   styles.modalButtonConfirm,
-                  { marginLeft: 6 },
                   (!cancelReason.trim() || isCancelling) && styles.modalButtonDisabled,
                 ]}
                 onPress={handleCancelTicket}
@@ -373,148 +345,183 @@ const ChiTietDichVuScreen: React.FC = () => {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  loadingContainer: {
+  container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "#f8f9fa",
   },
-  loadingText: {
-    marginTop: 12,
+  headerContainer: {
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: "hidden",
+    backgroundColor: "#fff",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    zIndex: 10,
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 10 : 50,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  backButton: {
+    padding: 5,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  scrollContent: {
+    padding: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 20,
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    marginBottom: 20,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 15,
+    marginTop: 10,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#333",
+    marginLeft: 8,
+  },
+  infoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  label: {
     fontSize: 14,
-    color: "#666",
+    color: "#64748b",
   },
-  errorContainer: {
-    flex: 1,
-    justifyContent: "center",
+  value: {
+    fontSize: 14,
+    color: "#333",
+    fontWeight: "500",
+  },
+  valueHighlight: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#4c669f",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#f1f5f9",
+    marginVertical: 15,
+  },
+  flightRoute: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#fff",
+    marginTop: 10,
+    marginBottom: 10,
+  },
+  airportContainer: {
+    flex: 1,
+  },
+  airportCode: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#333",
+  },
+  airportTime: {
+    fontSize: 12,
+    color: "#64748b",
+    marginTop: 4,
+  },
+  flightIcon: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 60,
+  },
+  dottedLine: {
+    height: 1,
+    width: "100%",
+    borderStyle: "dotted",
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    marginTop: -12,
+    zIndex: -1,
+  },
+  buttonContainer: {
+    marginBottom: 30,
+  },
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 15,
+    borderRadius: 12,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  cancelButton: {
+    backgroundColor: "#ef4444",
+  },
+  buttonDisabled: {
+    backgroundColor: "#e2e8f0",
+    elevation: 0,
+  },
+  actionButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+    marginLeft: 8,
+  },
+  buttonTextDisabled: {
+    color: "#94a3b8",
+  },
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
     padding: 20,
   },
   errorText: {
     fontSize: 16,
-    color: "#E53E3E",
+    color: "#ef4444",
     textAlign: "center",
-    marginBottom: 20,
+    marginVertical: 20,
   },
   retryButton: {
-    backgroundColor: "#4A90E2",
     paddingHorizontal: 24,
     paddingVertical: 12,
+    backgroundColor: "#4c669f",
     borderRadius: 8,
   },
   retryButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
-  },
-  container: {
-    flexGrow: 1,
-    backgroundColor: "#F8FAFF",
-  },
-  header: {
-    backgroundColor: "#4A90E2",
-    paddingTop: 60,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#fff",
-    textAlign: "center",
-  },
-  content: {
-    padding: 20,
-  },
-  section: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1e293b",
-    marginBottom: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: "#4A90E2",
-    paddingBottom: 8,
-  },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
-  },
-  label: {
-    fontSize: 15,
-    color: "#64748b",
-    fontWeight: "500",
-    flex: 1,
-  },
-  value: {
-    fontSize: 15,
-    color: "#1e293b",
-    fontWeight: "600",
-    flex: 1,
-    textAlign: "right",
-  },
-  buttonRow: {
-    flexDirection: "row",
-    marginTop: 8,
-  },
-  button: {
-    flex: 1,
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  buttonSecondary: {
-    backgroundColor: "#E2E8F0",
-  },
-  buttonDanger: {
-    backgroundColor: "#EF4444",
-  },
-  buttonDisabled: {
-    backgroundColor: "#CBD5E1",
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  buttonTextDisabled: {
-    color: "#94A3B8",
-  },
-  buttonSecondaryText: {
-    color: "#475569",
-    fontSize: 16,
-    fontWeight: "700",
   },
   modalOverlay: {
     flex: 1,
@@ -525,74 +532,83 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: "#fff",
-    borderRadius: 16,
+    borderRadius: 24,
     padding: 24,
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 340,
+    elevation: 10,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowRadius: 10,
+  },
+  modalHeader: {
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  warningIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#fee2e2",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 16,
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "bold",
     color: "#1e293b",
-    marginBottom: 8,
-    textAlign: "center",
   },
   modalSubtitle: {
     fontSize: 14,
     color: "#64748b",
-    marginBottom: 20,
     textAlign: "center",
+    marginBottom: 24,
+    lineHeight: 20,
   },
   reasonInput: {
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 8,
-    padding: 12,
+    borderColor: "#e2e8f0",
+    borderRadius: 12,
+    padding: 16,
     fontSize: 15,
     color: "#1e293b",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f8fafc",
     minHeight: 100,
     textAlignVertical: "top",
-    marginBottom: 20,
+    marginBottom: 24,
   },
   modalButtonRow: {
     flexDirection: "row",
+    gap: 12,
   },
   modalButton: {
     flex: 1,
     paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 44,
   },
   modalButtonCancel: {
-    backgroundColor: "#F1F5F9",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+    backgroundColor: "#f1f5f9",
   },
   modalButtonConfirm: {
-    backgroundColor: "#EF4444",
+    backgroundColor: "#ef4444",
   },
   modalButtonDisabled: {
-    backgroundColor: "#CBD5E1",
-    opacity: 0.6,
+    backgroundColor: "#e2e8f0",
+    opacity: 0.7,
   },
   modalButtonCancelText: {
-    color: "#475569",
-    fontSize: 16,
+    color: "#64748b",
+    fontSize: 15,
     fontWeight: "600",
   },
   modalButtonConfirmText: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });
 

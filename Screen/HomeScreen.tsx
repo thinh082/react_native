@@ -9,127 +9,131 @@ import {
   TouchableOpacity,
   FlatList,
   Image,
-  ImageSourcePropType,
+  Platform,
+  StatusBar,
 } from "react-native";
 import {
   Ionicons,
   MaterialCommunityIcons,
   FontAwesome5,
-  MaterialIcons,
 } from "@expo/vector-icons";
 import { ThongTinCoBanHandle } from "../services/thongtin";
-const hotels = [
-  {
-    id: "1",
-    name: "Hotel Marina Bay",
-    location: "Đà Nẵng",
-    price: "1.200.000đ/đêm",
-    image: require("../assets/khs1.jpg"),
-  },
-  {
-    id: "2",
-    name: "The Reverie Saigon",
-    location: "TP. HCM",
-    price: "3.500.000đ/đêm",
-    image: require("../assets/khs2.jpg"),
-  },
-  {
-    id: "3",
-    name: "Vinpearl Resort",
-    location: "Nha Trang",
-    price: "2.000.000đ/đêm",
-    image: require("../assets/khs3.jpg"),
-  },
-];
+import { LinearGradient } from "expo-linear-gradient";
+
 const flight = [
   {
     id: "1",
-    name: "Vietnam Airlines VN123",
-    from: "Hà Nội (HAN)",
-    to: "TP. HCM (SGN)",
+    name: "Vietnam Airlines",
+    code: "VN123",
+    from: "Hà Nội",
+    fromCode: "HAN",
+    to: "TP. HCM",
+    toCode: "SGN",
     price: "1.500.000đ",
     time: "08:30 - 10:40",
+    duration: "2h 10m",
+    logo: require("../assets/logo-khong-background2.png"), // Placeholder or specific airline logo if available
   },
   {
     id: "2",
-    name: "Bamboo Airways QH456",
-    from: "Đà Nẵng (DAD)",
-    to: "Hà Nội (HAN)",
+    name: "Bamboo Airways",
+    code: "QH456",
+    from: "Đà Nẵng",
+    fromCode: "DAD",
+    to: "Hà Nội",
+    toCode: "HAN",
     price: "1.200.000đ",
     time: "13:00 - 14:20",
+    duration: "1h 20m",
+    logo: require("../assets/logo-khong-background2.png"),
   },
   {
     id: "3",
-    name: "VietJet Air VJ789",
-    from: "TP. HCM (SGN)",
-    to: "Phú Quốc (PQC)",
+    name: "VietJet Air",
+    code: "VJ789",
+    from: "TP. HCM",
+    fromCode: "SGN",
+    to: "Phú Quốc",
+    toCode: "PQC",
     price: "950.000đ",
     time: "09:15 - 10:15",
+    duration: "1h 00m",
+    logo: require("../assets/logo-khong-background2.png"),
+  },
+  {
+    id: "4",
+    name: "Vietnam Airlines",
+    code: "VN124",
+    from: "Hà Nội",
+    fromCode: "HAN",
+    to: "Đà Nẵng",
+    toCode: "DAD",
+    price: "1.100.000đ",
+    time: "15:30 - 16:50",
+    duration: "1h 20m",
+    logo: require("../assets/logo-khong-background2.png"),
   },
 ];
-type HotelCardProps = {
-  name: string;
-  location: string;
-  price: string;
-  image: ImageSourcePropType;
-};
+
 type FlightCardProps = {
-  name: string;
-  from: string;
-  to: string;
-  price: string;
-  time: string;
+  item: (typeof flight)[0];
 };
-const HotelCard: React.FC<HotelCardProps> = ({
-  name,
-  location,
-  price,
-  image,
-}) => {
-  return (
-    <View style={styles.hotelCard}>
-      <TouchableOpacity>
-        <View>
-          <Image source={image} style={styles.hotelImage} resizeMode="cover" />
-        </View>
-      </TouchableOpacity>
-      <Text style={styles.hotelName}>{name}</Text>
-      <Text style={styles.hotelLocation}>{location}</Text>
-      <Text style={styles.hotelPrice}>{price}</Text>
-    </View>
-  );
-};
-const FligthCard: React.FC<FlightCardProps> = ({
-  name,
-  from,
-  to,
-  price,
-  time,
-}) => {
+
+const FlightCard: React.FC<FlightCardProps> = ({ item }) => {
   return (
     <View style={styles.card}>
-      {/* Tên chuyến bay */}
-      <TouchableOpacity>
-        <Text style={styles.name}>{name}</Text>
-      </TouchableOpacity>
-
-      {/* Điểm đi và điểm đến */}
-      <View style={styles.route}>
-        <Text style={styles.from}>{from}</Text>
-        <Text style={styles.arrow}>→</Text>
-        <Text style={styles.to}>{to}</Text>
+      {/* Header Card: Airline Info & Price */}
+      <View style={styles.cardHeader}>
+        <View style={styles.airlineInfo}>
+          <View style={styles.logoContainer}>
+            <Ionicons name="airplane" size={20} color="#fff" />
+          </View>
+          <View>
+            <Text style={styles.airlineName}>{item.name}</Text>
+            <Text style={styles.flightCode}>{item.code}</Text>
+          </View>
+        </View>
+        <Text style={styles.price}>{item.price}</Text>
       </View>
 
-      {/* Thời gian bay */}
-      <Text style={styles.time}>⏰ {time}</Text>
+      {/* Route Info */}
+      <View style={styles.routeContainer}>
+        {/* From */}
+        <View style={styles.locationContainer}>
+          <Text style={styles.airportCode}>{item.fromCode}</Text>
+          <Text style={styles.city}>{item.from}</Text>
+          <Text style={styles.time}>{item.time.split(" - ")[0]}</Text>
+        </View>
 
-      {/* Giá vé */}
-      <Text style={styles.price}>{price}</Text>
+        {/* Duration & Icon */}
+        <View style={styles.durationContainer}>
+          <Text style={styles.durationText}>{item.duration}</Text>
+          <View style={styles.lineWrapper}>
+            <View style={styles.line} />
+            <Ionicons name="airplane" size={16} color="#4c669f" />
+            <View style={styles.line} />
+          </View>
+          <Text style={styles.directText}>Bay thẳng</Text>
+        </View>
+
+        {/* To */}
+        <View style={[styles.locationContainer, { alignItems: "flex-end" }]}>
+          <Text style={styles.airportCode}>{item.toCode}</Text>
+          <Text style={styles.city}>{item.to}</Text>
+          <Text style={styles.time}>{item.time.split(" - ")[1]}</Text>
+        </View>
+      </View>
+
+      {/* Footer: Action */}
+      <TouchableOpacity style={styles.bookButton}>
+        <Text style={styles.bookButtonText}>Đặt vé ngay</Text>
+      </TouchableOpacity>
     </View>
   );
 };
+
 const HomeScreen: React.FC = () => {
-  const [tenKh, setTenKh] = useState("user123"); // Default fallback
+  const [tenKh, setTenKh] = useState("Bạn");
 
   useEffect(() => {
     const fetchUserInfo = async () => {
@@ -140,302 +144,281 @@ const HomeScreen: React.FC = () => {
         }
       } catch (error) {
         console.log("Lỗi khi load thông tin người dùng:", error);
-        // Giữ giá trị mặc định "user123"
       }
     };
-    
+
     fetchUserInfo();
   }, []);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.greeting}>Hi, {tenKh}</Text>
-            <Text style={styles.title}>Dự định hôm nay của bạn là gì?</Text>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
+
+      {/* Header Gradient */}
+      <View style={styles.headerContainer}>
+        <LinearGradient
+          colors={["#4c669f", "#3b5998", "#192f6a"]}
+          style={styles.headerGradient}
+        >
+          <View style={styles.headerContent}>
+            <View>
+              <Text style={styles.greeting}>Xin chào, {tenKh} 👋</Text>
+              <Text style={styles.title}>Bạn muốn đi đâu hôm nay?</Text>
+            </View>
+            <TouchableOpacity style={styles.bellButton}>
+              <MaterialCommunityIcons name="bell-outline" size={24} color="#fff" />
+              <View style={styles.badge} />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.bellButton} activeOpacity={0.8}>
-            <MaterialCommunityIcons
-              name="bell-outline"
-              size={20}
-              color="#111827"
-            />
+
+          {/* Search Bar */}
+          <View style={styles.searchContainer}>
+            <View style={styles.searchBox}>
+              <Ionicons name="search" size={20} color="#6c757d" />
+              <TextInput
+                placeholder="Tìm kiếm chuyến bay..."
+                placeholderTextColor="#adb5bd"
+                style={styles.searchInput}
+              />
+            </View>
+          </View>
+        </LinearGradient>
+      </View>
+
+      {/* Content */}
+      <View style={styles.bodyContainer}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Chuyến bay phổ biến</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAll}>Xem tất cả</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Search - commented as requested */}
-        {false && (
-          <View style={styles.searchBox}>
-            <MaterialCommunityIcons
-              name="magnify"
-              size={18}
-              color="#6B7280"
-              style={styles.searchIcon}
-            />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Chuyến bay giá rẻ!"
-              placeholderTextColor="#A0AEC0"
-            />
-          </View>
-        )}
-
-        {/* Upcoming Trips removed as requested */}
-
-        {/* Category */}
-        <Text style={styles.sectionTitle}>Danh Mục</Text>
-        <View style={styles.categoryRow}>
-          <TouchableOpacity style={styles.categoryBox_flight}>
-            <View>
-              <Ionicons name="airplane" size={28} color="#fff" />
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.categoryBox_hotel}>
-            <View>
-              <FontAwesome5 name="hotel" size={28} color="#fff" />
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.categoryBox_tour}>
-            <View>
-              <MaterialIcons name="toys" size={28} color="#fff" />
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Flight Recommendations removed as requested */}
-
-        {/* Popular Hotels */}
-        <Text style={styles.sectionTitle}>
-          Các khách sạn top tìm kiếm trong tuần!
-        </Text>
-        <FlatList
-          data={hotels}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => {
-            return (
-              <HotelCard
-                name={item.name}
-                location={item.location}
-                price={item.price}
-                image={item.image}
-              ></HotelCard>
-            );
-          }}
-          contentContainerStyle={{ paddingRight: 16 }}
-        ></FlatList>
-        {/* Flight Hotels */}
-        <Text style={styles.sectionTitle}>
-          Các chuyến bay top tìm kiếm trong tuần!
-        </Text>
         <FlatList
           data={flight}
-          horizontal
-          showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => {
-            return (
-              <FligthCard
-                name={item.name}
-                from={item.from}
-                to={item.to}
-                price={item.price}
-                time={item.time}
-              ></FligthCard>
-            );
-          }}
-          contentContainerStyle={{ paddingRight: 16 }}
-        ></FlatList>
-      </ScrollView>
-
-      {/* Bottom navigation removed as requested */}
-    </SafeAreaView>
+          renderItem={({ item }) => <FlightCard item={item} />}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+        />
+      </View>
+    </View>
   );
 };
 
-// Removed RecommendationCard and related types as per request
-
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#F5F8FF",
-  },
   container: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
+    flex: 1,
+    backgroundColor: "#f8f9fa",
   },
-  headerRow: {
+  headerContainer: {
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: "hidden",
+    backgroundColor: "#fff",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    zIndex: 10,
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 20 : 60,
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+  },
+  headerContent: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 8,
-    paddingBottom: 12,
+    marginBottom: 20,
   },
   greeting: {
-    color: "#8FA0B6",
     fontSize: 16,
-    fontWeight: "bold",
+    color: "#e0e0e0",
+    fontWeight: "500",
   },
   title: {
-    color: "#111827",
-    fontSize: 20,
-    fontWeight: "700",
+    fontSize: 22,
+    color: "#fff",
+    fontWeight: "bold",
+    marginTop: 5,
   },
   bellButton: {
-    width: 36,
-    height: 36,
+    width: 45,
+    height: 45,
     borderRadius: 12,
-    backgroundColor: "#E7F0FF",
-    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.2)",
     justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
   },
-  // removed bellEmoji (no longer used)
+  badge: {
+    position: "absolute",
+    top: 10,
+    right: 12,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#ff6b6b",
+  },
+  searchContainer: {
+    marginTop: 10,
+  },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    height: 48,
-    elevation: 2,
+    backgroundColor: "#fff",
+    borderRadius: 15,
+    paddingHorizontal: 15,
+    height: 50,
+    elevation: 4,
     shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
-  },
-  searchIcon: {
-    fontSize: 16,
-    marginRight: 8,
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   searchInput: {
     flex: 1,
-    color: "#111827",
-    fontSize: 14,
+    marginLeft: 10,
+    fontSize: 16,
+    color: "#333",
+  },
+  bodyContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    marginTop: 20,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
   },
   sectionTitle: {
-    marginTop: 20,
-    marginBottom: 10,
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#111827",
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#333",
   },
-  // removed trip/upcoming styles (section deleted)
-  categoryRow: {
-    flexDirection: "row",
-    justifyContent: "flex-start",
-  },
-  categoryBox_flight: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
-    backgroundColor: "#5DB4FF",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  categoryBox_hotel: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
-    backgroundColor: "#FFB347",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  categoryBox_tour: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
-    backgroundColor: "#FA8072",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  hotelCard: {
-    backgroundColor: "#FFF",
-    borderRadius: 16,
-    padding: 12,
-    marginRight: 12,
-    width: 200,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  hotelImage: {
-    width: "100%",
-    height: 120,
-    borderRadius: 12,
-    backgroundColor: "#E5E7EB",
-    marginBottom: 8,
-  },
-  hotelName: {
+  seeAll: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  hotelLocation: {
-    fontSize: 12,
-    color: "#6B7280",
-    marginVertical: 2,
-  },
-  hotelPrice: {
-    fontSize: 12,
-    color: "#2563EB",
+    color: "#4c669f",
     fontWeight: "600",
+  },
+  listContent: {
+    paddingBottom: 20,
   },
   card: {
     backgroundColor: "#fff",
-    borderRadius: 12,
+    borderRadius: 20,
     padding: 16,
-    marginVertical: 8,
-    marginHorizontal: 8,
+    marginBottom: 16,
     elevation: 3,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  name: {
-    fontSize: 16,
-    fontWeight: "700",
-    marginBottom: 6,
-    color: "#1E293B",
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f3f5",
+    paddingBottom: 10,
   },
-  route: {
+  airlineInfo: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 4,
   },
-  from: {
-    fontSize: 14,
-    color: "#475569",
+  logoContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: "#4c669f",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 10,
   },
-  arrow: {
-    marginHorizontal: 8,
+  airlineName: {
     fontSize: 16,
-    color: "#94A3B8",
+    fontWeight: "bold",
+    color: "#333",
   },
-  to: {
+  flightCode: {
+    fontSize: 12,
+    color: "#888",
+  },
+  price: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#ff6b6b",
+  },
+  routeContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  locationContainer: {
+    flex: 1,
+  },
+  airportCode: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#333",
+  },
+  city: {
     fontSize: 14,
-    color: "#475569",
+    color: "#666",
+    marginBottom: 4,
   },
   time: {
     fontSize: 14,
-    color: "#0F766E",
+    fontWeight: "600",
+    color: "#333",
+  },
+  durationContainer: {
+    alignItems: "center",
+    flex: 1,
+  },
+  durationText: {
+    fontSize: 12,
+    color: "#888",
     marginBottom: 4,
   },
-  price: {
+  lineWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "80%",
+    justifyContent: "center",
+  },
+  line: {
+    height: 1,
+    backgroundColor: "#ccc",
+    flex: 1,
+  },
+  directText: {
+    fontSize: 10,
+    color: "#4c669f",
+    marginTop: 4,
+    backgroundColor: "#e0f2fe",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  bookButton: {
+    backgroundColor: "#f1f3f5",
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  bookButtonText: {
+    color: "#4c669f",
+    fontWeight: "bold",
     fontSize: 16,
-    fontWeight: "600",
-    color: "#EA580C", // màu cam nhạt cho giá vé
   },
 });
 

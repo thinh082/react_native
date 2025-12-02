@@ -9,7 +9,11 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  StatusBar,
+  Platform,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useNavigation, CommonActions } from "@react-navigation/native";
 import { FlightStackParamList } from "../../Types/NavigationTypes";
@@ -481,28 +485,46 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     const isLockedByOthers = lockedByOthers.has(item.id);
     const isBooked = item.idTrangThai === 2;
 
-    const seatStyle = [
-      styles.seat,
-      isBooked && styles.bookedSeat, // Xám nhạt - đã đặt
-      isLockedByOthers && styles.lockedByOthersSeat, // Xanh lục - người khác đang chọn
-      isSelected && styles.selectedSeat, // Cam - đã chọn
-      !isBooked && !isLockedByOthers && !isSelected && styles.availableSeat, // Xanh dương - chưa chọn
-    ];
+    let seatColor = "#e2e8f0"; // Available (gray-200)
+    let iconName: any = "square-outline";
+    let iconColor = "#64748b"; // Text color
+
+    if (isBooked) {
+      seatColor = "#cbd5e1"; // Booked (gray-300)
+      iconName = "close";
+      iconColor = "#94a3b8";
+    } else if (isLockedByOthers) {
+      seatColor = "#fca5a5"; // Locked (red-300)
+      iconName = "lock-closed";
+      iconColor = "#ef4444";
+    } else if (isSelected) {
+      seatColor = "#3b82f6"; // Selected (blue-500)
+      iconName = "checkmark";
+      iconColor = "#fff";
+    } else {
+      // Available
+      seatColor = "#fff";
+      iconName = "square-outline"; // Or a seat icon if available
+      iconColor = "#3b82f6";
+    }
 
     return (
       <TouchableOpacity
         key={item.id}
-        style={seatStyle}
+        style={[
+          styles.seat,
+          { backgroundColor: seatColor, borderColor: isSelected ? "#2563eb" : "#cbd5e1" },
+        ]}
         disabled={isBooked || isLockedByOthers || settingSeat}
         onPress={() => handleSeatSelection(item)}
       >
-        <Text style={styles.seatText}>{item.soGhe}</Text>
-        {settingSeat && isSelected && (
-          <ActivityIndicator
-            size="small"
-            color="#fff"
-            style={styles.seatLoading}
-          />
+        {settingSeat && isSelected ? (
+          <ActivityIndicator size="small" color="#fff" />
+        ) : (
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[styles.seatText, { color: iconColor, fontSize: 10, marginBottom: 2 }]}>{item.soGhe}</Text>
+            {/* Optional: Add icon if needed, but text is usually enough for seat maps */}
+          </View>
         )}
       </TouchableOpacity>
     );
@@ -514,13 +536,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
   };
 
   const renderBusinessClass = (seats: GheNgoiModel[]) => {
-    // Nhóm ghế theo hàng
     const rows: { [key: string]: GheNgoiModel[] } = {};
     seats.forEach((seat) => {
       const rowNumber = seat.soGhe.replace(/[A-D]/g, "");
-      if (!rows[rowNumber]) {
-        rows[rowNumber] = [];
-      }
+      if (!rows[rowNumber]) rows[rowNumber] = [];
       rows[rowNumber].push(seat);
     });
 
@@ -532,23 +551,16 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             const rowSeats = rows[rowNumber];
             return (
               <View key={rowNumber} style={styles.seatRow}>
-                {/* Cột A, B */}
                 <View style={styles.seatGroup}>
-                  {findSeatByColumn(rowSeats, "A") &&
-                    renderSeat(findSeatByColumn(rowSeats, "A")!)}
-                  {findSeatByColumn(rowSeats, "B") &&
-                    renderSeat(findSeatByColumn(rowSeats, "B")!)}
+                  {findSeatByColumn(rowSeats, "A") && renderSeat(findSeatByColumn(rowSeats, "A")!)}
+                  {findSeatByColumn(rowSeats, "B") && renderSeat(findSeatByColumn(rowSeats, "B")!)}
                 </View>
-
-                {/* Aisle */}
-                <View style={styles.aisle} />
-
-                {/* Cột C, D */}
+                <View style={styles.aisle}>
+                  <Text style={styles.rowNumber}>{rowNumber}</Text>
+                </View>
                 <View style={styles.seatGroup}>
-                  {findSeatByColumn(rowSeats, "C") &&
-                    renderSeat(findSeatByColumn(rowSeats, "C")!)}
-                  {findSeatByColumn(rowSeats, "D") &&
-                    renderSeat(findSeatByColumn(rowSeats, "D")!)}
+                  {findSeatByColumn(rowSeats, "C") && renderSeat(findSeatByColumn(rowSeats, "C")!)}
+                  {findSeatByColumn(rowSeats, "D") && renderSeat(findSeatByColumn(rowSeats, "D")!)}
                 </View>
               </View>
             );
@@ -557,15 +569,11 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
     );
   };
 
-  // Hàm render layout Economy Class (2-2: A,B,C,D)
   const renderEconomyClass = (seats: GheNgoiModel[]) => {
-    // Nhóm ghế theo hàng
     const rows: { [key: string]: GheNgoiModel[] } = {};
     seats.forEach((seat) => {
       const rowNumber = seat.soGhe.replace(/[A-D]/g, "");
-      if (!rows[rowNumber]) {
-        rows[rowNumber] = [];
-      }
+      if (!rows[rowNumber]) rows[rowNumber] = [];
       rows[rowNumber].push(seat);
     });
 
@@ -577,23 +585,16 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
             const rowSeats = rows[rowNumber];
             return (
               <View key={rowNumber} style={styles.seatRow}>
-                {/* Cột A, B */}
                 <View style={styles.seatGroup}>
-                  {findSeatByColumn(rowSeats, "A") &&
-                    renderSeat(findSeatByColumn(rowSeats, "A")!)}
-                  {findSeatByColumn(rowSeats, "B") &&
-                    renderSeat(findSeatByColumn(rowSeats, "B")!)}
+                  {findSeatByColumn(rowSeats, "A") && renderSeat(findSeatByColumn(rowSeats, "A")!)}
+                  {findSeatByColumn(rowSeats, "B") && renderSeat(findSeatByColumn(rowSeats, "B")!)}
                 </View>
-
-                {/* Aisle */}
-                <View style={styles.aisle} />
-
-                {/* Cột C, D */}
+                <View style={styles.aisle}>
+                  <Text style={styles.rowNumber}>{rowNumber}</Text>
+                </View>
                 <View style={styles.seatGroup}>
-                  {findSeatByColumn(rowSeats, "C") &&
-                    renderSeat(findSeatByColumn(rowSeats, "C")!)}
-                  {findSeatByColumn(rowSeats, "D") &&
-                    renderSeat(findSeatByColumn(rowSeats, "D")!)}
+                  {findSeatByColumn(rowSeats, "C") && renderSeat(findSeatByColumn(rowSeats, "C")!)}
+                  {findSeatByColumn(rowSeats, "D") && renderSeat(findSeatByColumn(rowSeats, "D")!)}
                 </View>
               </View>
             );
@@ -698,31 +699,55 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-        ></TouchableOpacity>
-        <Text style={styles.headerText}>Chọn ghế ngồi</Text>
-        <View style={{ width: 80 }} />
-      </View>
+      <StatusBar barStyle="light-content" />
 
-      <View style={styles.legend}>
+      {/* Header Gradient */}
+      <LinearGradient
+        colors={["#4c669f", "#3b5998", "#192f6a"]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerRow}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Chọn ghế ngồi</Text>
+          <View style={{ width: 24 }} />
+        </View>
+
+        {/* Route Info in Header */}
+        <View style={styles.routeInfo}>
+          <Text style={styles.routeText}>
+            {chuyenBayInfo?.maSanBayDi || "SGN"}
+            <Ionicons name="airplane" size={14} color="#fff" style={{ marginHorizontal: 5 }} />
+            {chuyenBayInfo?.maSanBayDen || "HAN"}
+          </Text>
+          <Text style={styles.flightDate}>
+            {chuyenBayInfo?.thoiGianDi ? new Date(chuyenBayInfo.thoiGianDi).toLocaleDateString('vi-VN') : ""}
+          </Text>
+        </View>
+      </LinearGradient>
+
+      {/* Legend Container - Floating Card */}
+      <View style={styles.legendContainer}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendColor, { backgroundColor: "#D1D5DB" }]} />
+          <View style={[styles.legendColor, { backgroundColor: "#e2e8f0", borderColor: "#cbd5e1" }]} />
+          <Text style={styles.legendLabel}>Trống</Text>
+        </View>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendColor, { backgroundColor: "#3b82f6", borderColor: "#2563eb" }]} />
+          <Text style={styles.legendLabel}>Đang chọn</Text>
+        </View>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendColor, { backgroundColor: "#cbd5e1", borderColor: "#94a3b8" }]} >
+            <Ionicons name="close" size={12} color="#94a3b8" />
+          </View>
           <Text style={styles.legendLabel}>Đã đặt</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendColor, { backgroundColor: "#10B981" }]} />
-          <Text style={styles.legendLabel}>Người khác chọn</Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendColor, { backgroundColor: "#FF9800" }]} />
-          <Text style={styles.legendLabel}>Bạn đã chọn</Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendColor, { backgroundColor: "#4A90E2" }]} />
-          <Text style={styles.legendLabel}>Còn trống</Text>
+          <View style={[styles.legendColor, { backgroundColor: "#fca5a5", borderColor: "#ef4444" }]} >
+            <Ionicons name="lock-closed" size={10} color="#ef4444" />
+          </View>
+          <Text style={styles.legendLabel}>Đang giữ</Text>
         </View>
       </View>
 
@@ -733,7 +758,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         {/* Hạng Phổ Thông (LoaiVe1) */}
         {ghePhoThong.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Hạng Phổ Thông</Text>
+            <View style={styles.sectionHeader}>
+              <Ionicons name="people" size={20} color="#4c669f" style={{ marginRight: 8 }} />
+              <Text style={styles.sectionTitle}>Hạng Phổ Thông</Text>
+            </View>
             {renderEconomyClass(ghePhoThong)}
           </View>
         )}
@@ -741,7 +769,10 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         {/* Hạng Thương Gia (LoaiVe3) */}
         {gheThuongGia.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Hạng Thương Gia</Text>
+            <View style={styles.sectionHeader}>
+              <Ionicons name="star" size={20} color="#FFD700" style={{ marginRight: 8 }} />
+              <Text style={styles.sectionTitle}>Hạng Thương Gia</Text>
+            </View>
             {renderBusinessClass(gheThuongGia)}
           </View>
         )}
@@ -749,59 +780,46 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
         {/* Hạng Đặc Biệt (LoaiVe4) */}
         {gheHangDacBiet.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Hạng Đặc Biệt</Text>
+            <View style={styles.sectionHeader}>
+              <Ionicons name="diamond" size={20} color="#9b59b6" style={{ marginRight: 8 }} />
+              <Text style={styles.sectionTitle}>Hạng Đặc Biệt</Text>
+            </View>
             {renderEconomyClass(gheHangDacBiet)}
           </View>
         )}
+      </ScrollView>
 
-        {/* Hiển thị ghế đã chọn và countdown */}
-        {selectedSeats.size > 0 && (
-          <View style={styles.selectedSeatsInfo}>
-            <View style={styles.selectedSeatsRow}>
-              <View style={styles.selectedSeatsColumn}>
-                <Text style={styles.selectedSeatsTitle}>Ghế đã chọn:</Text>
-                <Text style={styles.selectedSeatsList}>
-                  {Array.from(selectedSeats).join(", ")}
-                </Text>
-              </View>
-
-              {/* Countdown component */}
-              <View style={styles.countdownContainer}>
-                <Text style={styles.countdownLabel}>Thời gian giữ ghế:</Text>
-                <View style={styles.countdownBox}>
-                  <Text style={styles.countdownText}>
-                    {showCountdown ? formatTime(countdown) : "05:00"}
-                  </Text>
-                </View>
-              </View>
+      {/* Footer Action Bar */}
+      <View style={styles.footer}>
+        {selectedSeats.size > 0 ? (
+          <View style={styles.footerContent}>
+            <View style={styles.selectedInfo}>
+              <Text style={styles.selectedLabel}>Ghế đã chọn:</Text>
+              <Text style={styles.selectedValues}>{Array.from(selectedSeats).join(", ")}</Text>
+              {showCountdown && (
+                <Text style={styles.timerText}>Giữ ghế trong: {formatTime(countdown)}</Text>
+              )}
             </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.confirmButton}
+              onPress={handleConfirmSeats}
+            >
+              <LinearGradient
+                colors={["#4c669f", "#3b5998"]}
+                style={styles.confirmGradient}
+              >
+                <Text style={styles.confirmText}>Tiếp tục</Text>
+                <Ionicons name="arrow-forward" size={20} color="#fff" />
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.footerEmpty}>
+            <Text style={styles.footerHint}>Vui lòng chọn ghế để tiếp tục</Text>
           </View>
         )}
-
-        {/* Nút xác nhận */}
-        <View style={styles.buttonWrapper}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={[
-              styles.confirmButton,
-              selectedSeats.size === 0 && styles.confirmButtonDisabled,
-            ]}
-            disabled={selectedSeats.size === 0}
-            onPress={handleConfirmSeats}
-          >
-            <Text
-              style={[
-                styles.confirmText,
-                selectedSeats.size === 0 && styles.confirmTextDisabled,
-              ]}
-            >
-              {selectedSeats.size > 0
-                ? `Xác nhận ${selectedSeats.size} ghế`
-                : "Chọn ghế để tiếp tục"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+      </View>
 
       {/* Modal cảnh báo */}
       <Modal
@@ -812,24 +830,27 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
+            <View style={styles.modalHeader}>
+              <Ionicons name="warning" size={32} color="#f59e0b" />
+            </View>
             <Text style={styles.modalTitle}>Thông báo</Text>
             <Text style={styles.modalMessage}>{modalMessage}</Text>
 
             <View style={styles.modalActions}>
               <TouchableOpacity
                 activeOpacity={0.8}
-                style={styles.modalConfirm}
-                onPress={handleModalConfirm}
-              >
-                <Text style={styles.modalConfirmText}>Cập nhật ngay</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
                 style={styles.modalCancel}
                 onPress={handleModalCancel}
               >
                 <Text style={styles.modalCancelText}>Hủy</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                style={styles.modalConfirm}
+                onPress={handleModalConfirm}
+              >
+                <Text style={styles.modalConfirmText}>Cập nhật ngay</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -842,54 +863,85 @@ export default function SeatSelectionScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFF",
+    backgroundColor: "#f8fafc",
   },
-  header: {
-    backgroundColor: "#4A90E2",
-    borderBottomLeftRadius: 50,
-    borderBottomRightRadius: 50,
-    paddingTop: 60,
-    paddingBottom: 30,
+  headerGradient: {
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight! + 10 : 50,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    zIndex: 1,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 15,
+  },
+  backButton: {
+    padding: 5,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  routeInfo: {
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderRadius: 12,
+    padding: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
   },
-  headerText: {
-    fontSize: 20,
+  routeText: {
     color: "#fff",
-    fontWeight: "600",
-    marginBottom: 20,
-  },
-  legend: {
+    fontSize: 16,
+    fontWeight: "bold",
     flexDirection: "row",
-    justifyContent: "center",
-    paddingVertical: 15,
+    alignItems: "center",
+  },
+  flightDate: {
+    color: "#e2e8f0",
+    fontSize: 14,
+  },
+  legendContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
     backgroundColor: "#fff",
     marginHorizontal: 20,
     marginTop: -20,
-    borderRadius: 10,
+    paddingVertical: 15,
+    borderRadius: 16,
     shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-    elevation: 2,
+    shadowRadius: 8,
+    elevation: 5,
+    zIndex: 2,
+    marginBottom: 10,
   },
   legendItem: {
-    flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: 15,
   },
   legendColor: {
-    width: 12,
-    height: 12,
+    width: 24,
+    height: 24,
     borderRadius: 6,
-    marginRight: 5,
+    borderWidth: 1,
+    marginBottom: 5,
+    justifyContent: "center",
+    alignItems: "center",
   },
   legendLabel: {
+    fontSize: 11,
     color: "#64748b",
-    fontSize: 12,
     fontWeight: "500",
   },
   scrollContainer: {
-    paddingVertical: 20,
+    paddingTop: 10,
+    paddingBottom: 100, // Space for footer
     alignItems: "center",
   },
   section: {
@@ -897,19 +949,26 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 20,
     padding: 15,
-    marginBottom: 25,
+    marginBottom: 20,
     shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 5,
-    elevation: 3,
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+    paddingBottom: 10,
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
-    marginBottom: 15,
-    color: "#1e293b",
+    fontWeight: "bold",
+    color: "#334155",
   },
   seatMap: {
     alignItems: "center",
@@ -917,140 +976,114 @@ const styles = StyleSheet.create({
   seatRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 4,
+    marginBottom: 8,
   },
   seatGroup: {
     flexDirection: "row",
     alignItems: "center",
   },
   aisle: {
-    width: 15,
-    height: 50,
-    marginHorizontal: 4,
+    width: 30,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowNumber: {
+    color: "#94a3b8",
+    fontSize: 12,
+    fontWeight: "600",
   },
   seat: {
-    width: 50,
-    height: 50,
-    margin: 2,
+    width: 44,
+    height: 44,
+    margin: 3,
     borderRadius: 8,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 1,
+    elevation: 1,
   },
   seatText: {
-    fontWeight: "600",
-    fontSize: 12,
-    color: "#fff",
-  },
-  bookedSeat: {
-    backgroundColor: "#D1D5DB", // Xám nhạt - đã đặt
-  },
-  lockedByOthersSeat: {
-    backgroundColor: "#10B981", // Xanh lục - người khác đang chọn
-  },
-  availableSeat: {
-    backgroundColor: "#4A90E2", // Xanh dương - chưa chọn
-  },
-  selectedSeat: {
-    backgroundColor: "#FF9800", // Cam - đã chọn
+    fontWeight: "700",
   },
   seatLoading: {
     position: "absolute",
-    top: 2,
-    right: 2,
   },
-  buttonWrapper: {
-    width: "100%",
+  footer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#fff",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 10,
+    padding: 20,
+    paddingBottom: Platform.OS === "ios" ? 30 : 20,
+  },
+  footerContent: {
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 30,
+    justifyContent: "space-between",
+  },
+  selectedInfo: {
+    flex: 1,
+    marginRight: 15,
+  },
+  selectedLabel: {
+    fontSize: 12,
+    color: "#64748b",
+    marginBottom: 2,
+  },
+  selectedValues: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  timerText: {
+    fontSize: 12,
+    color: "#ef4444",
+    marginTop: 2,
+    fontWeight: "500",
   },
   confirmButton: {
-    width: "85%",
-    backgroundColor: "#4A90E2",
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#4A90E2",
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
+    borderRadius: 12,
+    overflow: "hidden",
+    shadowColor: "#4c669f",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
     elevation: 5,
-    borderWidth: 1,
-    borderColor: "#81C6F8",
+  },
+  confirmGradient: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
   },
   confirmText: {
     color: "#fff",
-    fontSize: 17,
-    fontWeight: "700",
-    letterSpacing: 0.5,
-    textShadowColor: "rgba(0,0,0,0.15)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
+    fontSize: 16,
+    fontWeight: "bold",
+    marginRight: 8,
   },
-  confirmButtonDisabled: {
-    backgroundColor: "#9CA3AF",
-    borderColor: "#D1D5DB",
+  footerEmpty: {
+    alignItems: "center",
+    paddingVertical: 10,
   },
-  confirmTextDisabled: {
-    color: "#F3F4F6",
-  },
-  selectedSeatsInfo: {
-    backgroundColor: "#fff",
-    marginHorizontal: 20,
-    marginBottom: 15,
-    padding: 15,
-    borderRadius: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  selectedSeatsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  selectedSeatsColumn: {
-    flex: 1,
-  },
-  selectedSeatsTitle: {
+  footerHint: {
+    color: "#94a3b8",
     fontSize: 14,
-    fontWeight: "600",
-    color: "#1e293b",
-    marginBottom: 5,
+    fontStyle: "italic",
   },
-  selectedSeatsList: {
-    fontSize: 16,
-    color: "#2563eb",
-    fontWeight: "500",
-  },
-  countdownContainer: {
-    alignItems: "center",
-    marginLeft: 15,
-  },
-  countdownLabel: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#64748b",
-    marginBottom: 5,
-  },
-  countdownBox: {
-    backgroundColor: "#FF6B6B",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    minWidth: 70,
-    alignItems: "center",
-  },
-  countdownText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#fff",
-    fontFamily: "monospace",
-  },
+  // Loading & Error
   centerContent: {
     justifyContent: "center",
     alignItems: "center",
@@ -1058,17 +1091,17 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: "#666",
+    color: "#64748b",
   },
   errorText: {
     fontSize: 16,
-    color: "#E53E3E",
+    color: "#ef4444",
     textAlign: "center",
     marginBottom: 20,
     paddingHorizontal: 20,
   },
   retryButton: {
-    backgroundColor: "#4A90E2",
+    backgroundColor: "#3b82f6",
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
@@ -1078,67 +1111,71 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
   },
-  backButton: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
+  // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     alignItems: "center",
   },
   modalBox: {
     width: "85%",
     backgroundColor: "#fff",
-    borderRadius: 16,
-    paddingVertical: 24,
-    paddingHorizontal: 20,
+    borderRadius: 20,
+    padding: 24,
+    alignItems: "center",
     elevation: 10,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
-    shadowRadius: 6,
+    shadowRadius: 8,
+  },
+  modalHeader: {
+    marginBottom: 15,
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: "700",
-    color: "#333",
-    textAlign: "center",
+    fontWeight: "bold",
+    color: "#1e293b",
     marginBottom: 10,
   },
   modalMessage: {
     fontSize: 15,
-    color: "#555",
+    color: "#64748b",
     textAlign: "center",
     marginBottom: 25,
     lineHeight: 22,
   },
   modalActions: {
     flexDirection: "row",
-    justifyContent: "space-evenly",
+    justifyContent: "space-between",
+    width: "100%",
   },
   modalConfirm: {
-    backgroundColor: "#4A90E2",
-    paddingVertical: 10,
-    paddingHorizontal: 25,
+    flex: 1,
+    backgroundColor: "#3b82f6",
+    paddingVertical: 12,
     borderRadius: 10,
+    marginLeft: 8,
+    alignItems: "center",
   },
   modalConfirmText: {
     color: "#fff",
-    fontWeight: "700",
+    fontWeight: "bold",
     fontSize: 15,
   },
   modalCancel: {
-    backgroundColor: "#e0e0e0",
-    paddingVertical: 10,
-    paddingHorizontal: 25,
+    flex: 1,
+    backgroundColor: "#f1f5f9",
+    paddingVertical: 12,
     borderRadius: 10,
+    marginRight: 8,
+    alignItems: "center",
   },
   modalCancelText: {
-    color: "#333",
+    color: "#64748b",
     fontWeight: "600",
     fontSize: 15,
   },
 });
+

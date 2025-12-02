@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+  Image,
+} from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { QuenMatKhauStackParamList } from "../../Types/NavigationTypes";
@@ -9,6 +18,8 @@ import {
 } from "../../services/quenmatkhau";
 import { ShowToast } from "../../utils/ToastMessage";
 import { OtpInput } from "react-native-otp-entry";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 
 type QuenMatKhau2NavProp = NativeStackNavigationProp<
   QuenMatKhauStackParamList,
@@ -66,47 +77,96 @@ const QuenMatKhau2: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Nửa hình tròn màu xanh nhạt ở trên cùng */}
-      <View style={styles.topHalfCircle} />
-      
-      <Text style={styles.title}>Quên Mật Khẩu</Text>
-      <Text style={styles.subtitle}>Vui lòng nhập mã OTP để xác thực</Text>
-
-      <OtpInput
-        numberOfDigits={6}
-        onTextChange={(text) => setOtp(text)}
-        focusColor="#007bff"
-        autoFocus
-        theme={{
-          containerStyle: styles.otpWrapper,
-          pinCodeContainerStyle: styles.otpBox,
-          pinCodeTextStyle: styles.otpText,
-        }}
-      />
-
-      {errorotp ? <Text style={styles.errorText}>{errorotp}</Text> : null}
-
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={[styles.button, styles.confirmButton]}
-          onPress={handleSubmit}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.buttonText}>Xác Nhận</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.button,
-            styles.resendButton,
-            countdown > 0 && { opacity: 0.6 },
-          ]}
-          onPress={handleResend}
-          disabled={countdown > 0}
-        >
-          <Text style={styles.buttonText}>
-            {countdown > 0 ? `Gửi lại sau ${countdown}s` : "Gửi lại OTP"}
-          </Text>
-        </TouchableOpacity>
-      </View>
+          {/* Header Gradient */}
+          <View style={styles.headerContainer}>
+            <LinearGradient
+              colors={["#4c669f", "#3b5998", "#192f6a"]}
+              style={styles.headerGradient}
+            >
+              <View style={styles.logoContainer}>
+                <Image
+                  style={styles.logo}
+                  resizeMode="contain"
+                  source={require("../../assets/logo-khong-background2.png")}
+                />
+              </View>
+              <Text style={styles.headerTitle}>Xác Thực OTP</Text>
+              <Text style={styles.headerSubtitle}>
+                Nhập mã OTP đã được gửi đến email
+              </Text>
+            </LinearGradient>
+            <View style={styles.headerCurve} />
+          </View>
+
+          {/* Form Container */}
+          <View style={styles.formContainer}>
+            <Text style={styles.instructionText}>
+              Mã xác thực đã được gửi đến{" "}
+              <Text style={{ fontWeight: "bold", color: "#333" }}>{email}</Text>
+              . Vui lòng kiểm tra hộp thư của bạn.
+            </Text>
+
+            <View style={styles.otpContainer}>
+              <OtpInput
+                numberOfDigits={6}
+                onTextChange={(text) => setOtp(text)}
+                focusColor="#4c669f"
+                autoFocus
+                theme={{
+                  containerStyle: styles.otpWrapper,
+                  pinCodeContainerStyle: styles.otpBox,
+                  pinCodeTextStyle: styles.otpText,
+                  focusedPinCodeContainerStyle: styles.otpBoxFocused,
+                }}
+              />
+            </View>
+
+            {errorotp ? <Text style={styles.errorText}>{errorotp}</Text> : null}
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={styles.submitButtonWrapper}
+                onPress={handleSubmit}
+              >
+                <LinearGradient
+                  colors={["#4c669f", "#3b5998"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.buttonSubmit}
+                >
+                  <Text style={styles.buttonText}>Xác Nhận</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.resendButton,
+                  countdown > 0 && { opacity: 0.6, borderColor: "#ccc" },
+                ]}
+                onPress={handleResend}
+                disabled={countdown > 0}
+              >
+                <Text
+                  style={[
+                    styles.resendButtonText,
+                    countdown > 0 && { color: "#999" },
+                  ]}
+                >
+                  {countdown > 0 ? `Gửi lại sau ${countdown}s` : "Gửi lại mã OTP"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 };
@@ -114,86 +174,145 @@ const QuenMatKhau2: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FDFDFD",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-    position: "relative",
+    backgroundColor: "#f8f9fa",
   },
-  topHalfCircle: {
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+  },
+  headerContainer: {
+    position: "relative",
+    marginBottom: 20,
+  },
+  headerGradient: {
+    paddingTop: 60,
+    paddingBottom: 50,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+  },
+  headerCurve: {
     position: "absolute",
-    top: 0,
+    bottom: -20,
     left: 0,
     right: 0,
-    height: 150,
-    backgroundColor: "#e0f2fe",
-    borderBottomLeftRadius: 100,
-    borderBottomRightRadius: 100,
-    zIndex: 0,
+    height: 40,
+    backgroundColor: "transparent",
+    zIndex: -1,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 12,
-    zIndex: 1,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: "#6c757d",
-    textAlign: "center",
-    marginBottom: 28,
-  },
-  otpWrapper: {
-    width: "80%",
-    justifyContent: "space-between",
-    marginBottom: 30,
-  },
-  otpBox: {
-    borderRadius: 10,
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    elevation: 2,
-  },
-  otpText: {
-    fontSize: 20,
-    fontWeight: "600",
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    marginTop: 10,
-  },
-  button: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 16,
-    borderRadius: 10,
-    marginHorizontal: 6,
+  logoContainer: {
+    backgroundColor: "white",
+    borderRadius: 50,
+    padding: 5,
+    marginBottom: 15,
+    elevation: 5,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
-    shadowRadius: 3,
+    shadowRadius: 4,
+  },
+  logo: {
+    width: 80,
+    height: 80,
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#fff",
+    marginBottom: 5,
+  },
+  headerSubtitle: {
+    fontSize: 16,
+    color: "#e0e0e0",
+  },
+  formContainer: {
+    backgroundColor: "#fff",
+    marginHorizontal: 20,
+    borderRadius: 20,
+    padding: 20,
+    marginTop: -30,
     elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
-  confirmButton: {
-    backgroundColor: "#007bff",
+  instructionText: {
+    fontSize: 14,
+    color: "#6c757d",
+    textAlign: "center",
+    marginBottom: 30,
+    lineHeight: 20,
   },
-  resendButton: {
-    backgroundColor: "#28a745",
+  otpContainer: {
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  otpWrapper: {
+    width: "100%",
+    justifyContent: "space-between",
+    gap: 5,
+  },
+  otpBox: {
+    borderRadius: 8,
+    backgroundColor: "#f1f3f5",
+    borderWidth: 1,
+    borderColor: "transparent",
+    width: 45,
+    height: 50,
+  },
+  otpBoxFocused: {
+    borderColor: "#4c669f",
+    backgroundColor: "#fff",
+  },
+  otpText: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#333",
+  },
+  errorText: {
+    color: "#ff6b6b",
+    fontSize: 13,
+    marginBottom: 15,
+    alignSelf: "center",
+  },
+  buttonContainer: {
+    marginTop: 10,
+    gap: 15,
+  },
+  submitButtonWrapper: {
+    borderRadius: 12,
+    overflow: "hidden",
+    elevation: 3,
+    shadowColor: "#4c669f",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+  },
+  buttonSubmit: {
+    paddingVertical: 15,
+    alignItems: "center",
+    justifyContent: "center",
   },
   buttonText: {
     color: "#fff",
-    fontWeight: "bold",
     fontSize: 16,
+    fontWeight: "bold",
   },
-  errorText: {
-    color: "red",
-    fontSize: 13,
-    marginBottom: 8,
-    alignSelf: "flex-start",
-    marginLeft: 10,
+  resendButton: {
+    paddingVertical: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#4c669f",
+    backgroundColor: "#fff",
+  },
+  resendButtonText: {
+    color: "#4c669f",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
 
