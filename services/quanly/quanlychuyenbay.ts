@@ -9,6 +9,14 @@ export interface LuuChuyenBayRequest {
   maSanBayDen: string;
 }
 
+export interface LocChuyenBayModel {
+  maSanBayDi?: string | null;
+  maSanBayDen?: string | null;
+  giaMin?: number | null;
+  giaMax?: number | null;
+  tenHangBay?: string | null;
+}
+
 // Interface cho dữ liệu chuyến bay từ API
 export interface ChuyenBayItem {
   id: number;
@@ -20,6 +28,54 @@ export interface ChuyenBayItem {
   tenSanBayDen: string;
   soLichBay: number;
   soGheNgoi: number;
+}
+
+export interface LichBayItem {
+  id: number;
+  idTuyenBay: number;
+  thoiGianOsanBayDiUtc: string;
+  thoiGianOsanBayDenUtc: string;
+  thoiGianBay: number;
+  gia: number | null;
+}
+
+export interface TienNghiItem {
+  id: number;
+  idTienNghi: number;
+  tenTienNghi: string;
+  maTienIch: string;
+}
+
+export interface ChiTietChuyenBayResponse {
+  id: number;
+  idHangBay: number;
+  hangBay: {
+    id: number;
+    tenHang: string;
+  };
+  maSanBayDi: string;
+  sanBayDi: {
+    maIata: string;
+    ten: string;
+    thanhPho: string | null;
+    quocGia: string | null;
+    timeZoneId: string;
+    ianaTimeZoneId: string | null;
+  };
+  maSanBayDen: string;
+  sanBayDen: {
+    maIata: string;
+    ten: string;
+    thanhPho: string | null;
+    quocGia: string | null;
+    timeZoneId: string;
+    ianaTimeZoneId: string | null;
+  };
+  soLichBay: number;
+  soGheNgoi: number;
+  soDatVe: number;
+  lichBayHomNay: LichBayItem[];
+  tienNghi: TienNghiItem[];
 }
 
 export interface ApiResponse<T = any> {
@@ -37,9 +93,9 @@ async function withAuth() {
 // ==================== API CALLS ====================
 
 // 1) Danh sách chuyến bay
-export async function GetDanhSachChuyenBay(): Promise<ApiResponse> {
+export async function GetDanhSachChuyenBay(filter?: LocChuyenBayModel | null): Promise<ApiResponse> {
   const headers = await withAuth();
-  const resp = await api.get<ApiResponse>("/api/QuanLyChuyenBay/GetDanhSachChuyenBay", { headers });
+  const resp = await api.post<ApiResponse>("/api/QuanLyChuyenBay/GetDanhSachChuyenBay", filter || null, { headers });
   return resp.data;
 }
 

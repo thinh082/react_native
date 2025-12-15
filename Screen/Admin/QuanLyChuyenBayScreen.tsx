@@ -11,6 +11,7 @@ import {
   ScrollView,
   Alert 
 } from "react-native";
+import { Picker } from "@react-native-picker/picker";
 import { Ionicons } from "@expo/vector-icons";
 import { 
   GetDanhSachChuyenBay, 
@@ -18,9 +19,13 @@ import {
   LuuChuyenBay, 
   XoaChuyenBay,
   LuuChuyenBayRequest,
+  LocChuyenBayModel,
+  ChiTietChuyenBayResponse,
   ApiResponse 
 } from "../../services/quanly/quanlychuyenbay";
 import { ShowToast } from "../../utils/ToastMessage";
+import HangBayData from "../../data/HangBay.json";
+import SanBayData from "../../data/SanBay.json";
 
 interface ChuyenBayItem {
   id: number;
@@ -41,19 +46,48 @@ const defaultForm: LuuChuyenBayRequest = {
   maSanBayDen: "",
 };
 
+interface HangBayItem {
+  id: string;
+  ten: string;
+}
+
+interface SanBayItem {
+  Ma: string;
+  Ten: string;
+}
+
 const QuanLyChuyenBayScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ChuyenBayItem[]>([]);
   const [visible, setVisible] = useState(false);
   const [form, setForm] = useState<LuuChuyenBayRequest>(defaultForm);
   const [saving, setSaving] = useState(false);
+  
+  // Filter states
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [filter, setFilter] = useState<LocChuyenBayModel>({
+    maSanBayDi: null,
+    maSanBayDen: null,
+    giaMin: null,
+    giaMax: null,
+    tenHangBay: null,
+  });
 
-  const loadData = useCallback(async () => {
+  // Chi tiết chuyến bay
+  const [detailVisible, setDetailVisible] = useState(false);
+  const [detailData, setDetailData] = useState<ChiTietChuyenBayResponse | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+
+  // Load data from JSON
+  const hangBayList: HangBayItem[] = HangBayData as HangBayItem[];
+  const sanBayList: SanBayItem[] = SanBayData as SanBayItem[];
+
+  const loadData = useCallback(async (filterData?: LocChuyenBayModel | null) => {
     try {
       setLoading(true);
-      const res = await GetDanhSachChuyenBay();
+      const res = await GetDanhSachChuyenBay(filterData);
       
-      console.log("📡 GetDanhSachChuyenBay response:", JSON.stringify(res, null, 2));
+     
       
       if (res.statusCode === 200 && res.data) {
         const list = Array.isArray(res.data) ? res.data : [];
@@ -92,8 +126,37 @@ const QuanLyChuyenBayScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadData(filter);
+  }, []);
+
+  const applyFilter = () => {
+    // Chỉ gửi các giá trị không null/empty
+    const filterToSend: LocChuyenBayModel = {};
+    if (filter.maSanBayDi) filterToSend.maSanBayDi = filter.maSanBayDi;
+    if (filter.maSanBayDen) filterToSend.maSanBayDen = filter.maSanBayDen;
+    if (filter.tenHangBay) filterToSend.tenHangBay = filter.tenHangBay;
+    if (filter.giaMin) filterToSend.giaMin = filter.giaMin;
+    if (filter.giaMax) filterToSend.giaMax = filter.giaMax;
+    
+    loadData(Object.keys(filterToSend).length > 0 ? filterToSend : null);
+    setFilterVisible(false);
+  };
+
+  const resetFilter = () => {
+    setFilter({
+      maSanBayDi: null,
+      maSanBayDen: null,
+      giaMin: null,
+      giaMax: null,
+      tenHangBay: null,
+    });
+    loadData(null);
+    setFilterVisible(false);
+  };
+
+  const hasActiveFilter = () => {
+    return !!(filter.maSanBayDi || filter.maSanBayDen || filter.tenHangBay || filter.giaMin || filter.giaMax);
+  };
 
   const openAdd = () => {
     setForm(defaultForm);
@@ -116,20 +179,57 @@ const QuanLyChuyenBayScreen: React.FC = () => {
         maSanBayDen: (item.maSanBayDen || "").trim(),
       });
       setVisible(true);
-      
-      // Có thể gọi API để lấy thêm thông tin nếu cần
-      // const res = await GetChiTietChuyenBay(id);
-      // if (res.statusCode === 200 && res.data) {
-      //   const detail = res.data;
-      //   setForm({
-      //     idChuyenBay: detail.idChuyenBay || detail.id || id,
-      //     idHangBay: detail.idHangBay || item.idHangBay || 0,
-      //     maSanBayDi: (detail.maSanBayDi || item.maSanBayDi || "").trim(),
-      //     maSanBayDen: (detail.maSanBayDen || item.maSanBayDen || "").trim(),
-      //   });
-      // }
     } catch (e: any) {
       ShowToast(500, "Không thể mở form chỉnh sửa");
+    }
+  };
+
+  const openDetail = async (item: ChuyenBayItem) => {
+    try {
+      const id = item.id;
+      if (!id) {
+        ShowToast(400, "Không tìm thấy ID chuyến bay");
+        return;
+      }
+      
+      setLoadingDetail(true);
+      setDetailVisible(true);
+      const res = await GetChiTietChuyenBay(id);
+      
+      if (res.statusCode === 200 && res.data) {
+        setDetailData(res.data as ChiTietChuyenBayResponse);
+      } else {
+        console.error("❌ API trả về lỗi:", {
+          statusCode: res.statusCode,
+          message: res.message,
+          data: res.data
+        });
+        ShowToast(res.statusCode || 400, res.message || "Không thể tải chi tiết chuyến bay");
+        setDetailVisible(false);
+      }
+    } catch (e: any) {
+      console.error("❌ Lỗi loadDetail:", e);
+      console.error("❌ Error type:", e?.constructor?.name || typeof e);
+      console.error("❌ Error message:", e?.message || "Không có thông báo lỗi");
+      console.error("❌ Error stack:", e?.stack || "Không có stack trace");
+      
+      // Log chi tiết nếu là AxiosError
+      if (e?.response) {
+        console.error("❌ Response status:", e.response.status);
+        console.error("❌ Response statusText:", e.response.statusText);
+        console.error("❌ Response data:", JSON.stringify(e.response.data, null, 2));
+        console.error("❌ Request URL:", e.config?.url || "Không có URL");
+        console.error("❌ Request method:", e.config?.method || "Không có method");
+        console.error("❌ Request params:", e.config?.params || "Không có params");
+      } else if (e?.request) {
+        console.error("❌ Request error - không nhận được response");
+        console.error("❌ Request config:", e.config || "Không có config");
+      }
+      
+      ShowToast(500, "Không thể tải chi tiết chuyến bay");
+      setDetailVisible(false);
+    } finally {
+      setLoadingDetail(false);
     }
   };
 
@@ -159,7 +259,14 @@ const QuanLyChuyenBayScreen: React.FC = () => {
       ShowToast(res.statusCode, res.message);
       if (res.statusCode === 200) {
         setVisible(false);
-        await loadData();
+        // Áp dụng filter hiện tại khi reload
+        const filterToSend: LocChuyenBayModel = {};
+        if (filter.maSanBayDi) filterToSend.maSanBayDi = filter.maSanBayDi;
+        if (filter.maSanBayDen) filterToSend.maSanBayDen = filter.maSanBayDen;
+        if (filter.tenHangBay) filterToSend.tenHangBay = filter.tenHangBay;
+        if (filter.giaMin) filterToSend.giaMin = filter.giaMin;
+        if (filter.giaMax) filterToSend.giaMax = filter.giaMax;
+        await loadData(Object.keys(filterToSend).length > 0 ? filterToSend : null);
       }
     } catch (e: any) {
       ShowToast(500, "Không thể lưu chuyến bay");
@@ -191,7 +298,7 @@ const QuanLyChuyenBayScreen: React.FC = () => {
               const res = await XoaChuyenBay(id);
               ShowToast(res.statusCode, res.message);
               if (res.statusCode === 200) {
-                await loadData();
+                await loadData(filter);
               }
             } catch (e: any) {
               ShowToast(500, "Không thể xóa chuyến bay");
@@ -266,6 +373,14 @@ const QuanLyChuyenBayScreen: React.FC = () => {
           
           <View style={styles.cardActions}>
             <TouchableOpacity 
+              style={styles.btnDetail} 
+              onPress={() => openDetail(item)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="eye-outline" size={16} color="#10b981" />
+              <Text style={styles.btnDetailText}>Chi tiết</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
               style={styles.btnEdit} 
               onPress={() => openEdit(item)}
               activeOpacity={0.7}
@@ -300,14 +415,24 @@ const QuanLyChuyenBayScreen: React.FC = () => {
             <Text style={styles.headerSubtitle}>{data.length} chuyến bay</Text>
           </View>
         </View>
-        <TouchableOpacity 
-          style={styles.btnAdd} 
-          onPress={openAdd}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add" size={20} color="#fff" />
-          <Text style={styles.btnAddText}>Thêm mới</Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity 
+            style={[styles.btnFilter, hasActiveFilter() && styles.btnFilterActive]} 
+            onPress={() => setFilterVisible(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="filter" size={18} color={hasActiveFilter() ? "#fff" : "#3b82f6"} />
+            {hasActiveFilter() && <View style={styles.filterBadge} />}
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={styles.btnAdd} 
+            onPress={openAdd}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add" size={20} color="#fff" />
+            <Text style={styles.btnAddText}>Thêm mới</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Content */}
@@ -430,6 +555,298 @@ const QuanLyChuyenBayScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
+
+      {/* Filter Modal */}
+      <Modal visible={filterVisible} animationType="slide" transparent>
+        <View style={styles.modalWrap}>
+          <View style={styles.modalCard}>
+            <ScrollView 
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.modalScrollContent}
+            >
+              <View style={styles.modalHeader}>
+                <View style={styles.modalHeaderIcon}>
+                  <Ionicons name="filter" size={24} color="#3b82f6" />
+                </View>
+                <Text style={styles.modalTitle}>Bộ lọc chuyến bay</Text>
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>
+                  <Ionicons name="airplane" size={14} color="#6b7280" /> Sân bay đi
+                </Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={filter.maSanBayDi || ""}
+                    onValueChange={(value) => setFilter({ ...filter, maSanBayDi: value || null })}
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="Tất cả" value="" />
+                    {sanBayList.map((sb) => (
+                      <Picker.Item key={sb.Ma} label={`${sb.Ma} - ${sb.Ten}`} value={sb.Ma} />
+                    ))}
+                  </Picker>
+                </View>
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>
+                  <Ionicons name="airplane" size={14} color="#6b7280" /> Sân bay đến
+                </Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={filter.maSanBayDen || ""}
+                    onValueChange={(value) => setFilter({ ...filter, maSanBayDen: value || null })}
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="Tất cả" value="" />
+                    {sanBayList.map((sb) => (
+                      <Picker.Item key={sb.Ma} label={`${sb.Ma} - ${sb.Ten}`} value={sb.Ma} />
+                    ))}
+                  </Picker>
+                </View>
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>
+                  <Ionicons name="business" size={14} color="#6b7280" /> Hãng bay
+                </Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={filter.tenHangBay || ""}
+                    onValueChange={(value) => setFilter({ ...filter, tenHangBay: value || null })}
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="Tất cả" value="" />
+                    {hangBayList.map((hb) => (
+                      <Picker.Item key={hb.id} label={hb.ten} value={hb.ten} />
+                    ))}
+                  </Picker>
+                </View>
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>
+                  <Ionicons name="cash" size={14} color="#6b7280" /> Giá tối thiểu (VNĐ)
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={filter.giaMin ? String(filter.giaMin) : ""}
+                  onChangeText={(v) => {
+                    const num = v.replace(/[^0-9]/g, "");
+                    setFilter({ ...filter, giaMin: num ? Number(num) : null });
+                  }}
+                  placeholder="Nhập giá tối thiểu"
+                  placeholderTextColor="#9ca3af"
+                  keyboardType="number-pad"
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>
+                  <Ionicons name="cash" size={14} color="#6b7280" /> Giá tối đa (VNĐ)
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={filter.giaMax ? String(filter.giaMax) : ""}
+                  onChangeText={(v) => {
+                    const num = v.replace(/[^0-9]/g, "");
+                    setFilter({ ...filter, giaMax: num ? Number(num) : null });
+                  }}
+                  placeholder="Nhập giá tối đa"
+                  placeholderTextColor="#9ca3af"
+                  keyboardType="number-pad"
+                />
+              </View>
+
+              <View style={styles.modalActions}>
+                <TouchableOpacity 
+                  style={styles.btnReset} 
+                  onPress={resetFilter}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="refresh" size={18} color="#6b7280" />
+                  <Text style={styles.btnResetText}>Đặt lại</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={styles.btnCancel} 
+                  onPress={() => setFilterVisible(false)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.btnCancelText}>Hủy</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={styles.btnSave} 
+                  onPress={applyFilter}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="checkmark" size={18} color="#fff" />
+                  <Text style={styles.btnSaveText}>Áp dụng</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Detail Modal */}
+      <Modal visible={detailVisible} animationType="slide" transparent>
+        <View style={styles.modalWrap}>
+          <View style={styles.modalCard}>
+            <ScrollView 
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.modalScrollContent}
+            >
+              {loadingDetail ? (
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color="#3b82f6" />
+                  <Text style={styles.loadingText}>Đang tải chi tiết...</Text>
+                </View>
+              ) : detailData ? (
+                <>
+                  <View style={styles.modalHeader}>
+                    <View style={styles.modalHeaderIcon}>
+                      <Ionicons name="information-circle" size={24} color="#3b82f6" />
+                    </View>
+                    <Text style={styles.modalTitle}>Chi tiết chuyến bay</Text>
+                    <TouchableOpacity 
+                      onPress={() => setDetailVisible(false)}
+                      style={styles.closeButton}
+                    >
+                      <Ionicons name="close" size={24} color="#6b7280" />
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Thông tin cơ bản */}
+                  <View style={styles.detailSection}>
+                    <Text style={styles.detailSectionTitle}>Thông tin chuyến bay</Text>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Hãng bay:</Text>
+                      <Text style={styles.detailValue}>{detailData.hangBay?.tenHang || "N/A"}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Sân bay đi:</Text>
+                      <Text style={styles.detailValue}>{detailData.sanBayDi?.ten || detailData.maSanBayDi || "N/A"}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Sân bay đến:</Text>
+                      <Text style={styles.detailValue}>{detailData.sanBayDen?.ten || detailData.maSanBayDen || "N/A"}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Số lịch bay:</Text>
+                      <Text style={styles.detailValue}>{detailData.soLichBay || 0}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Số ghế ngồi:</Text>
+                      <Text style={styles.detailValue}>{detailData.soGheNgoi || 0}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Số đặt vé:</Text>
+                      <Text style={styles.detailValue}>{detailData.soDatVe || 0}</Text>
+                    </View>
+                  </View>
+
+                  {/* Lịch bay hôm nay */}
+                  <View style={styles.detailSection}>
+                    <Text style={styles.detailSectionTitle}>
+                      Lịch bay hôm nay ({detailData.lichBayHomNay?.length || 0})
+                    </Text>
+                    {detailData.lichBayHomNay && detailData.lichBayHomNay.length > 0 ? (
+                      detailData.lichBayHomNay.map((lichBay, index) => {
+                        const ngayDi = new Date(lichBay.thoiGianOsanBayDiUtc);
+                        const ngayDen = new Date(lichBay.thoiGianOsanBayDenUtc);
+                        const formatTime = (date: Date) => {
+                          return date.toLocaleString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          });
+                        };
+                        
+                        return (
+                          <View key={lichBay.id || index} style={styles.lichBayCard}>
+                            <View style={styles.lichBayHeader}>
+                              <Text style={styles.lichBayId}>Lịch bay #{lichBay.id}</Text>
+                              {lichBay.gia && (
+                                <Text style={styles.lichBayGia}>
+                                  {lichBay.gia.toLocaleString("vi-VN")} VNĐ
+                                </Text>
+                              )}
+                            </View>
+                            <View style={styles.lichBayBody}>
+                              <View style={styles.lichBayRow}>
+                                <Ionicons name="time-outline" size={16} color="#6b7280" />
+                                <Text style={styles.lichBayText}>
+                                  Khởi hành: {formatTime(ngayDi)}
+                                </Text>
+                              </View>
+                              <View style={styles.lichBayRow}>
+                                <Ionicons name="time-outline" size={16} color="#6b7280" />
+                                <Text style={styles.lichBayText}>
+                                  Đến nơi: {formatTime(ngayDen)}
+                                </Text>
+                              </View>
+                              {lichBay.thoiGianBay && (
+                                <View style={styles.lichBayRow}>
+                                  <Ionicons name="hourglass-outline" size={16} color="#6b7280" />
+                                  <Text style={styles.lichBayText}>
+                                    Thời gian bay: {lichBay.thoiGianBay} phút
+                                  </Text>
+                                </View>
+                              )}
+                            </View>
+                          </View>
+                        );
+                      })
+                    ) : (
+                      <View style={styles.emptyState}>
+                        <Ionicons name="calendar-outline" size={32} color="#d1d5db" />
+                        <Text style={styles.emptyStateText}>Không có lịch bay hôm nay</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  {/* Tiện nghi */}
+                  <View style={styles.detailSection}>
+                    <Text style={styles.detailSectionTitle}>
+                      Tiện nghi ({detailData.tienNghi?.length || 0})
+                    </Text>
+                    {detailData.tienNghi && detailData.tienNghi.length > 0 ? (
+                      <View style={styles.tienNghiContainer}>
+                        {detailData.tienNghi.map((tn, index) => (
+                          <View key={tn.id || index} style={styles.tienNghiTag}>
+                            <Ionicons name="star" size={14} color="#f59e0b" />
+                            <Text style={styles.tienNghiText}>{tn.tenTienNghi || tn.maTienIch}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <View style={styles.emptyState}>
+                        <Ionicons name="star-outline" size={32} color="#d1d5db" />
+                        <Text style={styles.emptyStateText}>Chưa có tiện nghi</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <TouchableOpacity 
+                    style={styles.btnCloseDetail} 
+                    onPress={() => setDetailVisible(false)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.btnCloseDetailText}>Đóng</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <View style={styles.loadingContainer}>
+                  <Text style={styles.loadingText}>Không có dữ liệu</Text>
+                </View>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -458,6 +875,34 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 16,
+  },
+  headerActions: {
+    flexDirection: "row",
+    gap: 12,
+    alignItems: "center",
+  },
+  btnFilter: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#3b82f6",
+    backgroundColor: "#ffffff",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  btnFilterActive: {
+    backgroundColor: "#3b82f6",
+  },
+  filterBadge: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#ef4444",
   },
   headerIconContainer: {
     width: 56,
@@ -635,6 +1080,24 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 14,
   },
+  btnDetail: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#10b981",
+    backgroundColor: "#ECFDF5",
+    gap: 6,
+    flex: 1,
+    justifyContent: "center",
+  },
+  btnDetailText: {
+    color: "#10b981",
+    fontWeight: "600",
+    fontSize: 14,
+  },
   modalWrap: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -739,6 +1202,151 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   btnSaveText: {
+    color: "#ffffff",
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 12,
+    backgroundColor: "#ffffff",
+    overflow: "hidden",
+  },
+  picker: {
+    height: 50,
+    color: "#111827",
+  },
+  btnReset: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    backgroundColor: "#ffffff",
+    gap: 6,
+  },
+  btnResetText: {
+    color: "#6b7280",
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  closeButton: {
+    padding: 4,
+  },
+  detailSection: {
+    marginBottom: 24,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e5e7eb",
+  },
+  detailSectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111827",
+    marginBottom: 16,
+  },
+  detailRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    paddingVertical: 8,
+  },
+  detailLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#6b7280",
+    flex: 1,
+  },
+  detailValue: {
+    fontSize: 14,
+    color: "#111827",
+    flex: 2,
+    textAlign: "right",
+  },
+  lichBayCard: {
+    backgroundColor: "#f9fafb",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+  },
+  lichBayHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e5e7eb",
+  },
+  lichBayId: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#3b82f6",
+  },
+  lichBayGia: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#10b981",
+  },
+  lichBayBody: {
+    gap: 8,
+  },
+  lichBayRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  lichBayText: {
+    fontSize: 14,
+    color: "#6b7280",
+  },
+  tienNghiContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  tienNghiTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FEF3C7",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: "#FDE68A",
+  },
+  tienNghiText: {
+    fontSize: 14,
+    color: "#92400E",
+    fontWeight: "600",
+  },
+  emptyState: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 32,
+  },
+  emptyStateText: {
+    fontSize: 14,
+    color: "#9ca3af",
+    marginTop: 12,
+  },
+  btnCloseDetail: {
+    backgroundColor: "#3b82f6",
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 8,
+  },
+  btnCloseDetailText: {
     color: "#ffffff",
     fontWeight: "700",
     fontSize: 16,

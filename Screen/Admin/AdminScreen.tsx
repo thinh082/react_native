@@ -78,14 +78,14 @@ const AdminScreen: React.FC = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.card, styles.cardAccount]}
-            onPress={() => navigation.navigate("QuanLyPhieuGiamGia")}
+            onPress={() => navigation.navigate("QuanLyNguoiDung")}
             activeOpacity={0.8}
           >
             <View style={[styles.cardIconContainer, { backgroundColor: "#FEF3C7" }]}>
               <Ionicons name="people" size={24} color="#d97706" />
             </View>
-            <Text style={styles.cardTitle}>Quản lý Tài khoản</Text>
-            <Text style={styles.cardDesc}>Tạo/sửa/xem danh sách tài khoản</Text>
+            <Text style={styles.cardTitle}>Quản lý Người Dùng</Text>
+            <Text style={styles.cardDesc}>Tạo/sửa/xem danh sách người dùng</Text>
             <View style={styles.cardArrow}>
               <Ionicons name="chevron-forward" size={20} color="#d97706" />
             </View>

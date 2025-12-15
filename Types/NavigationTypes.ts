@@ -24,6 +24,7 @@ export type AdminStackParamList = {
   QRScanner: undefined;
   QuanLyDoanhThu:undefined;
   QuanLyChuyenBay:undefined;
+  QuanLyNguoiDung:undefined;
 };
 export type QuenMatKhauStackParamList = {
   QuenMatKhau1: undefined;

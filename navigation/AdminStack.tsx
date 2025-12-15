@@ -6,6 +6,7 @@ import QuanLyPhieuGiamGiaScreen from "../Screen/Admin/QuanLyPhieuGiamGiaScreen";
 import { AdminStackParamList } from "../Types/NavigationTypes";
 import QuanLyDoanhThuScreen from "../Screen/Admin/QuanLyDoanhThu";
 import QuanLyChuyenBayScreen from "../Screen/Admin/QuanLyChuyenBayScreen";
+import QuanLyNguoiDungScreen from "../Screen/Admin/QuanLyNguoiDungScreen";
 
 
 const Stack = createNativeStackNavigator<AdminStackParamList>();
@@ -18,6 +19,7 @@ export function AdminStack() {
       <Stack.Screen name="QRScanner" component={QRScannerScreen} />
       <Stack.Screen name="QuanLyDoanhThu" component={QuanLyDoanhThuScreen} />
       <Stack.Screen name="QuanLyChuyenBay" component={QuanLyChuyenBayScreen} />
+      <Stack.Screen name="QuanLyNguoiDung" component={QuanLyNguoiDungScreen} />
 
     </Stack.Navigator>
   );
