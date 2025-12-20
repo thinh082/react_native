@@ -160,7 +160,7 @@ export default function DoanhThuScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#F8FAFC",
   },
   content: {
     padding: 20,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
 
   tabWrapper: {
     flexDirection: "row",
-    backgroundColor: "#e2e8f0",
+    backgroundColor: "#E2E8F0",
     padding: 4,
     borderRadius: 14,
     marginBottom: 20,
@@ -193,6 +193,11 @@ const styles = StyleSheet.create({
   },
   tabActive: {
     backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
   },
   tabText: {
     color: "#475569",
@@ -200,7 +205,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   tabTextActive: {
-    color: "#1d4ed8",
+    color: "#2563EB",
     fontWeight: "700",
   },
 
@@ -210,7 +215,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: "#E2E8F0",
+    shadowColor: "#000",
+    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
   },
   label: {
     fontSize: 14,
@@ -229,10 +239,15 @@ const styles = StyleSheet.create({
     color: "#0f172a",
   },
   button: {
-    backgroundColor: "#2563eb",
+    backgroundColor: "#2563EB",
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: "center",
+    shadowColor: "#2563EB",
+    shadowOpacity: 0.16,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 6,
+    elevation: 2,
   },
   buttonText: {
     color: "#fff",
@@ -241,10 +256,15 @@ const styles = StyleSheet.create({
   },
 
   summaryCard: {
-    backgroundColor: "#1d4ed8",
+    backgroundColor: "#1D4ED8",
     padding: 20,
     borderRadius: 16,
     marginTop: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
+    elevation: 3,
   },
   summaryLabel: {
     color: "#bfdbfe",

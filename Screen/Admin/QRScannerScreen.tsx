@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "#F8FAFC",
     padding: 20,
   },
   title: {
@@ -235,15 +235,15 @@ const styles = StyleSheet.create({
     color: "#64748b",
   },
   button: {
-    backgroundColor: "#4A90E2",
+    backgroundColor: "#2563EB",
     paddingVertical: 16,
     paddingHorizontal: 32,
     borderRadius: 12,
-    shadowColor: "#4A90E2",
+    shadowColor: "#2563EB",
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.24,
     shadowRadius: 6,
-    elevation: 5,
+    elevation: 3,
   },
   buttonText: {
     color: "#fff",
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 30,
     height: 30,
-    borderColor: "#4A90E2",
+    borderColor: "#2563EB",
   },
   topLeft: {
     top: 0,
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   closeButton: {
     position: "absolute",
     bottom: 50,
-    backgroundColor: "#EF4444",
+    backgroundColor: "#2563EB",
     paddingVertical: 14,
     paddingHorizontal: 32,
     borderRadius: 12,
